@@ -10,7 +10,9 @@ numbers you actually saw, not the numbers you expected. If something did not
 work, log that too; a failed attempt that is written down saves the next
 person from repeating it.
 
-Slot names (`LEAD`, `M1`…`M5`) come from [Core-build-plain.md](Core-build-plain.md).
+Slot names (`LEAD`, `M1`…`M5`) come from [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
+Per-day tick boxes for the whole seven days live in
+[PROGRESS.md](PROGRESS.md) — update it alongside this file.
 Tiers: **T1** no coding · **T2** run and tune · **T3** write code.
 
 ---
@@ -187,16 +189,85 @@ candidates` per fold.
 
 ---
 
-## Day 2 — Data and safety net · pending
+## Day 2 — Clean data and safety net · 2026-09-03
 
 | Slot | Tier | Person | Task | Status | Output |
 |---|---|---|---|---|---|
-| LEAD | T3 | | Integrate; write baseline, QUBO and quantum-kernel scripts | Not started | three runnable scripts |
-| M1 | T2 | | Run the cleaner | Not started | `artifacts/clean/fold_*/data.npz` |
-| M2 | T2 | | Screen 20,531 → 300 | Not started | `artifacts/clean/fold_*/screened.npz` |
-| M3 | T2 | | Run the five classical models | Not started | `artifacts/results/metrics.json` |
+| LEAD | T3 | Pranika | Integrate; write baseline, QUBO and quantum-kernel scripts | Not started | three runnable scripts |
+| M1 | T2 | | Run the cleaner | Done | `artifacts/clean/fold_*/data.npz` |
+| M2 | T2 | | Screen 20,531 → 300 | Done | `artifacts/clean/fold_*/screened.npz` |
+| M3 | T2 | | Run the five classical models | Blocked on LEAD | `artifacts/results/metrics.json` |
 | M4 | T2 | | Build the app skeleton, mock data only | Not started | eight clickable screens |
 | M5 | T1 | | Get PennyLane running | Not started | 4-qubit circuit output |
+| Arm B | T2 | Aadya | Parkinson's acquisition, verification and processing | Done, unmerged | `docs/data_card_parkinsons.md`, `artifacts/clean/parkinsons/acquisition_check.json` |
+
+---
+
+### M1 · T2 — Run the cleaner
+
+Outputs present for all five folds. Numbers matched what the lead predicted at
+the Day 1 close (`20,054–20,084 features kept`):
+
+| Fold | Train / calib / test | Features kept | Imputed | Clipped | Constant dropped |
+|---|---|---|---|---|---|
+| 0 | 480 / 160 / 161 | 20,084 | 0 | 172,286 | 448 |
+| 1 | 480 / 161 / 160 | 20,054 | 0 | 172,062 | 478 |
+
+Imputed is 0 across every fold because `ingest_summary.json` already recorded
+0 missing cells — worth knowing so nobody reads the zero as a broken imputer.
+All statistics fitted on training rows only.
+
+---
+
+### M2 · T2 — Screen 20,531 → 300
+
+300 candidates per fold, ANOVA-F on training rows, seed 42. `gene_7964` is the
+top-ranked feature in all five folds. Pairwise overlap between folds is
+**253–267 of 300** — the stable core the lead described after fixing the
+index-comparison bug on Day 1, not the alarming 4–122 the first version
+reported.
+
+---
+
+### Arm B · T2 · Aadya — Parkinson's acquisition and processing
+
+On branch `origin/dataset-acquisition`, **not yet merged into `main`.**
+
+Verified: 756 rows · 252 subjects · 3 recordings each · 753 predictors ·
+0 missing · 564 PD rows / 192 healthy · 188 PD subjects / 64 healthy.
+Group key is `id`. `docs/data_card_parkinsons.md` is complete, with the CC BY
+4.0 licence quoted verbatim from the UCI page.
+
+**Handover to the lead:** splits for this arm must be made on subject `id`,
+never by row. A row-level split puts the same person's voice in both training
+and test data. `make_folds.py` has no grouped-split support yet.
+
+**Held back from merge** for three reasons, none of them about the numbers,
+which are all correct:
+
+1. `data/processed/parkinsons/X.csv` is 5.3 MB of dataset committed into git.
+   `.gitignore` covers `data/raw/` but nothing under `data/processed/`.
+2. `fetch_parkinsons.py` and `verify_parkinsons.py` were never committed, so
+   `acquisition_check.json` has no committed code that reproduces it.
+3. `data/processed/` is a second artifact root that appears in no doc, and the
+   new tests read only from there — they will fail on a fresh clone once the
+   CSVs are correctly gitignored.
+
+---
+
+### Day 2 — state of the board
+
+| Blocker | State |
+|---|---|
+| Cleaning run on all folds | Yes |
+| Screening run on all folds | Yes |
+| Baseline / QUBO / kernel scripts written | **No — critical path** |
+| Seal published publicly | **No — still private, `url` field empty** |
+| Backend application exists | No — `backend/` has only `requirements.txt` |
+| Frontend skeleton exists | No — three `.gitkeep` directories |
+
+Day 3's RED blocker (QUBO panel selection) cannot start until the lead's three
+scripts land. That is the single item most likely to cost a day.
 
 ---
 

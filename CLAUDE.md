@@ -31,6 +31,7 @@ Six people. One technical lead who owns all integration and writes scaffolds a d
 | `scripts/` | `setup.sh` (one-command install) and `check_env.py` (the import check). |
 | `SETUP.md` | Teammate-facing setup guide. Assumes no prior knowledge of the project. |
 | `documentation.md` | The work log — day, person, task, what was produced. |
+| `PROGRESS.md` | Per-day tick boxes for all seven days. What is actually finished. |
 
 ## Version control
 
@@ -53,6 +54,7 @@ Remote: `https://github.com/pranikaK17/Sigil` — **private**. Default branch `m
 | `docs/FRONTEND.md` | You're building a screen or a backend route |
 | `docs/CONVENTIONS.md` | Before writing any code |
 | `docs/BUILD_PLAN.md` | You need to know what happens on which day |
+| `PROGRESS.md` | You need to know what is actually finished, day by day |
 | `docs/LIMITATIONS.md` | You're writing anything user-facing or making a claim |
 | `docs/GLOSSARY.md` | A term is unfamiliar |
 | `SETUP.md` | Someone cannot run a script, or a new member is joining |
@@ -66,6 +68,7 @@ These four are working documents — you fill them in as work lands, rather than
 | `docs/criteria.md` | Each stage lands. An empty row on Day 5 is an alarm. |
 | `docs/verdict.md` | After `ml/src/significance.py` runs. One sentence, stated plainly. |
 | `docs/limitations_page.md` | Before Screen 8 is built. This text ships to users. |
+| `PROGRESS.md` | Any task lands, or a day closes. Tick only against a file you opened. |
 
 ## Non-negotiable rules
 
@@ -98,17 +101,30 @@ Only two stages are quantum. Everything else is ordinary Python.
 
 ## Current status
 
-Update this section as work lands. Detail lives in `documentation.md`.
+Update this section as work lands. Per-day task checklists live in
+`PROGRESS.md`; narrative detail and the numbers actually seen live in
+`documentation.md`.
 
 **Day 1 complete (2026-09-02).** Environment pinned to Python 3.11/3.12, dataset
 downloaded, folds frozen, protocol sealed. Sealed hash:
 `8735533aa890057016c617d32da280c444cf6952b50562978570892740e1c2b4`.
-Day 2 scaffolds (`clean.py`, `screen.py`) are written and verified end to end.
+
+**Day 2 in progress (2026-09-03).** Cleaning and screening have both run across
+all five folds. The lead's baseline, QUBO and quantum-kernel scripts are not
+written yet, which blocks D2/M3 and all of Day 3.
+
+Audited against the working tree on 2026-09-03: **5 of 38 planned tasks done,
+2 partial.** The pipeline is two stages deep out of roughly ten.
 
 - [x] Fold manifest generated — 801 patients, 5 folds, 480/161/160, seed 42
-- [x] Protocol sealed and hash published — public post still outstanding
-- [x] Data cleaned — verified by the lead; D2/M1 to confirm
-- [x] Screened to 300 candidates — verified by the lead; D2/M2 to confirm
+- [~] Protocol sealed — hash committed and reproducible; **not yet published
+      anywhere public**, and `seal.json` still has an empty `url` field
+- [x] Data cleaned — 20,054–20,084 features kept per fold, 0 imputed
+- [x] Screened to 300 candidates — pairwise overlap 253–267 of 300
+- [~] Arm A data card — five `TBD` fields and no licence text yet
+- [~] Arm B (Parkinson's) verified — complete but **unmerged**, on
+      `origin/dataset-acquisition`; that branch also commits 5.3 MB of CSV
+- [ ] Arm B grouped fold manifest — group key is `id`; blocks the whole arm
 - [ ] Classical baselines
 - [ ] QUBO panel selection
 - [ ] Quantum kernel
@@ -120,10 +136,14 @@ Day 2 scaffolds (`clean.py`, `screen.py`) are written and verified end to end.
 - [ ] SHAP
 - [ ] Significance testing
 - [ ] Robustness suite
-- [ ] Backend routes
-- [ ] Frontend screens
+- [ ] Backend routes — `backend/` has no application code at all
+- [ ] Frontend screens — `frontend/` is three empty directories
 - [ ] Live Train mode
 - [ ] Hardware validation run
+- [ ] Criteria traceability — 0 of 19 rows in `docs/criteria.md` are ticked
+- [ ] Statistical power stated — neither arm can resolve the AUROC difference
+      the sealed decision rule turns on; compute the minimum detectable
+      difference before results land
 
 ## When writing code for this repo
 
