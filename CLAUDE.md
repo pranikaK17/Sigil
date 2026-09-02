@@ -80,6 +80,8 @@ These exist because breaking them invalidates the project.
 
 7. **No claims of quantum advantage** unless the 95% confidence interval of the AUROC difference excludes zero. The expected and acceptable outcome is no significant difference.
 
+8. **No AI co-authorship in git history.** Never add a `Co-Authored-By: Claude` trailer, a `Generated with Claude Code` line, or any equivalent attribution to a commit message or pull request body. Commits are authored by the team member who ran the work. This applies to every session, local or cloud.
+
 ## Quantum components
 
 Only two stages are quantum. Everything else is ordinary Python.
