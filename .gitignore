@@ -14,3 +14,4 @@ artifacts/**/*.png
 .env.local
 emissions.csv
 .DS_Store
+data/raw/
