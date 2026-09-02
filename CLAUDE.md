@@ -24,10 +24,18 @@ Six people. One technical lead who owns all integration and writes scaffolds a d
 | `ml/tests/` | pytest suite. `test_no_leakage.py` is the critical one. |
 | `backend/app/` | FastAPI. Reads `artifacts/`, serves JSON. Does not train models. |
 | `frontend/` | Next.js 15 + TypeScript + Tailwind + Recharts. Reads the backend. |
-| `artifacts/` | Everything the pipeline produces. Gitignored except `.gitkeep`. |
+| `artifacts/` | Everything the pipeline produces. `.npz` and `.png` are gitignored; JSON results are committed. |
 | `commitment/` | The sealed evaluation protocol. **Never modify after Day 1.** |
 | `data/raw/` | Downloaded CSVs. Gitignored. |
 | `docs/` | All project context. Start here. |
+
+## Version control
+
+Remote: `https://github.com/pranikaK17/Sigil` — **private**. Default branch `main`.
+
+- The repository holds source, docs, and the sealed protocol. It does not hold the dataset: `data/raw/*.csv` is gitignored, so a fresh clone cannot run the pipeline until someone downloads the data per `docs/DATA.md`.
+- Cloud sessions (claude.ai/code) work against this remote and can write code, docs, and tests with the laptop closed. They cannot run the pipeline, for the reason above.
+- `commitment/protocol.yaml` is committed. Its git history is part of the credibility argument: it shows the seal predates the results. Do not rewrite history on that file.
 
 ## Documentation index
 
@@ -44,6 +52,15 @@ Six people. One technical lead who owns all integration and writes scaffolds a d
 | `docs/BUILD_PLAN.md` | You need to know what happens on which day |
 | `docs/LIMITATIONS.md` | You're writing anything user-facing or making a claim |
 | `docs/GLOSSARY.md` | A term is unfamiliar |
+
+These four are working documents — you fill them in as work lands, rather than reading them for context:
+
+| File | Fill it in when |
+|---|---|
+| `docs/data_card.md` | Day 1, on download. Licence quoted verbatim, never paraphrased. |
+| `docs/criteria.md` | Each stage lands. An empty row on Day 5 is an alarm. |
+| `docs/verdict.md` | After `ml/src/significance.py` runs. One sentence, stated plainly. |
+| `docs/limitations_page.md` | Before Screen 8 is built. This text ships to users. |
 
 ## Non-negotiable rules
 
