@@ -1,0 +1,16 @@
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+.next/
+out/
+data/raw/*.csv
+data/raw/*.zip
+artifacts/**/*.npz
+artifacts/**/*.png
+!.gitkeep
+.env
+.env.local
+emissions.csv
+.DS_Store

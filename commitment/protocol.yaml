@@ -1,0 +1,58 @@
+# SEALED EVALUATION PROTOCOL
+#
+# Fill this in and hash it BEFORE running any experiment.
+# After the hash is published, never modify this file.
+#
+#   tar --sort=name --mtime='UTC 2026-01-01' -cf commitment.tar commitment/
+#   shasum -a 256 commitment.tar
+#
+# Publish the resulting hash publicly with the date, then screenshot it.
+
+project: egreen_quanta_sih26139
+sealed_on: TBD
+task: BRCA_vs_rest
+dataset: uci_401
+
+primary_metric: AUROC
+secondary_metrics:
+  - AUPRC
+  - sensitivity_at_95_specificity
+  - specificity_at_95_sensitivity
+  - F1
+  - expected_calibration_error
+  - brier_score
+
+models_to_compare:
+  - dummy
+  - logistic_regression
+  - linear_svm
+  - rbf_svm
+  - random_forest
+  - pca12_rbf_svm
+  - quantum_svm_fixed
+  - quantum_svm_trained
+  - vqc
+
+feature_paths:
+  - portfolio_qubo_12
+  - mrmr_12
+  - lasso_12
+  - pca_12
+  - random_12
+
+panel_size: 12
+risk_tiers: { low: 0.20, high: 0.60 }
+prevalence_sweep: [0.001, 0.01, 0.05, 0.20]
+abstention_target: 0.90
+
+confidence_intervals: bootstrap_2000_paired_indices
+significance_test: paired_bootstrap_on_auroc_difference
+primary_comparison:
+  quantum: quantum_svm_trained
+  classical: rbf_svm
+
+decision_rule: >
+  We claim an advantage ONLY if the 95% confidence interval of the AUROC
+  difference excludes zero. Otherwise we report no significant difference.
+
+random_seed: 42
