@@ -28,6 +28,9 @@ Six people. One technical lead who owns all integration and writes scaffolds a d
 | `commitment/` | The sealed evaluation protocol. **Never modify after Day 1.** |
 | `data/raw/` | Downloaded CSVs. Gitignored. |
 | `docs/` | All project context. Start here. |
+| `scripts/` | `setup.sh` (one-command install) and `check_env.py` (the import check). |
+| `SETUP.md` | Teammate-facing setup guide. Assumes no prior knowledge of the project. |
+| `documentation.md` | The work log — day, person, task, what was produced. |
 
 ## Version control
 
@@ -52,6 +55,8 @@ Remote: `https://github.com/pranikaK17/Sigil` — **private**. Default branch `m
 | `docs/BUILD_PLAN.md` | You need to know what happens on which day |
 | `docs/LIMITATIONS.md` | You're writing anything user-facing or making a claim |
 | `docs/GLOSSARY.md` | A term is unfamiliar |
+| `SETUP.md` | Someone cannot run a script, or a new member is joining |
+| `documentation.md` | You need to know what has actually been done and by whom |
 
 These four are working documents — you fill them in as work lands, rather than reading them for context:
 
@@ -80,7 +85,9 @@ These exist because breaking them invalidates the project.
 
 7. **No claims of quantum advantage** unless the 95% confidence interval of the AUROC difference excludes zero. The expected and acceptable outcome is no significant difference.
 
-8. **No AI co-authorship in git history.** Never add a `Co-Authored-By: Claude` trailer, a `Generated with Claude Code` line, or any equivalent attribution to a commit message or pull request body. Commits are authored by the team member who ran the work. This applies to every session, local or cloud.
+8. **Log every task in `documentation.md`.** One row per task in the day's table — day, slot, person, task, status, output file — plus a short section recording the numbers actually seen, any bug caught, and anything that broke. Update it the same day the work lands. Errors and their fixes go in the table at the bottom, always.
+
+9. **No AI co-authorship in git history.** Never add a `Co-Authored-By: Claude` trailer, a `Generated with Claude Code` line, or any equivalent attribution to a commit message or pull request body. Commits are authored by the team member who ran the work. This applies to every session, local or cloud.
 
 ## Quantum components
 
@@ -91,12 +98,17 @@ Only two stages are quantum. Everything else is ordinary Python.
 
 ## Current status
 
-Update this section as work lands.
+Update this section as work lands. Detail lives in `documentation.md`.
 
-- [ ] Fold manifest generated
-- [ ] Protocol sealed and hash published
-- [ ] Data cleaned
-- [ ] Screened to 300 candidates
+**Day 1 complete (2026-09-02).** Environment pinned to Python 3.11/3.12, dataset
+downloaded, folds frozen, protocol sealed. Sealed hash:
+`8735533aa890057016c617d32da280c444cf6952b50562978570892740e1c2b4`.
+Day 2 scaffolds (`clean.py`, `screen.py`) are written and verified end to end.
+
+- [x] Fold manifest generated — 801 patients, 5 folds, 480/161/160, seed 42
+- [x] Protocol sealed and hash published — public post still outstanding
+- [x] Data cleaned — verified by the lead; D2/M1 to confirm
+- [x] Screened to 300 candidates — verified by the lead; D2/M2 to confirm
 - [ ] Classical baselines
 - [ ] QUBO panel selection
 - [ ] Quantum kernel

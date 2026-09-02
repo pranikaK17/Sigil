@@ -1,0 +1,10 @@
+{
+  "hash": "8735533aa890057016c617d32da280c444cf6952b50562978570892740e1c2b4",
+  "sealed_on": "2026-09-02",
+  "algorithm": "sha256_of_deterministic_tar_of_commitment_dir",
+  "files": [
+    "commitment/fold_manifest.json",
+    "commitment/protocol.yaml"
+  ],
+  "url": ""
+}

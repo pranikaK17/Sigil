@@ -1,0 +1,21 @@
+{
+  "dataset_id": "uci_401",
+  "task": "BRCA_vs_rest",
+  "positive_class": "BRCA",
+  "n_samples": 801,
+  "n_features": 20531,
+  "class_counts": {
+    "BRCA": 300,
+    "COAD": 78,
+    "KIRC": 146,
+    "LUAD": 141,
+    "PRAD": 136
+  },
+  "n_positive": 300,
+  "n_negative": 501,
+  "n_missing_cells": 0,
+  "n_constant_columns": 267,
+  "first_feature": "gene_0",
+  "last_feature": "gene_20530",
+  "first_sample": "sample_0"
+}

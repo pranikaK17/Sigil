@@ -9,3 +9,10 @@ shap==0.45.1
 codecarbon==2.5.0
 pyyaml==6.0.1
 pytest==8.2.2
+
+# Transitive pins. Without these the latest releases break the pinned
+# PennyLane and CodeCarbon on a fresh install -- discovered Day 1.
+autoray==0.6.12          # 0.7 removed NumpyMimic, which pennylane 0.37 imports
+autograd==1.6.2          # 1.9 is incompatible with pennylane 0.37
+pennylane-lightning==0.37.0  # must match the pennylane version exactly
+setuptools==70.0.0       # codecarbon 2.5 still imports pkg_resources

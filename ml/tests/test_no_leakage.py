@@ -1,0 +1,134 @@
+"""
+The test that protects the project.
+
+Leakage -- test patients influencing anything that is later used to score
+them -- inflates every number and is the first thing a sharp judge probes.
+These tests check the two mechanisms we rely on to prevent it:
+
+  1. there is exactly ONE split file, and its splits are disjoint
+  2. no pipeline script makes a split of its own
+
+Run:  python -m pytest ml/tests -q
+Tests that need artifacts skip cleanly if those artifacts do not exist yet,
+so this suite is runnable from Day 1.
+"""
+
+import json
+import re
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / "ml" / "src"
+MANIFEST = ROOT / "artifacts" / "folds" / "fold_manifest.json"
+CLEAN = ROOT / "artifacts" / "clean"
+
+# make_folds.py is the one script allowed to split. Everything else must not.
+SPLITTERS = ["train_test_split", "StratifiedKFold", "KFold(", "ShuffleSplit"]
+ALLOWED_TO_SPLIT = {"make_folds.py"}
+
+
+def load_manifest():
+    if not MANIFEST.exists():
+        pytest.skip("fold_manifest.json not generated yet -- run ml/src/make_folds.py")
+    with open(MANIFEST) as fh:
+        return json.load(fh)
+
+
+def test_only_make_folds_creates_splits():
+    """No pipeline script may generate its own train/test split."""
+    offenders = []
+    for path in sorted(SRC.glob("*.py")):
+        if path.name in ALLOWED_TO_SPLIT:
+            continue
+        text = path.read_text()
+        # ignore comments and docstrings crudely: only flag executable-looking lines
+        for lineno, line in enumerate(text.splitlines(), 1):
+            stripped = line.strip()
+            if stripped.startswith("#"):
+                continue
+            for token in SPLITTERS:
+                if token in stripped:
+                    offenders.append(f"{path.name}:{lineno} uses {token}")
+    assert not offenders, (
+        "these scripts make their own split; they must read fold_manifest.json instead:\n"
+        + "\n".join(offenders)
+    )
+
+
+def test_manifest_splits_are_disjoint():
+    """Inside a fold, no patient may appear in two of the three splits."""
+    manifest = load_manifest()
+    for fold in manifest["folds"]:
+        train = set(fold["train_ids"])
+        calib = set(fold["calib_ids"])
+        test = set(fold["test_ids"])
+        k = fold["k"]
+        assert not train & calib, f"fold {k}: patients in both train and calibration"
+        assert not train & test, f"fold {k}: patients in both train and test"
+        assert not calib & test, f"fold {k}: patients in both calibration and test"
+
+
+def test_manifest_covers_every_patient_once_per_fold():
+    manifest = load_manifest()
+    n = manifest["n_samples"]
+    for fold in manifest["folds"]:
+        total = len(fold["train_ids"]) + len(fold["calib_ids"]) + len(fold["test_ids"])
+        assert total == n, f"fold {fold['k']}: {total} patient slots, expected {n}"
+
+
+def test_test_folds_partition_the_dataset():
+    """Across the five folds every patient is tested exactly once."""
+    manifest = load_manifest()
+    seen = [sid for fold in manifest["folds"] for sid in fold["test_ids"]]
+    assert len(seen) == len(set(seen)), "a patient appears in two different test folds"
+    assert len(seen) == manifest["n_samples"], "some patient is never tested"
+
+
+def test_manifest_is_reproducible_metadata():
+    manifest = load_manifest()
+    assert manifest["seed"] == 42
+    assert manifest["n_folds"] == len(manifest["folds"])
+    assert manifest["task"] == "BRCA_vs_rest"
+
+
+def test_cleaning_standardised_on_training_statistics():
+    """Cleaned training rows must be centred; calibration/test must not be forced to.
+
+    If someone standardised on the whole dataset, the test block would also
+    come out with mean ~0 and sd ~1. A small but nonzero drift there is the
+    signature of statistics fitted on train alone.
+    """
+    manifest = load_manifest()
+    checked = 0
+    for k in range(manifest["n_folds"]):
+        path = CLEAN / f"fold_{k}" / "data.npz"
+        if not path.exists():
+            continue
+        d = np.load(path, allow_pickle=True)
+        assert np.abs(d["Xtr"].mean(axis=0)).max() < 1e-8, f"fold {k}: train not centred"
+        assert np.abs(d["Xtr"].std(axis=0) - 1).max() < 1e-6, f"fold {k}: train not scaled"
+        assert not np.isnan(d["Xtr"]).any(), f"fold {k}: blanks left in training data"
+        checked += 1
+    if checked == 0:
+        pytest.skip("cleaned artifacts not produced yet -- run ml/src/clean.py")
+
+
+def test_screened_candidate_sets_differ_between_folds():
+    """Identical candidate sets across folds would mean screening saw everything."""
+    manifest = load_manifest()
+    sets = []
+    for k in range(manifest["n_folds"]):
+        path = CLEAN / f"fold_{k}" / "screened.npz"
+        if path.exists():
+            # compare by name: idx is fold-local and not comparable across folds
+            names = np.load(path, allow_pickle=True)["feature_names"]
+            sets.append(set(str(n) for n in names))
+    if len(sets) < 2:
+        pytest.skip("screened artifacts not produced yet -- run ml/src/screen.py")
+    assert any(a != b for i, a in enumerate(sets) for b in sets[i + 1:]), (
+        "every fold selected exactly the same 300 candidates -- screening is not "
+        "being done per fold, which means it saw data it should not have"
+    )

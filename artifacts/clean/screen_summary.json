@@ -1,0 +1,34 @@
+{
+  "n_candidates": 300,
+  "method": "anova_f_on_training_rows",
+  "seed": 42,
+  "folds": [
+    {
+      "fold": 0,
+      "n_candidates": 300,
+      "top_feature": "gene_7964"
+    },
+    {
+      "fold": 1,
+      "n_candidates": 300,
+      "top_feature": "gene_7964"
+    },
+    {
+      "fold": 2,
+      "n_candidates": 300,
+      "top_feature": "gene_7964"
+    },
+    {
+      "fold": 3,
+      "n_candidates": 300,
+      "top_feature": "gene_7964"
+    },
+    {
+      "fold": 4,
+      "n_candidates": 300,
+      "top_feature": "gene_7964"
+    }
+  ],
+  "pairwise_overlap_min": 253,
+  "pairwise_overlap_max": 267
+}

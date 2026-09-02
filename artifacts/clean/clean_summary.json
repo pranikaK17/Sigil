@@ -1,0 +1,66 @@
+{
+  "seed": 42,
+  "clip_percentiles": [
+    1.0,
+    99.0
+  ],
+  "variance_floor": 1e-08,
+  "fitted_on": "training rows only",
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 480,
+      "n_calib": 160,
+      "n_test": 161,
+      "n_features_kept": 20084,
+      "imputed": 0,
+      "clipped": 172286,
+      "dropped_constant": 448
+    },
+    {
+      "fold": 1,
+      "n_train": 480,
+      "n_calib": 161,
+      "n_test": 160,
+      "n_features_kept": 20054,
+      "imputed": 0,
+      "clipped": 172062,
+      "dropped_constant": 478
+    },
+    {
+      "fold": 2,
+      "n_train": 480,
+      "n_calib": 161,
+      "n_test": 160,
+      "n_features_kept": 20080,
+      "imputed": 0,
+      "clipped": 171925,
+      "dropped_constant": 452
+    },
+    {
+      "fold": 3,
+      "n_train": 480,
+      "n_calib": 161,
+      "n_test": 160,
+      "n_features_kept": 20073,
+      "imputed": 0,
+      "clipped": 172442,
+      "dropped_constant": 459
+    },
+    {
+      "fold": 4,
+      "n_train": 480,
+      "n_calib": 161,
+      "n_test": 160,
+      "n_features_kept": 20079,
+      "imputed": 0,
+      "clipped": 172240,
+      "dropped_constant": 453
+    }
+  ],
+  "totals": {
+    "imputed": 0,
+    "clipped": 860955,
+    "dropped_constant": 2290
+  }
+}

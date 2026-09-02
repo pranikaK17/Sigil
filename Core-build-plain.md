@@ -58,6 +58,12 @@ Post the hash publicly with today's date. Screenshot it.
 M1's fold file.
 Done: 64-character hash is published and screenshotted.
 Must happen before any experiment.
+
+
+
+
+
+
 M3
 T1
 Get the data. Download the dataset, put it in data/raw/, record the exact licence wording, file size, row and column counts. Write the one-page data
@@ -76,6 +82,16 @@ Email the SPOC. Start the criteria table. Request the official rules, rubric, PP
 criterion with a blank column for "which file proves this".
 Nothing.
 Done: email sent, table exists with gaps visible.
+
+
+
+
+
+
+
+
+
+
 PHASE 2 — Data and safety net (Days 2–3)
 Goal: clean data, a working classical result, and the twelve markers. After Day 3 the project cannot completely fail.
 Day 2

@@ -3,13 +3,13 @@
 # Fill this in and hash it BEFORE running any experiment.
 # After the hash is published, never modify this file.
 #
-#   tar --sort=name --mtime='UTC 2026-01-01' -cf commitment.tar commitment/
-#   shasum -a 256 commitment.tar
+#   python ml/src/seal.py            -- computes the hash, writes artifacts/results/seal.json
+#   python ml/src/seal.py --verify   -- anyone can re-check it later
 #
 # Publish the resulting hash publicly with the date, then screenshot it.
 
 project: egreen_quanta_sih26139
-sealed_on: TBD
+sealed_on: 2026-09-02
 task: BRCA_vs_rest
 dataset: uci_401
 
