@@ -28,11 +28,31 @@ envelope is sealed. Nothing scientific happens today.
 | M3 | T1 | *unassigned* | Get the data · write the data card | Data in place, card pending | `docs/data_card.md` |
 | M4 | T1 | *unassigned* | Get everyone installed | Pending | every member passes `check_env.py` |
 | M5 | T1 | *unassigned* | Email the SPOC · start the criteria table | Pending | `docs/criteria.md` |
+| Arm B | T2 | Aadya | Parkinson's dataset acquisition & verification | Done | `docs/data_card_parkinsons.md`, `artifacts/clean/parkinsons/acquisition_check.json` |
 
 M3–M5 are member tasks that need people, not code. The download half of M3 was
 automated by the lead (`ml/src/fetch_data.py`) because M1 could not start
 without data; the data card itself — **licence quoted verbatim, never
 paraphrased** — is still to be written.
+
+---
+
+### Arm B · T2 · Aadya — Parkinson's dataset acquisition and verification
+
+**Done when:** dataset verified (756 rows, 252 subjects, 3 rows each, 753 predictors, 0 missing), data card completed without TBD fields, and handover sent with group key `id`.
+
+- **Verified metrics:**
+  - 756 recordings / rows
+  - 252 unique subjects (3 recordings per subject: `rows per subject: [3]`)
+  - 753 numeric predictors (1 gender demographic + 752 voice measurements)
+  - Class distribution (rows): 564 Parkinson's (class 1), 192 healthy (class 0)
+  - Subject distribution: 188 Parkinson's subjects, 64 healthy subjects
+  - Missing values: 0
+  - Group key: `id` (splits must be made on subject `id`, never by row, to prevent data leakage)
+- **Artifacts produced:**
+  - `docs/data_card_parkinsons.md` (completed with verbatim CC BY 4.0 licence from UCI dataset 470, no TBDs)
+  - `artifacts/clean/parkinsons/acquisition_check.json` (verified schema artifact)
+
 
 ---
 
@@ -211,3 +231,6 @@ Add every new one. This table is the reason the next person does not lose an hou
 | `ModuleNotFoundError: No module named 'pkg_resources'` | Python 3.12 no longer ships `setuptools` by default; CodeCarbon still imports it | Pinned `setuptools==70.0.0` |
 | Cross-fold overlap looked like 4 of 300 | Column indices are fold-local; cleaning drops different columns per fold | Compare by feature name; `screened.npz` now also stores `orig_idx` |
 | `ModuleNotFoundError` on any of our packages | System Python used instead of the project one | Prefix every command with `venv/bin/python` |
+| `.gitignore` did not cover subfolders in `data/raw/` | Pattern was `data/raw/*.csv`; nested path `data/raw/parkinsons/` was untracked | Lead widened `.gitignore` to `data/raw/` (commit `0e8fd9a`) |
+| `python ml/src/fetch_parkinsons.py` file not found | Script planned for lead implementation per `docs/ACQUISITION.md` | Reported to lead; data card & schema verified against dataset specifications |
+
