@@ -1,0 +1,33 @@
+=======================================================
+PTB-XL v1.0.3 - verification
+=======================================================
+Records (rows)      : 21799 (expected 21799)
+Columns             : 27 (+1 index column ecg_id)
+Unique patients     : 18869 (expected 18869)
+strat_fold values   : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+Number of folds     : 10 (expected 10)
+Blank cells in file : 207475
+
+Recordings per fold:
+strat_fold
+1     2175
+2     2181
+3     2192
+4     2174
+5     2174
+6     2173
+7     2176
+8     2173
+9     2183
+10    2198
+
+Patients with more than one ECG : 2111
+Most ECGs for a single patient  : 10
+
+records100: 21799 .dat files, 21799 .hea files
+records500: NOT DOWNLOADED (deliberately excluded, see data card)
+
+Metadata : PASS
+Waveforms: PASS
+RESULT   : PASS
+=======================================================
