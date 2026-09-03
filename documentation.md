@@ -52,7 +52,31 @@ paraphrased** — is still to be written.
 - **Artifacts produced:**
   - `docs/data_card_parkinsons.md` (completed with verbatim CC BY 4.0 licence from UCI dataset 470, no TBDs)
   - `artifacts/clean/parkinsons/acquisition_check.json` (verified schema artifact)
+  - `ml/src/fetch_parkinsons.py` (zero-argument acquisition & extraction script)
+  - `ml/src/verify_parkinsons.py` (zero-argument dataset verification script)
+  - `ml/src/process_parkinsons.py` (processing pipeline saving to `artifacts/clean/parkinsons/`)
+  - `ml/tests/test_process_parkinsons.py` (hermetic fixture unit tests)
 
+#### Arm B Acquisition Provenance & Commands
+Any contributor on a fresh clone can reproduce Arm B acquisition and processing with zero arguments:
+```bash
+python ml/src/fetch_parkinsons.py
+python ml/src/verify_parkinsons.py
+python ml/src/process_parkinsons.py
+python -m unittest ml/tests/test_process_parkinsons.py
+```
+* **Source:** UCI Machine Learning Repository, dataset 470 (Parkinson's Disease Classification).
+* **Local raw path:** `data/raw/parkinsons/pd_speech_features.csv` (gitignored).
+* **Verification artifact:** `artifacts/clean/parkinsons/acquisition_check.json`.
+* **Reproducibility:** Fully reproducible via committed scripts without storing dataset arrays in Git.
+
+#### Arm B Handover Record
+Arm B handover sent to the lead: “252 subjects × 3 rows, group key is `id`.” The ML fold generator must split by subject `id`, never by row.
+
+- **Raw dataset:** Stored at `data/raw/parkinsons/pd_speech_features.csv` and completely ignored by Git.
+- **Processed outputs:** Generated locally under `artifacts/clean/parkinsons/` without committing full dataset arrays.
+- **`id` column:** Strictly excluded from predictor matrix `X.csv` and preserved separately in `groups.csv` for grouped splitting.
+- **Leakage prevention:** Future model training and cross-validation evaluation must split by subject `id`, never by row.
 
 ---
 

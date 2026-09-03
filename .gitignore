@@ -15,3 +15,9 @@ artifacts/**/*.png
 emissions.csv
 .DS_Store
 data/raw/
+data/processed/
+
+# Arm B generated full-data artifacts are also local-only.
+artifacts/clean/parkinsons/*.csv
+artifacts/clean/parkinsons/*.npy
+artifacts/clean/parkinsons/groups.json

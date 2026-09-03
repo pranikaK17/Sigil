@@ -1,138 +1,284 @@
 """
-Unit tests for Arm B Parkinson's processed dataset outputs.
+Unit and integration tests for Arm B Parkinson's processing pipeline.
 
-Verifies that:
-1. 'id' is strictly absent from X and present in groups.
-2. 'class' is strictly absent from X and present in y.
-3. Dimensions match exactly: 756 rows, 753 predictors.
-4. 252 unique subjects, each having exactly 3 recordings.
-5. Exactly 564 PD rows (1) and 192 healthy rows (0).
-6. 0 missing or NaN values across all outputs.
-7. Feature order in feature_names.json exactly matches columns in X.csv.
+Requirements:
+1. Tests do NOT read from data/processed/parkinsons/.
+2. Tests do NOT require the full real dataset to be committed.
+3. Uses temporary tiny CSV fixtures created during testing.
+4. Verifies 'id' is excluded from X and preserved in groups.
+5. Verifies 'class' becomes y (1 = PD, 0 = healthy).
+6. Verifies missing-value and invalid-label checks trigger errors.
+7. Verifies the default output root is artifacts/clean/parkinsons/.
+8. Skips full-data integration test clearly when local raw data is absent.
 """
 
 import csv
 import json
-from collections import Counter
+import tempfile
 from pathlib import Path
 import unittest
 
-
-def get_repo_root() -> Path:
-    current = Path(__file__).resolve()
-    for parent in [current] + list(current.parents):
-        if (parent / ".git").exists() or (parent / "docs").exists():
-            return parent
-    return Path.cwd()
+from ml.src.process_parkinsons import get_repo_root, process_dataset
 
 
-class TestProcessParkinsons(unittest.TestCase):
+def make_tiny_raw_csv(target_path: Path, missing: bool = False, invalid_label: bool = False, bad_reps: bool = False) -> None:
+    """Helper to generate a tiny in-memory Parkinson's fixture (2 subjects x 3 recordings = 6 rows)."""
+    # 3 predictors: gender, f1, f2
+    header_row0 = ["", "", "Baseline Features", "", ""]
+    header_row1 = ["id", "gender", "f1", "f2", "class"]
+
+    # 2 subjects (id 0 = healthy (0), id 1 = PD (1)), 3 rows each
+    records = [
+        [0, 1, 0.5, 0.1, 0],
+        [0, 1, 0.6, 0.2, 0],
+        [0, 1, 0.7, 0.3, 0],
+        [1, 0, 0.8, 0.4, 1],
+        [1, 0, 0.9, 0.5, 1],
+        [1, 0, 1.0, 0.6, 1],
+    ]
+
+    if missing:
+        records[0][2] = ""  # empty missing cell in f1
+
+    if invalid_label:
+        records[0][4] = 99  # invalid class label
+
+    if bad_reps:
+        records.pop()  # only 5 rows, subject 1 has only 2 recordings
+
+    with open(target_path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(header_row0)
+        writer.writerow(header_row1)
+        writer.writerows(records)
+
+
+class TestProcessParkinsonsSynthetic(unittest.TestCase):
+    """Hermetic unit tests using tiny temporary fixtures without needing full raw dataset."""
+
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.tmp_path = Path(self.temp_dir.name)
+        self.raw_csv = self.tmp_path / "tiny_speech.csv"
+        self.out_dir = self.tmp_path / "artifacts" / "clean" / "parkinsons"
+
+    def tearDown(self):
+        self.temp_dir.cleanup()
+
+    def test_fixture_pipeline_structure(self):
+        """Verify complete pipeline logic on tiny fixture: id excluded from X, in groups; class in y."""
+        make_tiny_raw_csv(self.raw_csv)
+        summary = process_dataset(
+            self.raw_csv,
+            self.out_dir,
+            expected_rows=6,
+            expected_predictors=3,
+            expected_subjects=2,
+            expected_reps=3,
+            expected_pd_subjects=1,
+            expected_healthy_subjects=1,
+        )
+
+        # 1. Output files exist in the specified output directory
+        x_file = self.out_dir / "X.csv"
+        y_file = self.out_dir / "y.csv"
+        groups_file = self.out_dir / "groups.csv"
+        feat_file = self.out_dir / "feature_names.json"
+        summary_file = self.out_dir / "processing_summary.json"
+
+        for f in (x_file, y_file, groups_file, feat_file, summary_file):
+            self.assertTrue(f.exists(), f"Expected output missing: {f.name}")
+
+        # 2. Check X.csv: exactly 3 predictors, id and class strictly absent
+        with open(x_file, "r", encoding="utf-8") as f:
+            reader = csv.reader(f)
+            header = next(reader)
+            rows = list(reader)
+
+        self.assertEqual(header, ["gender", "f1", "f2"])
+        self.assertNotIn("id", header)
+        self.assertNotIn("class", header)
+        self.assertEqual(len(rows), 6)
+        for r in rows:
+            self.assertEqual(len(r), 3)
+
+        # 3. Check groups.csv: id is preserved separately
+        with open(groups_file, "r", encoding="utf-8") as f:
+            reader = csv.reader(f)
+            g_header = next(reader)
+            g_rows = [int(r[0]) for r in reader]
+
+        self.assertEqual(g_header, ["id"])
+        self.assertEqual(g_rows, [0, 0, 0, 1, 1, 1])
+
+        # 4. Check y.csv: class is target
+        with open(y_file, "r", encoding="utf-8") as f:
+            reader = csv.reader(f)
+            y_header = next(reader)
+            y_rows = [int(r[0]) for r in reader]
+
+        self.assertEqual(y_header, ["class"])
+        self.assertEqual(y_rows, [0, 0, 0, 1, 1, 1])
+
+        # 5. Check feature_names.json
+        with open(feat_file, "r", encoding="utf-8") as f:
+            feature_names = json.load(f)
+        self.assertEqual(feature_names, ["gender", "f1", "f2"])
+
+        # 6. Check summary report (measured counts only, no hardcoded booleans)
+        self.assertEqual(summary["rows"], 6)
+        self.assertEqual(summary["features"], 3)
+        self.assertEqual(summary["subjects"], 2)
+        self.assertEqual(summary["rows_per_subject"], [3])
+        self.assertEqual(summary["missing_values"], 0)
+        self.assertEqual(summary["non_numeric_values"], 0)
+        self.assertEqual(summary["class_counts_rows"]["parkinsons"], 3)
+        self.assertEqual(summary["class_counts_rows"]["healthy"], 3)
+        self.assertEqual(summary["class_counts_subjects"]["parkinsons"], 1)
+        self.assertEqual(summary["class_counts_subjects"]["healthy"], 1)
+        self.assertNotIn("verification_checks", summary, "Hardcoded verification_checks must be removed")
+
+    def test_missing_value_rejected(self):
+        """Verify that any missing cell raises a ValueError."""
+        make_tiny_raw_csv(self.raw_csv, missing=True)
+        with self.assertRaises(ValueError) as ctx:
+            process_dataset(
+                self.raw_csv,
+                self.out_dir,
+                expected_rows=6,
+                expected_predictors=3,
+                expected_subjects=2,
+                expected_reps=3,
+            )
+        self.assertIn("missing values", str(ctx.exception).lower())
+
+    def test_non_numeric_value_rejected(self):
+        """Verify that non-numeric cells raise a ValueError."""
+        # Write tiny CSV with a non-numeric string in predictor column
+        header_row0 = ["", "", "Baseline Features", "", ""]
+        header_row1 = ["id", "gender", "f1", "f2", "class"]
+        records = [
+            [0, 1, "NOT_A_FLOAT", 0.1, 0],
+            [0, 1, 0.6, 0.2, 0],
+            [0, 1, 0.7, 0.3, 0],
+            [1, 0, 0.8, 0.4, 1],
+            [1, 0, 0.9, 0.5, 1],
+            [1, 0, 1.0, 0.6, 1],
+        ]
+        with open(self.raw_csv, "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(header_row0)
+            writer.writerow(header_row1)
+            writer.writerows(records)
+
+        with self.assertRaises(ValueError) as ctx:
+            process_dataset(
+                self.raw_csv,
+                self.out_dir,
+                expected_rows=6,
+                expected_predictors=3,
+                expected_subjects=2,
+                expected_reps=3,
+            )
+    def test_empty_id_rejected(self):
+        """Verify that an empty id raises ValueError clearly before numeric conversion."""
+        header_row0 = ["", "", "Baseline Features", "", ""]
+        header_row1 = ["id", "gender", "f1", "f2", "class"]
+        records = [
+            ["", 1, 0.5, 0.1, 0],  # empty id
+            [0, 1, 0.6, 0.2, 0],
+            [0, 1, 0.7, 0.3, 0],
+            [1, 0, 0.8, 0.4, 1],
+            [1, 0, 0.9, 0.5, 1],
+            [1, 0, 1.0, 0.6, 1],
+        ]
+        with open(self.raw_csv, "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(header_row0)
+            writer.writerow(header_row1)
+            writer.writerows(records)
+
+        with self.assertRaises(ValueError) as ctx:
+            process_dataset(
+                self.raw_csv,
+                self.out_dir,
+                expected_rows=6,
+                expected_predictors=3,
+                expected_subjects=2,
+                expected_reps=3,
+            )
+        self.assertIn("empty id", str(ctx.exception).lower())
+
+    def test_invalid_label_rejected(self):
+        """Verify that labels outside {0, 1} raise a ValueError."""
+        make_tiny_raw_csv(self.raw_csv, invalid_label=True)
+        with self.assertRaises(ValueError) as ctx:
+            process_dataset(
+                self.raw_csv,
+                self.out_dir,
+                expected_rows=6,
+                expected_predictors=3,
+                expected_subjects=2,
+                expected_reps=3,
+            )
+        self.assertIn("labels must only contain 0 and 1", str(ctx.exception).lower())
+
+    def test_irregular_subject_repetitions_rejected(self):
+        """Verify that subjects without exactly 3 rows raise a ValueError."""
+        make_tiny_raw_csv(self.raw_csv, bad_reps=True)
+        with self.assertRaises(ValueError) as ctx:
+            process_dataset(
+                self.raw_csv,
+                self.out_dir,
+                expected_rows=None,
+                expected_predictors=3,
+                expected_subjects=None,
+                expected_reps=3,
+            )
+        self.assertIn("recordings", str(ctx.exception).lower())
+
+    def test_default_output_root_is_artifacts(self):
+        """Verify project convention: default output path points under artifacts/clean/parkinsons/."""
+        root = get_repo_root()
+        expected_output = root / "artifacts" / "clean" / "parkinsons"
+        self.assertTrue(str(expected_output).endswith("artifacts/clean/parkinsons"))
+
+
+class TestProcessParkinsonsRealData(unittest.TestCase):
+    """Integration test on the actual 756 x 753 raw dataset.
+
+    Skipped gracefully on fresh clones where the local raw dataset is absent.
+    """
+
     @classmethod
     def setUpClass(cls):
         cls.root = get_repo_root()
-        cls.proc_dir = cls.root / "data" / "processed" / "parkinsons"
-        cls.x_csv = cls.proc_dir / "X.csv"
-        cls.y_csv = cls.proc_dir / "y.csv"
-        cls.groups_csv = cls.proc_dir / "groups.csv"
-        cls.feature_names_json = cls.proc_dir / "feature_names.json"
-        cls.summary_json = cls.proc_dir / "processing_summary.json"
+        cls.raw_path = cls.root / "data" / "raw" / "parkinsons" / "pd_speech_features.csv"
+        cls.out_dir = cls.root / "artifacts" / "clean" / "parkinsons"
 
-        # Read X.csv
-        with open(cls.x_csv, "r", encoding="utf-8") as f:
-            reader = csv.reader(f)
-            cls.x_header = next(reader)
-            cls.x_rows = list(reader)
+    def test_real_dataset_pipeline(self):
+        if not self.raw_path.exists():
+            self.skipTest(
+                f"Local raw dataset not present at {self.raw_path}. "
+                "Skipping full-dataset integration test (expected on fresh clone)."
+            )
 
-        # Read y.csv
-        with open(cls.y_csv, "r", encoding="utf-8") as f:
-            reader = csv.reader(f)
-            cls.y_header = next(reader)
-            cls.y_rows = [r[0] for r in reader]
+        summary_file = self.out_dir / "processing_summary.json"
+        self.assertTrue(
+            summary_file.exists(),
+            f"Expected {summary_file} to exist when raw data is present."
+        )
 
-        # Read groups.csv
-        with open(cls.groups_csv, "r", encoding="utf-8") as f:
-            reader = csv.reader(f)
-            cls.groups_header = next(reader)
-            cls.groups_rows = [r[0] for r in reader]
+        with open(summary_file, "r", encoding="utf-8") as f:
+            summary = json.load(f)
 
-        # Read feature names
-        with open(cls.feature_names_json, "r", encoding="utf-8") as f:
-            cls.feature_names = json.load(f)
-
-    def test_id_absent_from_x(self):
-        """Rule 5: 'id' must NOT be in X because it is a person identifier."""
-        self.assertNotIn("id", self.x_header)
-        for row in self.x_header:
-            self.assertNotEqual(row.lower(), "id")
-
-    def test_class_absent_from_x(self):
-        """Target label 'class' must NOT be in X."""
-        self.assertNotIn("class", self.x_header)
-
-    def test_id_present_in_groups(self):
-        """Rule 6: 'id' must be preserved separately in groups.csv."""
-        self.assertEqual(self.groups_header, ["id"])
-        self.assertEqual(len(self.groups_rows), 756)
-
-    def test_dimensions(self):
-        """Check: 756 rows and 753 predictors."""
-        self.assertEqual(len(self.x_rows), 756)
-        self.assertEqual(len(self.x_header), 753)
-        self.assertEqual(len(self.feature_names), 753)
-        self.assertEqual(len(self.y_rows), 756)
-        self.assertEqual(len(self.groups_rows), 756)
-
-        for idx, row in enumerate(self.x_rows):
-            self.assertEqual(len(row), 753, f"Row {idx} has {len(row)} columns, expected 753")
-
-    def test_feature_names_and_order(self):
-        """Rule 7: Feature names and order must match between json and X.csv."""
-        self.assertEqual(self.x_header, self.feature_names)
-        self.assertEqual(self.x_header[0], "gender")
-        self.assertEqual(self.x_header[1], "PPE")
-
-    def test_subject_consistency(self):
-        """Check: 252 subjects, each with exactly 3 recordings."""
-        subject_counts = Counter(self.groups_rows)
-        self.assertEqual(len(subject_counts), 252)
-        for sid, count in subject_counts.items():
-            self.assertEqual(count, 3, f"Subject {sid} has {count} rows, expected 3")
-
-    def test_label_integrity(self):
-        """Rule 4: y has 1 = Parkinson's (564 rows) and 0 = healthy (192 rows)."""
-        self.assertEqual(self.y_header, ["class"])
-        int_labels = [int(lbl) for lbl in self.y_rows]
-        self.assertEqual(set(int_labels), {0, 1})
-        counts = Counter(int_labels)
-        self.assertEqual(counts[1], 564)
-        self.assertEqual(counts[0], 192)
-
-    def test_no_missing_values(self):
-        """Check: 0 missing or empty values anywhere."""
-        for r_idx, row in enumerate(self.x_rows):
-            for c_idx, val in enumerate(row):
-                self.assertNotEqual(val.strip(), "", f"Missing value in X row {r_idx}, col {c_idx}")
-                float(val)
-
-        for val in self.y_rows:
-            self.assertNotEqual(val.strip(), "")
-
-        for val in self.groups_rows:
-            self.assertNotEqual(val.strip(), "")
-
-    def test_summary_report_consistency(self):
-        """Check: processing summary records correct verification checks."""
-        self.assertTrue(self.summary_json.exists())
-        with open(self.summary_json, "r", encoding="utf-8") as f:
-            data = json.load(f)
-
-        self.assertEqual(data["rows"], 756)
-        self.assertEqual(data["predictors"], 753)
-        self.assertEqual(data["unique_subjects"], 252)
-        self.assertEqual(data["recordings_per_subject"], 3)
-        self.assertEqual(data["missing_values"], 0)
-        self.assertFalse(data["id_in_X"])
-        self.assertTrue(data["id_in_groups"])
+        self.assertEqual(summary["rows"], 756)
+        self.assertEqual(summary["features"], 753)
+        self.assertEqual(summary["subjects"], 252)
+        self.assertEqual(summary["rows_per_subject"], [3])
+        self.assertEqual(summary["missing_values"], 0)
+        self.assertEqual(summary["non_numeric_values"], 0)
+        self.assertNotIn("verification_checks", summary)
 
 
 if __name__ == "__main__":

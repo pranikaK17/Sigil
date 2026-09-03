@@ -9,7 +9,9 @@
   "n_rows": 756,
   "n_features": 753,
   "n_subjects": 252,
-  "rows_per_subject": [3],
+  "rows_per_subject": [
+    3
+  ],
   "class_counts_rows": {
     "class_1_parkinsons": 564,
     "class_0_healthy": 192
