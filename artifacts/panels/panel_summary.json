@@ -1,0 +1,127 @@
+{
+  "panel_size": 12,
+  "seed": 42,
+  "alpha": 1.0,
+  "beta": 1.0,
+  "num_reads": 500,
+  "stability_seeds": 20,
+  "cross_fold_overlap_min": 1,
+  "cross_fold_overlap_max": 5,
+  "folds": [
+    {
+      "fold": 0,
+      "selected_names": [
+        "gene_6615",
+        "gene_7964",
+        "gene_8598",
+        "gene_8891",
+        "gene_10731",
+        "gene_10854",
+        "gene_10921",
+        "gene_13147",
+        "gene_16372",
+        "gene_17537",
+        "gene_17801",
+        "gene_18746"
+      ],
+      "stability_median": 12,
+      "raw_anneal_objective": 10.45345166789402,
+      "refined_objective": 0.900731338484281,
+      "greedy_reference_objective": 3.502316819821834,
+      "mean_pairwise_overlap": 0.03330383764016077,
+      "naive_top12_mean_overlap": 0.1273357992787658
+    },
+    {
+      "fold": 1,
+      "selected_names": [
+        "gene_1516",
+        "gene_1750",
+        "gene_2318",
+        "gene_2747",
+        "gene_3966",
+        "gene_6748",
+        "gene_8099",
+        "gene_14092",
+        "gene_15987",
+        "gene_16372",
+        "gene_17801",
+        "gene_18391"
+      ],
+      "stability_median": 6,
+      "raw_anneal_objective": 12.012540031164198,
+      "refined_objective": 2.285378135135602,
+      "greedy_reference_objective": 2.8658263333303324,
+      "mean_pairwise_overlap": 0.03866601931106829,
+      "naive_top12_mean_overlap": 0.1022834165864027
+    },
+    {
+      "fold": 2,
+      "selected_names": [
+        "gene_2747",
+        "gene_5578",
+        "gene_5934",
+        "gene_7964",
+        "gene_8027",
+        "gene_8560",
+        "gene_8598",
+        "gene_11346",
+        "gene_15906",
+        "gene_17904",
+        "gene_17993",
+        "gene_18746"
+      ],
+      "stability_median": 7,
+      "raw_anneal_objective": 14.2795486761575,
+      "refined_objective": 1.6447723662691018,
+      "greedy_reference_objective": 4.595706773662707,
+      "mean_pairwise_overlap": 0.03592515674130314,
+      "naive_top12_mean_overlap": 0.1380939626430137
+    },
+    {
+      "fold": 3,
+      "selected_names": [
+        "gene_2747",
+        "gene_3170",
+        "gene_5578",
+        "gene_5633",
+        "gene_8349",
+        "gene_8598",
+        "gene_10731",
+        "gene_15301",
+        "gene_17537",
+        "gene_17801",
+        "gene_17904",
+        "gene_18746"
+      ],
+      "stability_median": 11,
+      "raw_anneal_objective": 11.145562915129512,
+      "refined_objective": -0.8148102096516396,
+      "greedy_reference_objective": 2.0282354553539523,
+      "mean_pairwise_overlap": 0.03117704751399788,
+      "naive_top12_mean_overlap": 0.08888945860842967
+    },
+    {
+      "fold": 4,
+      "selected_names": [
+        "gene_1750",
+        "gene_2747",
+        "gene_3779",
+        "gene_5174",
+        "gene_6748",
+        "gene_8027",
+        "gene_8836",
+        "gene_14089",
+        "gene_14092",
+        "gene_17801",
+        "gene_18129",
+        "gene_18892"
+      ],
+      "stability_median": 6,
+      "raw_anneal_objective": 12.075094841459025,
+      "refined_objective": 1.981434997178928,
+      "greedy_reference_objective": 3.6818261172371685,
+      "mean_pairwise_overlap": 0.035969108624864986,
+      "naive_top12_mean_overlap": 0.1435778914751102
+    }
+  ]
+}

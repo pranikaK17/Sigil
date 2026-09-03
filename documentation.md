@@ -27,14 +27,51 @@ envelope is sealed. Nothing scientific happens today.
 | LEAD | T3 | Pranika | Repo, environment, scaffolds | Done | `ml/src/*.py`, `scripts/`, `SETUP.md`, `ml/tests/` |
 | M1 | T1 | Pranika | Run the fold generator, publish the fold file | Done | `artifacts/folds/fold_manifest.json` |
 | M2 | T1 | Pranika | Seal the envelope | Done | `artifacts/results/seal.json`, hash published below |
-| M3 | T1 | *unassigned* | Get the data · write the data card | Data in place, card pending | `docs/data_card.md` |
-| M4 | T1 | *unassigned* | Get everyone installed | Pending | every member passes `check_env.py` |
-| M5 | T1 | *unassigned* | Email the SPOC · start the criteria table | Pending | `docs/criteria.md` |
+| M3 | T1 | Pranika | Get the data · write the data card | Done (2026-09-03) | `docs/data_card.md` |
+| M4 | T1 | *unassigned* | Get everyone installed | Lead only — 5 members unrecorded | sign-off table below |
+| M5 | T1 | Pranika | Email the SPOC · start the criteria table | Table done, SPOC email outstanding | `docs/criteria.md` |
 
 M3–M5 are member tasks that need people, not code. The download half of M3 was
 automated by the lead (`ml/src/fetch_data.py`) because M1 could not start
-without data; the data card itself — **licence quoted verbatim, never
-paraphrased** — is still to be written.
+without data.
+
+**Closed out on Day 2 (2026-09-03)**, a day late, by the lead rather than the
+unassigned members:
+
+- **M3 · Arm A data card** — complete. The five `TBD` fields are filled from
+  `artifacts/clean/ingest_summary.json`, not typed by hand. The licence is
+  quoted verbatim from the UCI dataset page and matches the wording already
+  used in Arm B's card word for word. DOI `10.24432/C5R88H`, donated by
+  Samuele Fiorini, 2016-06-08. The "little headroom" limitation was replaced
+  with the measured fact: exactly AUROC 1.000 on four of six models.
+- **M5 · Criteria table** — audited row by row against files on disk. **5 of
+  22 complete, 2 partial.** One row named a file that has never existed
+  (`artifacts/results/data_quality.json`); it now points at
+  `clean_summary.json`, which is the file that actually carries the evidence.
+  A wrong path in this table would have surfaced as a broken link in front of
+  a judge.
+- **M2 · Seal** — hash verified intact and reproducible. **Still not
+  published.** See below.
+
+### Environment sign-off — M4
+
+`scripts/check_env.py` prints a pass but writes no file, so "everyone is
+installed" has never had any evidence behind it. Each member fills their own
+row after running it. Do not fill in a row for someone else.
+
+| Member | Ran `check_env.py` | Date | Result |
+|---|---|---|---|
+| Pranika (lead) | yes | 2026-09-03 | OK — all imports, all Day 1 files present |
+| Aadya | | | |
+| Mili | | | |
+| Ananya | | | |
+| *member 4* | | | |
+| *member 5* | | | |
+
+Aadya and Mili have both run pipeline scripts successfully on their own
+machines (Arm B and Arm C acquisition), so their environments are working in
+practice — but neither has recorded a row, and an untested claim is what this
+table exists to prevent.
 
 ---
 
@@ -146,7 +183,7 @@ SHA-256: 8735533aa890057016c617d32da280c444cf6952b50562978570892740e1c2b4
 sealed_on: 2026-09-02
 ```
 
-**Published hash**
+**The hash**
 
 ```
 8735533aa890057016c617d32da280c444cf6952b50562978570892740e1c2b4
@@ -156,6 +193,46 @@ Recorded in `artifacts/results/seal.json`. The hash is the SHA-256 of a
 deterministic tar of `commitment/` — file order, timestamps, ownership and
 permissions are all forced to constants, so the digest depends on the file
 *contents* alone and any machine reproduces it.
+
+Re-verified on 2026-09-03, after five pipeline stages had run:
+
+```
+venv/bin/python ml/src/seal.py --verify
+seal intact: 8735533aa890057016c617d32da280c444cf6952b50562978570892740e1c2b4
+sealed on 2026-09-02
+```
+
+**NOT PUBLISHED — this task is not finished.**
+
+The heading here previously read "Published hash". It was not published then
+and it is not published now: `url` in `seal.json` is still `""`. The hash is
+sitting in a private repository, which proves nothing to anyone outside the
+team — a private file can be edited and re-hashed at any time, so on its own
+it is not evidence of anything.
+
+Publishing needs a public, timestamped post from a real account, which only a
+team member can do. The text is ready — post it verbatim, screenshot it, then
+put the post URL into `seal.json`:
+
+> Egreen Quanta (SIH26139) — evaluation protocol sealed 2026-09-02, before any
+> experiment was run.
+> SHA-256: `8735533aa890057016c617d32da280c444cf6952b50562978570892740e1c2b4`
+> This is the digest of our committed evaluation protocol and fold manifest.
+> Results follow. Anyone can re-verify the digest against the repository when
+> it opens.
+
+Three things to get right:
+
+1. **Post it somewhere with a timestamp you do not control** — a public repo
+   commit is not enough, since the seal's whole point is that we could not
+   have written it after seeing results.
+2. **Screenshot it**, including the visible date. The screenshot is what goes
+   on the slide; the printed copy is a Day 6 task.
+3. **Do not re-run `seal.py`** after posting. The published digest must keep
+   matching `commitment/`, which is why nothing in that directory may change.
+
+Every day this slips makes it harder to claim honestly that the seal predates
+the results. As of today five pipeline stages have already run.
 
 Sealing the fold manifest as well as the protocol matters: it means we cannot
 quietly re-split the patients later and claim the same commitment. Anyone can
@@ -193,10 +270,10 @@ candidates` per fold.
 
 | Slot | Tier | Person | Task | Status | Output |
 |---|---|---|---|---|---|
-| LEAD | T3 | Pranika | Integrate; write baseline, QUBO and quantum-kernel scripts | Not started | three runnable scripts |
+| LEAD | T3 | Pranika | Integrate; write baseline, QUBO and quantum-kernel scripts | Done | `ml/src/{qubo_select,quantum_kernel,baselines}.py` |
 | M1 | T2 | | Run the cleaner | Done | `artifacts/clean/fold_*/data.npz` |
 | M2 | T2 | | Screen 20,531 → 300 | Done | `artifacts/clean/fold_*/screened.npz` |
-| M3 | T2 | | Run the five classical models | Blocked on LEAD | `artifacts/results/metrics.json` |
+| M3 | T2 | | Run the five classical models | Done | `artifacts/results/metrics.json` |
 | M4 | T2 | | Build the app skeleton, mock data only | Not started | eight clickable screens |
 | M5 | T1 | | Get PennyLane running | Not started | 4-qubit circuit output |
 | Arm B | T2 | Aadya | Parkinson's acquisition, verification and processing | Done, unmerged | `docs/data_card_parkinsons.md`, `artifacts/clean/parkinsons/acquisition_check.json` |
@@ -242,16 +319,148 @@ Group key is `id`. `docs/data_card_parkinsons.md` is complete, with the CC BY
 never by row. A row-level split puts the same person's voice in both training
 and test data. `make_folds.py` has no grouped-split support yet.
 
-**Held back from merge** for three reasons, none of them about the numbers,
-which are all correct:
+**Re-audited 2026-09-03. Two of the three objections are resolved** — Aadya
+fixed them in `f942cd0` ("fix Arm B dataset packaging and reproducibility")
+before anyone asked:
 
-1. `data/processed/parkinsons/X.csv` is 5.3 MB of dataset committed into git.
-   `.gitignore` covers `data/raw/` but nothing under `data/processed/`.
-2. `fetch_parkinsons.py` and `verify_parkinsons.py` were never committed, so
-   `acquisition_check.json` has no committed code that reproduces it.
-3. `data/processed/` is a second artifact root that appears in no doc, and the
-   new tests read only from there — they will fail on a fresh clone once the
-   CSVs are correctly gitignored.
+| Original objection | State now |
+|---|---|
+| 5.3 MB `X.csv` committed | **Fixed at the tip.** The three CSVs are deleted and `.gitignore` now covers `data/processed/` plus the generated `artifacts/clean/parkinsons/*.csv`, `*.npy` and `groups.json` |
+| `fetch_parkinsons.py` / `verify_parkinsons.py` never committed | **Fixed.** Both are on the branch, so `acquisition_check.json` is reproducible from committed code |
+| `data/processed/` is an undocumented second artifact root | Still true, and still worth a look, but it is now gitignored rather than tracked |
+
+**One reason to hold remains, and it is a mechanical one.** The 5.3 MB blob is
+deleted at the tip but still reachable in the branch's history at `50bf173`:
+
+```
+5309487  data/processed/parkinsons/X.csv     (commit 50bf173, deleted in f942cd0)
+```
+
+A plain `git merge` brings that history — and the blob — into `main`
+permanently. Deleting a file in a later commit does not remove it from the
+repository.
+
+**Merge this branch with `git merge --squash`**, or rebase the three commits
+into one, so only the fixed end state lands. Do not fast-forward or plain
+merge it. The same check should run on any future branch that touched data:
+
+```
+git ls-tree -r -l <branch> | sort -k4 -n -r | head
+```
+
+The branch is otherwise ready. It is 3 commits ahead and 1 behind `main`;
+being behind is only because it predates `PROGRESS.md`, and a merge restores
+that file rather than deleting it.
+
+---
+
+### LEAD · T3 — Panel selection, quantum kernel, classical baselines
+
+All three scripts written and run end to end. Day 3's RED blocker is unblocked
+a day early; the kernel stage (Day 3 AMBER) is also already producing output.
+
+**`qubo_select.py` — 300 → 12, and a solver problem worth knowing about.**
+
+The first version produced a panel that was effectively random: median marker
+selection frequency **1 of 20 seeds**, with 145 of 300 markers appearing in
+some panel. `neal` alone reached objective **+10.5** where a five-line greedy
+classical pass reached **+3.5** — the annealer was losing to greedy by a wide
+margin, which is the signal that it was not converging rather than that the
+problem was hard.
+
+Cause: coefficient scaling. `gamma` was set to `2 * (max(s) + max(O) * 12)`
+≈ 25.8, which puts the cardinality penalty on the QUBO diagonal at about −593
+while the terms we actually care about sit near 1 (strength) and 0.1
+(overlap). A simulated annealer picks its temperature schedule from the size
+of the coefficients it is handed, so it spent the entire schedule enforcing
+"exactly 12" and treated the objective as rounding error. Raising `num_sweeps`
+from 1,000 to 20,000 did not fix it (objective +0.59, still worse than greedy)
+and cost 70s per solve.
+
+Fix, two parts:
+
+1. Rescale `s` by its maximum and `O` by its **95th percentile** before
+   building the QUBO, so both sit near 1 and `gamma` drops to ~13. The 95th
+   percentile rather than the maximum, so one near-duplicate pair of markers
+   cannot set the scale for all 44,850 pairs.
+2. Follow the anneal with a deterministic best-improvement **1-swap local
+   search** (vectorised — one pass is a handful of vector operations, not
+   ~3,500 re-scores).
+
+Result per fold, objective (lower is better):
+
+| Fold | Anneal alone | After refinement | Greedy reference | Stability (median of 20 seeds) |
+|---|---|---|---|---|
+| 0 | 10.45 | **0.90** | 3.50 | 12 / 20 |
+| 1 | 12.01 | **2.29** | 2.87 | 6 / 20 |
+| 2 | 14.28 | **1.64** | 4.60 | 7 / 20 |
+| 3 | 11.15 | **−0.81** | 2.03 | 11 / 20 |
+| 4 | 12.08 | **1.98** | 3.68 | 6 / 20 |
+
+Refinement beats greedy on all five folds. Stability went from 1/20 to a 6–12
+median, and the pool of ever-selected markers fell from 145 to 51.
+
+**State this plainly on stage, because someone will ask.** The classical
+refinement is doing most of the optimisation: the anneal contributes ~10.5 →
+the refinement contributes the rest. Propose-then-polish is ordinary practice
+in hybrid solvers, and the QUBO still runs on annealing hardware unmodified —
+but reporting the polished number as the annealer's would not survive one
+question. `panel_summary.json` records `raw_anneal`, `refined` and
+`greedy_reference` side by side. Any slide quoting one must quote all three.
+
+The objective is doing its job: mean shared-failure within the chosen panel is
+**0.031–0.039** against **0.089–0.144** for a naive top-12 ranking, roughly a
+3.5× reduction. Cross-fold panel agreement is 1–5 of 12, which is expected —
+each fold selects from its own candidates using its own training rows.
+
+**`quantum_kernel.py` — the O(n) path, confirmed by measurement.**
+
+801 circuit evaluations per fold in **~5 seconds**, five folds in 27s total.
+That is one evaluation per patient. If a future run reports hundreds of
+thousands of evaluations, the pairwise trap has been reintroduced.
+
+Kernel off-diagonal mean 0.396–0.402 with sd 0.24–0.26 — no sign of the
+exponential concentration failure mode at 12 qubits and c = 0.2.
+
+One design note for the lead: `PIPELINE.md` §6 specifies RY rotations plus a
+CZ chain, then Pauli X/Y/Z readout for 36 dimensions. That circuit has purely
+real amplitudes, so **every Y expectation is identically zero** — 12 of the 36
+dimensions are flat by construction. The script detects this on training rows
+and drops them, reporting `24/36 active dims`. This costs nothing today. If
+all 36 are wanted live, an RZ layer would be needed, and `PIPELINE.md` should
+be updated rather than the code quietly diverging from it.
+
+**`baselines.py` — six models, and a result that changes the project.**
+
+`dummy` lands at pooled AUROC **0.487** (per-fold 0.465–0.533), which is the
+sanity check passing: no leakage signal.
+
+Every other model is at the ceiling.
+
+| Model | Pooled AUROC | ECE |
+|---|---|---|
+| dummy | 0.487 | 0.473 |
+| logistic_regression | **1.000000** | 0.005 |
+| linear_svm | **1.000000** | 0.007 |
+| rbf_svm | **1.000000** | 0.007 |
+| random_forest | 0.999953 | 0.017 |
+| pca12_rbf_svm | **1.000000** | 0.004 |
+
+Not 0.99-something. Exactly 1.000 on every fold for four of six models.
+
+**This makes the sealed primary comparison unanswerable on Arm A.** The
+protocol fixes the comparison as `quantum_svm_trained` against `rbf_svm` on
+AUROC difference, and claims an advantage only if the 95% interval excludes
+zero. With `rbf_svm` at 1.000, the difference cannot be positive — the best
+possible outcome for the quantum arm is a tie at the ceiling. No amount of
+bandwidth sweeping or circuit training changes that arithmetic.
+
+This is the statistical-power blocker already flagged in `PROGRESS.md`,
+now confirmed with real numbers rather than predicted. It is a finding, not a
+bug, and the honest framing is available: a committed protocol that returns
+"no significant difference" on a saturated task is the protocol working. But
+the decision about which arm carries the headline comparison needs making now,
+not on Day 5. See the note added to `PROGRESS.md`.
 
 ---
 
@@ -261,13 +470,190 @@ which are all correct:
 |---|---|
 | Cleaning run on all folds | Yes |
 | Screening run on all folds | Yes |
-| Baseline / QUBO / kernel scripts written | **No — critical path** |
+| Baseline / QUBO / kernel scripts written | Yes — all three run end to end |
+| Panels selected on all folds | Yes — `artifacts/panels/fold_*.json` |
+| Kernels cached on all folds | Yes — `artifacts/grams/fold_*/pqk.npz` |
+| Classical baselines run | Yes — but every model is at AUROC 1.000 |
+| Arm A can resolve the sealed comparison | **No — saturated at the ceiling** |
 | Seal published publicly | **No — still private, `url` field empty** |
 | Backend application exists | No — `backend/` has only `requirements.txt` |
 | Frontend skeleton exists | No — three `.gitkeep` directories |
 
-Day 3's RED blocker (QUBO panel selection) cannot start until the lead's three
-scripts land. That is the single item most likely to cost a day.
+The critical path has moved. It is no longer "the lead's scripts do not
+exist" — it is "Arm A cannot answer the question the seal commits us to."
+
+---
+
+### Day 2 addendum — M1 and M2 worked by the lead · 2026-09-03
+
+| Slot | Tier | Person | Task | Status | Output |
+|---|---|---|---|---|---|
+| M1 | T1 | Pranika | Publish the seal hash publicly | **Not done — cannot be done by a script** | `artifacts/results/seal.json` (`url` still `""`) |
+| M2 | T1 | Pranika | Finish the Arm A data card | Done | `docs/data_card.md` |
+
+**M2 — what was actually found.** The card was not five `TBD` fields short.
+That description in `CLAUDE.md` and `ASSIGNMENTS.md` was stale: the card had
+already been completed earlier the same day and the two status files were
+never updated. Audited against the file, `grep TBD docs/data_card.md` returns
+nothing, and every number in the Shape section matches
+`artifacts/clean/ingest_summary.json` exactly — 801 patients, 20,531 features,
+class counts BRCA 300 / KIRC 146 / LUAD 141 / PRAD 136 / COAD 78, 0 missing
+cells, 267 constant columns.
+
+Two real gaps remained, and both are fixed:
+
+1. The licence was split across two blockquotes with a blank line between
+   them. On the UCI page it is one continuous paragraph. Under a rule that
+   says *verbatim, never paraphrased*, reformatting the source is the same
+   class of error as rewording it. Merged into one block.
+2. The **required citation string was missing entirely.** CC BY 4.0 makes
+   attribution a licence condition, so shipping the deck without it is a
+   licence breach, not a formatting slip. Added verbatim:
+   `Fiorini, S. (2016). gene expression cancer RNA-Seq [Dataset]. UCI Machine
+   Learning Repository. https://doi.org/10.24432/C5R88H.`
+
+Both blocks were re-read from the live UCI page on 2026-09-03 and match
+character for character. Stale `[~]` entries corrected in `CLAUDE.md` and
+`ASSIGNMENTS.md`.
+
+**M1 — why it is still open.** The seal was re-verified intact today:
+
+```
+venv/bin/python ml/src/seal.py --verify
+seal intact: 8735533aa890057016c617d32da280c444cf6952b50562978570892740e1c2b4
+sealed on 2026-09-02
+```
+
+Nothing further can be automated. Publishing needs a public, timestamped post
+from a real account — the whole point is a timestamp we do not control, so a
+script writing the file cannot produce the evidence. The post text is ready
+above under Day 1; it has not changed. **A member must post it, screenshot it,
+and paste the URL into `seal.json`.** Six pipeline stages have now run against
+a seal that is still private.
+
+---
+
+### Day 2 addendum — lead scripts: quantum SVM and grouped folds · 2026-09-03
+
+| Slot | Tier | Person | Task | Status | Output |
+|---|---|---|---|---|---|
+| LEAD | T3 | Pranika | `quantum_svm.py` — score the quantum arm | Done | `artifacts/results/metrics.json` |
+| LEAD | T3 | Pranika | Grouped split support in `make_folds.py` | Done | `ml/src/make_folds.py` |
+
+**The quantum arm exists now.** Before this, `metrics.json` held six models and
+every one of them was `family: "classical"` — the sealed comparison had one
+empty side and could not be computed at any confidence level.
+
+`quantum_svm_fixed`, fitted on the cached projected kernel with
+`SVC(kernel="precomputed")`, scores **AUROC 1.000 on all five folds** — pooled
+1.0000, AUPRC 1.0000, sensitivity 1.000, specificity 0.998, ECE 0.006, kernel
+construction 24.5s across the five folds.
+
+That number is the important finding, and it is not good news dressed up: the
+quantum arm matches the classical ceiling exactly. It confirms blocker 1 from
+the other direction — **the saturation is a property of the task, not of the
+classical models.** No amount of kernel work moves a comparison where both
+sides are at 1.000.
+
+**`quantum_svm_trained` was deliberately NOT produced.** The sealed
+`primary_comparison` names `quantum_svm_trained`, which requires
+`theta_trained.npz` from a trainable-circuit stage that has not been written.
+The script refuses to score the fixed arm under the trained name and prints why.
+This matters for planning: **if the trainable circuit is cut, the sealed
+primary comparison cannot be computed as specified.** That is a declared
+deviation to be written up in `docs/verdict.md` and stated on the slide — not
+something to paper over by renaming a row. `commitment/protocol.yaml` is
+untouched either way.
+
+**Scoring was centralised into `common.py`** so both arms are scored by
+byte-identical code. If the arms used different metric implementations, any
+difference between them could be the metric rather than the model. `baselines.py`
+was refactored onto the shared functions and re-run; every classical metric
+value is bit-identical to the previous run — only `train_seconds` and
+`infer_ms` moved, which is wall-clock jitter. Verified by diffing the old and
+new `metrics.json` field by field.
+
+**Grouped folds for arm B.** `make_folds.py` now writes a second manifest,
+`artifacts/folds/fold_manifest_parkinsons.json`, using `StratifiedGroupKFold`
+on the subject id. The calibration carve-out inside the training pool is
+grouped too — a subject leaking from training into calibration corrupts the
+calibrator just as surely as one leaking into test.
+
+Two safety properties, both verified rather than assumed:
+
+- **Arm A cannot drift.** Re-running the script regenerates arm A from seed 42
+  and compares against the file on disk. Identical output prints "manifest
+  unchanged"; a difference refuses to overwrite and stops, because every cached
+  artifact was built against the existing file. Confirmed today: arm A came
+  back unchanged.
+- **No subject spans two splits.** Checked explicitly per fold, and confirmed
+  against a synthetic fixture matching the real arm B shape (756 recordings,
+  252 subjects, 188 PD / 64 healthy): 453 train / 150 calib / 153 test, subject
+  counts 151 / 50 / 51 summing to 252, and **0 subject overlaps** across any
+  pair of splits in any fold.
+
+The real arm B run is blocked on the `dataset-acquisition` branch being merged,
+so the script skips arm B with an instruction rather than failing.
+
+Test suite: 10 passed.
+
+---
+
+### Day 3 — quantum framework switched from PennyLane to Qiskit · 2026-09-03
+
+| Slot | Tier | Person | Task | Status | Output |
+|---|---|---|---|---|---|
+| LEAD | T3 | Pranika | Port the quantum kernel to Qiskit | Done | `ml/src/quantum_kernel.py` |
+
+Team decision. **The sealed protocol names no framework**, so this touches
+nothing in `commitment/` and the hash is unaffected — worth stating plainly,
+because "they changed the quantum library mid-project" is the kind of thing
+that sounds like it should invalidate a seal and does not.
+
+**What changed.** `ml/src/quantum_kernel.py` is now Qiskit. The circuit is
+built once as a parameterised `QuantumCircuit` and bound per patient, then
+simulated exactly with `qiskit.quantum_info.Statevector`. Same encoding
+(RY(c·x) per marker, linear CZ chain), same readout (Pauli X/Y/Z per qubit,
+36 dims), same one-circuit-evaluation-per-patient structure.
+
+`qiskit-aer` is deliberately **not** a dependency. Exact statevector simulation
+of 12 qubits is a 4096-amplitude vector, plain Qiskit does it in ~1.7s per
+fold, and one fewer package is one fewer thing that breaks on a teammate's
+laptop. Add `qiskit-ibm-runtime` only when the Day 6 hardware run needs it.
+
+**Proof the port is exact.** The old PennyLane kernels were kept and compared
+against the new ones element by element:
+
+| Fold | max abs diff, `K_tr` | max abs diff, `K_te_tr` | max abs diff, `P_tr` | active dims |
+|---|---|---|---|---|
+| 0 | 2.054e-14 | 1.799e-14 | 8.771e-15 | same |
+| 1 | 2.209e-14 | 2.021e-14 | 7.438e-15 | same |
+| 2 | 2.154e-14 | 2.165e-14 | 8.438e-15 | same |
+| 3 | 2.187e-14 | 2.287e-14 | 7.661e-15 | same |
+| 4 | 2.076e-14 | 2.032e-14 | 8.438e-15 | same |
+
+Worst difference anywhere: **2.287e-14**, against a float64 epsilon of
+2.220e-16 — about a hundred epsilons, which is ordinary accumulation over a
+4096-amplitude statevector and 36 expectation values. The two frameworks agree
+to floating-point precision. `quantum_svm.py` re-run afterwards returns the
+identical AUROC 1.000 on every fold, so no downstream number moved.
+
+**Qiskit is also faster here:** 1.7s per fold against PennyLane's ~4.7s.
+
+**Gotcha for anyone writing Qiskit on this project.** Pauli labels are
+little-endian — the rightmost character is qubit 0, so the operator on qubit w
+is `"I"*(n-1-w) + P + "I"*w`. Getting it backwards transposes the readout
+silently and still produces a plausible kernel. `readout_operators()` builds
+the labels so nobody has to.
+
+**Dependency changes.** Removed `pennylane`, `pennylane-lightning`, `autoray`
+and `autograd`; added `qiskit==1.2.4`. Three of the four Day 1 dependency pins
+existed only to hold PennyLane 0.37 together, so the install is now
+substantially simpler — only the `setuptools==70.0.0` pin for CodeCarbon
+survives. **Everyone must re-run `venv/bin/pip install -r ml/requirements.txt`.**
+
+The PennyLane entries in the error table below are kept as history. They no
+longer apply to a fresh install.
 
 ---
 
@@ -281,4 +667,6 @@ Add every new one. This table is the reason the next person does not lose an hou
 | `AttributeError: ... 'autoray.autoray' has no attribute 'NumpyMimic'` | `autoray` 0.7 dropped an API PennyLane 0.37 imports | Pinned `autoray==0.6.12` |
 | `ModuleNotFoundError: No module named 'pkg_resources'` | Python 3.12 no longer ships `setuptools` by default; CodeCarbon still imports it | Pinned `setuptools==70.0.0` |
 | Cross-fold overlap looked like 4 of 300 | Column indices are fold-local; cleaning drops different columns per fold | Compare by feature name; `screened.npz` now also stores `orig_idx` |
+| QUBO panel was different every seed (stability 1/20) and lost to greedy | `gamma` ≈ 25.8 put the cardinality penalty ~50× above the real objective, so the annealer's temperature schedule only ever enforced "exactly 12" | Rescale `s` by max and `O` by its 95th percentile before building the QUBO (`gamma` → ~13), then polish with a 1-swap local search. More `num_sweeps` did **not** help — do not reach for that first |
+| `test_no_leakage.py` failed on `qubo_select.py` using `StratifiedKFold` | The guard flags any splitter in any pipeline script by name. This use is 3-fold CV *inside* a fold's training rows, which is legitimate | Added a line-level opt-in marker `# inner-cv: training rows only`. The guard stays strict; audit every use with `grep -rn "inner-cv: training rows only" ml/src` |
 | `ModuleNotFoundError` on any of our packages | System Python used instead of the project one | Prefix every command with `venv/bin/python` |

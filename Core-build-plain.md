@@ -131,7 +131,7 @@ Nothing.
 Done: eight screens open and navigate.
 M5
 T1
-Get PennyLane running. Install it, run the lead's 4-qubit hello-world circuit, confirm numbers come out. Then read the two-page explainer the lead
+Get Qiskit running. Install it, run the lead's 4-qubit hello-world circuit, confirm numbers come out. Then read the two-page explainer the lead
 wrote and be ready to explain what a qubit is.
 Nothing.
 Done: circuit runs; can explain it aloud.

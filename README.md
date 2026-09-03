@@ -21,7 +21,7 @@ The evaluation protocol is cryptographically committed before any experiment run
 
 ## Stack
 
-- **ML** — Python 3.11, PennyLane, scikit-learn, D-Wave Ocean (`neal`), SHAP, CodeCarbon
+- **ML** — Python 3.11, Qiskit, scikit-learn, D-Wave Ocean (`neal`), SHAP, CodeCarbon
 - **Backend** — FastAPI, uvicorn
 - **Frontend** — Next.js 15, TypeScript, Tailwind, Recharts
 

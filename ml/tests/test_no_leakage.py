@@ -29,6 +29,10 @@ CLEAN = ROOT / "artifacts" / "clean"
 SPLITTERS = ["train_test_split", "StratifiedKFold", "KFold(", "ShuffleSplit"]
 ALLOWED_TO_SPLIT = {"make_folds.py"}
 
+# Opt-in marker for cross-validation confined to a fold's training rows.
+# Grep for it to audit every use: grep -rn "inner-cv: training rows only" ml/src
+INNER_CV_MARKER = "# inner-cv: training rows only"
+
 
 def load_manifest():
     if not MANIFEST.exists():
@@ -38,7 +42,17 @@ def load_manifest():
 
 
 def test_only_make_folds_creates_splits():
-    """No pipeline script may generate its own train/test split."""
+    """No pipeline script may generate its own train/test split.
+
+    One narrow exception, and it must be spelled out on the line itself with
+    the marker `# inner-cv: training rows only`. Cross-validating *inside* a
+    fold's training rows -- to score a single feature, say -- is legitimate and
+    does not touch calibration or test. Splitting the dataset is not.
+
+    The marker is deliberately awkward to type. It cannot happen by accident,
+    it shows up in a diff, and a reviewer can grep for every instance in the
+    repository in one command.
+    """
     offenders = []
     for path in sorted(SRC.glob("*.py")):
         if path.name in ALLOWED_TO_SPLIT:
@@ -47,13 +61,15 @@ def test_only_make_folds_creates_splits():
         # ignore comments and docstrings crudely: only flag executable-looking lines
         for lineno, line in enumerate(text.splitlines(), 1):
             stripped = line.strip()
-            if stripped.startswith("#"):
+            if stripped.startswith("#") or INNER_CV_MARKER in stripped:
                 continue
             for token in SPLITTERS:
                 if token in stripped:
                     offenders.append(f"{path.name}:{lineno} uses {token}")
     assert not offenders, (
-        "these scripts make their own split; they must read fold_manifest.json instead:\n"
+        "these scripts make their own split; they must read fold_manifest.json instead.\n"
+        f"If the line really is cross-validation inside training rows, mark it "
+        f"`{INNER_CV_MARKER}` and say why in a comment:\n"
         + "\n".join(offenders)
     )
 

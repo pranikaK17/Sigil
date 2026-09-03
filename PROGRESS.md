@@ -11,8 +11,9 @@ done is worse than an empty box — it hides the gap until Day 7.
 `[ ]` not started. Colours are from the build plan: RED blocker, AMBER
 dependent, GREEN independent, BLUE lead only.
 
-**Last audited:** 2026-09-03 (Day 2 morning), against the working tree on
-`main` at `0e8fd9a`. Every tick below was checked against a file, not a report.
+**Last audited:** 2026-09-03 (Day 2, after the lead's three scripts ran),
+against the working tree on `main`. Every tick below was checked against a
+file, not a report.
 
 ---
 
@@ -20,18 +21,21 @@ dependent, GREEN independent, BLUE lead only.
 
 | Day | Done | Partial | Not started | Total |
 |---|---|---|---|---|
-| Day 1 — Foundation | 3 | 2 | 2 | 7 |
-| Day 2 — Clean data and safety net | 2 | 0 | 4 | 6 |
-| Day 3 — Markers and kernel | 0 | 0 | 5 | 5 |
+| Day 1 — Foundation | 3 | 3 | 1 | 7 |
+| Day 2 — Clean data and safety net | 4 | 0 | 2 | 6 |
+| Day 3 — Markers and kernel | 2 | 0 | 3 | 5 |
 | Day 4 — Tuning and explanations | 0 | 0 | 5 | 5 |
 | Day 5 — Decision support and verdict | 0 | 0 | 6 | 6 |
 | Day 6 — Polish and proof | 0 | 0 | 5 | 5 |
 | Day 7 — Rehearsal | 0 | 0 | 4 | 4 |
-| **Total** | **5** | **2** | **31** | **38** |
+| **Total** | **9** | **3** | **26** | **38** |
 
-The pipeline is two stages deep — cleaned and screened — out of roughly ten.
-That is on schedule for Day 2 morning, but every remaining stage is unwritten
-code, and four of the seven RED blockers are still ahead.
+The pipeline is five stages deep — cleaned, screened, panel-selected, encoded
+and kernelled — out of roughly ten, plus the classical baselines. Day 3's two
+main tasks landed on Day 2, so the build is a day ahead on the ML path.
+
+The schedule is no longer the risk. The result is: Arm A scores AUROC 1.000
+and cannot resolve the comparison the seal commits us to. See blocker 1.
 
 ---
 
@@ -47,33 +51,44 @@ code, and four of the seven RED blockers are still ahead.
       37.5% positive in every split of every fold. **Frozen — never re-run.**
 - [~] **M2 · T1 · RED — Seal the envelope**
       → `artifacts/results/seal.json`
-      Hash computed, committed and reproducible:
+      Hash computed, committed and re-verified intact on 2026-09-03:
       `8735533aa890057016c617d32da280c444cf6952b50562978570892740e1c2b4`.
-      **Outstanding:** the `url` field in `seal.json` is still `""`. The hash
-      has not been published anywhere public, so it currently proves nothing to
-      anyone outside the team. Also still needed: screenshot of the post, and
-      the printed copy for Day 6.
-- [~] **M3 · T1 — Get the data · write the data card**
+      **Outstanding and now urgent:** `url` in `seal.json` is still `""`. The
+      hash has not been published anywhere public, so it proves nothing to
+      anyone outside the team — a private file can be edited and re-hashed.
+      Five pipeline stages have now run, so the "sealed before results" claim
+      weakens every day this slips. Ready-to-post text is in
+      `documentation.md`; it needs a real account and a timestamp we do not
+      control. Also still needed: screenshot, and the printed copy for Day 6.
+- [x] **M3 · T1 — Get the data · write the data card**
       → `docs/data_card.md`, `artifacts/clean/ingest_summary.json`
       Data downloaded and validated (801 × 20,531, 0 missing cells, 267
-      constant columns). **The arm A data card is still a template** — five
-      `TBD` fields and `PASTE EXACT TEXT HERE` where the licence belongs. Note
-      the arm B card is finished while arm A's is not.
-- [X] **M4 · T1 — Get everyone installed**
-      → every member passes `scripts/check_env.py`
-      No record that anyone but the lead has a working environment.
-- [X] **M5 · T1 — Email the SPOC · start the criteria table**
+      constant columns). Card completed 2026-09-03: licence quoted verbatim
+      from the UCI page, DOI `10.24432/C5R88H`, class counts read from
+      `ingest_summary.json`. The saturation finding is recorded as a
+      limitation with the measured numbers.
+- [~] **M4 · T1 — Get everyone installed**
+      → sign-off table in `documentation.md`
+      `check_env.py` passes for the lead. **5 of 6 members have no record.**
+      The script prints a pass but writes no file, so a sign-off table now
+      exists for members to fill in themselves. Aadya and Mili have both run
+      scripts successfully, so their environments work in practice — but
+      neither has signed.
+- [~] **M5 · T1 — Email the SPOC · start the criteria table**
       → `docs/criteria.md`
-      Table exists as a template. **0 of 19 rows ticked.**
+      Table audited row by row against files on disk: **5 of 22 complete, 2
+      partial.** One row pointed at `artifacts/results/data_quality.json`,
+      which has never existed — corrected to `clean_summary.json`.
+      **The SPOC email is still outstanding.**
 - [ ] **M-frontend · T2 · GREEN — Frontend skeleton with mock data**
       → `frontend/app`, `frontend/components`, `frontend/lib`
       All three directories contain only `.gitkeep`. Not started.
 
 ## Day 2 — Clean data and safety net · 2026-09-03 (today)
 
-- [ ] **LEAD · T3 · BLUE — Integrate; write baseline, QUBO and kernel scripts**
+- [x] **LEAD · T3 · BLUE — Integrate; write baseline, QUBO and kernel scripts**
       → `ml/src/baselines.py`, `ml/src/qubo_select.py`, `ml/src/quantum_kernel.py`
-      None of the three exist. This blocks M3 today and all of Day 3.
+      All three written and run end to end. 10/10 tests pass.
 - [x] **M1 · T2 · RED — Run the cleaner**
       → `artifacts/clean/fold_*/data.npz`, `artifacts/clean/clean_summary.json`
       All 5 folds present. 20,054–20,084 features kept per fold, 0 imputed,
@@ -82,26 +97,34 @@ code, and four of the seven RED blockers are still ahead.
       → `artifacts/clean/fold_*/screened.npz`, `artifacts/clean/screen_summary.json`
       All 5 folds at 300 candidates, ANOVA-F on training rows. `gene_7964` is
       top in every fold; pairwise overlap 253–267 of 300.
-- [ ] **M3 · T2 · AMBER — Run the five classical models**
+- [x] **M3 · T2 · AMBER — Run the five classical models**
       → `artifacts/results/metrics.json`
-      Blocked on the lead's `baselines.py`.
+      Six models over all 5 folds on the selected panel. `dummy` = 0.487, so
+      the leakage sanity check passes. **Every other model is at AUROC 1.000**
+      — see the saturation note under Open blockers. Confidence intervals are
+      `null` until `bootstrap_ci.py` runs.
 - [ ] **M4 · T2 — Backend wired to two screens**
       → `backend/app/routers/*.py`
       `backend/` contains only `requirements.txt` and an empty router folder.
       No FastAPI application exists yet.
-- [ ] **M5 · T1 — Get PennyLane running**
+- [ ] **M5 · T1 — Get Qiskit running**
       → a 4-qubit circuit output
       Dependencies are pinned and importable, but nothing has been run or saved.
 
 ## Day 3 — Markers and kernel
 
 - [ ] **LEAD · BLUE — Integration and scaffolds for Day 4**
-- [ ] **RED — QUBO panel selection** → `artifacts/panels/fold_*.json`
-      Choose 12 of 300 via `neal` simulated annealing. Reward strength,
-      penalise shared errors.
-- [ ] **AMBER — Quantum kernel** → `artifacts/grams/fold_*/`
-      **One circuit evaluation per patient, never per pair.** The pairwise
-      variant is ~400× slower and is the known trap.
+- [x] **RED — QUBO panel selection** → `artifacts/panels/fold_*.json`
+      Done early, on Day 2. 12 of 300 per fold. Shared failure within the panel
+      0.031–0.039 vs 0.089–0.144 for a naive top-12. Stability 6–12 of 20
+      seeds. **Anneal alone underperformed greedy**; a 1-swap refinement fixes
+      it and does most of the optimisation — all three objectives are recorded
+      in `panel_summary.json` and all three must be quoted together.
+- [x] **AMBER — Quantum kernel** → `artifacts/grams/fold_*/`
+      Done early, on Day 2. 801 circuit evaluations per fold in ~5s — the O(n)
+      path, verified by the printed count. Kernel off-diagonal sd 0.24–0.26, no
+      concentration. 24 of 36 projection dims are active (the Y expectations
+      are zero by construction for an RY+CZ circuit).
 - [ ] **AMBER — Confidence intervals** → `artifacts/results/metrics.json`
       Bootstrap, 2000 paired indices, per the sealed protocol.
 - [ ] **GREEN — Marker selection screen · deck v1 · energy tracking**
@@ -161,12 +184,21 @@ Added after the original plan. See [DATASETS.md](docs/DATASETS.md) and
 - [~] **Arm B — UCI 470, Parkinson's voice** — verified and documented on the
       unmerged branch `origin/dataset-acquisition`. 756 rows, 252 subjects,
       3 per subject, 753 predictors, 0 missing. `docs/data_card_parkinsons.md`
-      complete with verbatim licence. **Not on `main`**, and the branch commits
-      5.3 MB of processed CSV into git — see the review notes before merging.
+      complete with verbatim licence. **Not on `main`.** The CSV-in-git problem
+      was fixed by Aadya in `f942cd0`, but the 5.3 MB blob is still reachable
+      in branch history at `50bf173` — **merge with `--squash`, never a plain
+      merge.**
 - [ ] **Arm B — grouped fold manifest** — **not started, and it is the
       blocker for this arm.** Group key is `id`. A row-level split puts the
       same voice in train and test and invalidates every arm B number.
-- [ ] **Arm C — PTB-XL** — not started. Do not begin without the lead.
+- [~] **Arm C — PTB-XL** — acquired, verified and documented on the unmerged
+      branch `origin/Mili/arm-c-ptbxl`. 21,799 records, 18,869 patients, v1.0.3,
+      CC BY 4.0 quoted verbatim from the shipped `LICENSE.txt`. No data
+      committed; the branch is clean and merges without special handling.
+      Mili also caught that the circulated task brief's expected counts
+      (21,837 / 18,885) are wrong for v1.0.3 and reported the observed numbers
+      rather than adjusting to match. **Verification only** — no processing,
+      no folds, no ingestion adapter.
 
 ---
 
@@ -178,16 +210,36 @@ an alarm; it is Day 2, so this is not yet late, but nothing has moved.
 
 ## Open blockers, in the order they will bite
 
-1. **Baselines, QUBO and kernel scripts do not exist.** Today's M3 has nothing
-   to run, and Day 3's RED blocker depends on them. This is the critical path.
-2. **The seal is unpublished.** The hash is the project's credibility
+1. **Arm A is saturated and cannot answer the sealed question.** Confirmed
+   with real numbers on Day 2, not predicted: logistic regression, linear SVM,
+   RBF SVM and the PCA arm all score **exactly AUROC 1.000** on every fold;
+   random forest 0.999953. `dummy` is 0.487, so this is not leakage — the task
+   is simply trivially separable.
+
+   The seal fixes the primary comparison as `quantum_svm_trained` minus
+   `rbf_svm`, claiming an advantage only if the 95% interval excludes zero.
+   With the classical arm at 1.000 the difference cannot be positive: the best
+   available outcome is a tie at the ceiling. Bandwidth sweeps and circuit
+   training cannot change that arithmetic.
+
+   **A decision is needed now, not on Day 5.** The options are to headline a
+   non-saturated arm (B or C) for the primary comparison, or to keep Arm A and
+   present "no significant difference on a task where nothing can differ" as
+   the honest finding — which is defensible under a committed protocol, but is
+   a weaker story and should be a deliberate choice. `commitment/protocol.yaml`
+   must not be edited either way; the seal stands.
+
+2. **Baselines, QUBO and kernel scripts** — resolved on Day 2. All three run.
+3. **The seal is unpublished.** The hash is the project's credibility
    mechanism and it is currently private. A timestamped public post costs
    minutes and gets harder to backdate honestly every day it slips.
-3. **No backend and no frontend.** Two full layers, both untouched, with the
+4. **No backend and no frontend.** Two full layers, both untouched, with the
    app work concentrated in Days 5–6.
-4. **Arm A's data card is unfinished** while arm B's is done.
-5. **No grouped-split support** for arm B.
-6. **Statistical power is unmeasured** for both arms. Arm A saturates near
-   AUROC 1.0 and arm B has 252 subjects; neither can resolve the AUROC
-   difference the sealed decision rule turns on. Compute the minimum detectable
-   difference and report it — see the note in [LIMITATIONS.md](docs/LIMITATIONS.md).
+5. **Arm A's data card is unfinished** while arm B's is done.
+6. **No grouped-split support** for arm B — and blocker 1 makes this urgent,
+   because Arm B is now a candidate to carry the primary comparison.
+7. **Statistical power is unmeasured** for both arms. Arm A is confirmed
+   saturated at 1.000 (blocker 1) and arm B has 252 subjects; neither has been
+   shown able to resolve the AUROC difference the sealed decision rule turns
+   on. Compute the minimum detectable difference and report it — see the note
+   in [LIMITATIONS.md](docs/LIMITATIONS.md).
