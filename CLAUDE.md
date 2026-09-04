@@ -54,6 +54,8 @@ Remote: `https://github.com/pranikaK17/Sigil` — **private**. Default branch `m
 | `docs/FRONTEND.md` | You're building a screen or a backend route |
 | `docs/CONVENTIONS.md` | Before writing any code |
 | `docs/BUILD_PLAN.md` | You need to know what happens on which day |
+| `docs/ASSIGNMENTS.md` | You are allocating the five members across Days 3–7 |
+| `docs/TASK_BRIEFS.md` | You are handing a member a task they will run with an AI assistant |
 | `PROGRESS.md` | You need to know what is actually finished, day by day |
 | `docs/LIMITATIONS.md` | You're writing anything user-facing or making a claim |
 | `docs/GLOSSARY.md` | A term is unfamiliar |
@@ -97,7 +99,8 @@ These exist because breaking them invalidates the project.
 Only two stages are quantum. Everything else is ordinary Python.
 
 - **Marker selection** — a QUBO (choose 12 from 300, rewarding strength and penalising shared errors), solved with `neal` simulated annealing. The same formulation runs on real annealing hardware unmodified.
-- **Patient similarity** — 12 markers encoded as rotations on 12 qubits via PennyLane, producing a projected quantum kernel. **One circuit evaluation per patient, never per pair.** The pairwise variant is ~400× slower and is a known trap.
+- **Patient similarity** — 12 markers encoded as rotations on 12 qubits via **Qiskit**, producing a projected quantum kernel. **One circuit evaluation per patient, never per pair.** The pairwise variant is ~400× slower and is a known trap.
+  Simulated exactly with `qiskit.quantum_info.Statevector`; `qiskit-aer` is deliberately not a dependency. The same circuit object is what would be submitted to IBM hardware.
 
 ## Current status
 
@@ -109,25 +112,49 @@ Update this section as work lands. Per-day task checklists live in
 downloaded, folds frozen, protocol sealed. Sealed hash:
 `8735533aa890057016c617d32da280c444cf6952b50562978570892740e1c2b4`.
 
-**Day 2 in progress (2026-09-03).** Cleaning and screening have both run across
-all five folds. The lead's baseline, QUBO and quantum-kernel scripts are not
-written yet, which blocks D2/M3 and all of Day 3.
+**Day 2 in progress (2026-09-03).** Cleaning, screening, QUBO panel selection,
+the quantum kernel and the classical baselines have all run across five folds.
+Day 3's two main tasks landed on Day 2, so the ML path is a day ahead.
 
-Audited against the working tree on 2026-09-03: **5 of 38 planned tasks done,
-2 partial.** The pipeline is two stages deep out of roughly ten.
+Audited against the working tree on 2026-09-03: **9 of 38 planned tasks done,
+2 partial.** The pipeline is five stages deep out of roughly ten.
+
+**The critical issue is now a result, not a schedule.** Arm A is saturated:
+logistic regression, linear SVM, RBF SVM and the PCA arm all score **exactly
+AUROC 1.000** on every fold (`dummy` = 0.487, so this is not leakage). The
+sealed primary comparison is `quantum_svm_trained` minus `rbf_svm` with an
+advantage claimed only if the 95% interval excludes zero — with the classical
+arm at the ceiling, that difference cannot be positive. Read blocker 1 in
+`PROGRESS.md` before planning any further Arm A work. Do not edit
+`commitment/protocol.yaml`; the seal stands either way.
 
 - [x] Fold manifest generated — 801 patients, 5 folds, 480/161/160, seed 42
 - [~] Protocol sealed — hash committed and reproducible; **not yet published
       anywhere public**, and `seal.json` still has an empty `url` field
 - [x] Data cleaned — 20,054–20,084 features kept per fold, 0 imputed
 - [x] Screened to 300 candidates — pairwise overlap 253–267 of 300
-- [~] Arm A data card — five `TBD` fields and no licence text yet
+- [x] Arm A data card — complete. No `TBD` fields. Licence and the required
+      citation both quoted verbatim and re-verified against the live UCI page
+      on 2026-09-03
 - [~] Arm B (Parkinson's) verified — complete but **unmerged**, on
       `origin/dataset-acquisition`; that branch also commits 5.3 MB of CSV
 - [ ] Arm B grouped fold manifest — group key is `id`; blocks the whole arm
-- [ ] Classical baselines
-- [ ] QUBO panel selection
-- [ ] Quantum kernel
+- [x] Classical baselines — six models, all five folds; **all at AUROC 1.000
+      except `dummy` at 0.487.** CIs still `null` pending `bootstrap_ci.py`
+- [x] QUBO panel selection — 12 of 300 per fold; shared failure 0.031–0.039 vs
+      0.089–0.144 for a naive top-12; stability 6–12 of 20 seeds. Anneal alone
+      loses to greedy; a 1-swap refinement does most of the optimisation and
+      all three objectives are reported side by side
+- [x] Quantum kernel — 801 circuit evaluations per fold in ~5s (O(n) path
+      verified); no concentration; 24 of 36 projection dims active
+- [x] Quantum SVM scored — `quantum_svm_fixed` on the cached kernel, all five
+      folds, **AUROC 1.000 like every classical arm.** Confirms the saturation
+      is a property of the task, not of the classical models.
+      `quantum_svm_trained` is NOT scored: it needs the trainable circuit, and
+      the sealed `primary_comparison` names it, so cutting that stage is a
+      declared protocol deviation
+- [x] Grouped fold support — `make_folds.py` writes arm B's manifest with a
+      subject-level split; arm A's manifest is guarded against drift
 - [ ] Bandwidth swept
 - [ ] Trainable circuit
 - [ ] VQC arm

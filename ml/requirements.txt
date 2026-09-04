@@ -3,16 +3,19 @@ pandas==2.2.2
 scikit-learn==1.5.0
 scipy==1.13.1
 matplotlib==3.9.0
-pennylane==0.37.0
+qiskit==1.2.4
 dwave-ocean-sdk==7.0.0
 shap==0.45.1
 codecarbon==2.5.0
 pyyaml==6.0.1
 pytest==8.2.2
 
-# Transitive pins. Without these the latest releases break the pinned
-# PennyLane and CodeCarbon on a fresh install -- discovered Day 1.
-autoray==0.6.12          # 0.7 removed NumpyMimic, which pennylane 0.37 imports
-autograd==1.6.2          # 1.9 is incompatible with pennylane 0.37
-pennylane-lightning==0.37.0  # must match the pennylane version exactly
+# Qiskit only -- qiskit-aer is deliberately NOT a dependency. Exact
+# statevector simulation of 12 qubits is a 4096-amplitude vector, which plain
+# qiskit handles in ~1.7s per fold, and one fewer package is one fewer thing
+# that breaks on a teammate's laptop. Add qiskit-ibm-runtime only when the
+# Day 6 hardware run actually needs it.
+#
+# Transitive pin. Without it the latest release breaks CodeCarbon on a fresh
+# install -- discovered Day 1.
 setuptools==70.0.0       # codecarbon 2.5 still imports pkg_resources

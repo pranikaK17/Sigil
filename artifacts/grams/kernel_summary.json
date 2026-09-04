@@ -1,0 +1,72 @@
+{
+  "n_qubits": 12,
+  "bandwidth": 0.2,
+  "sweep_values": [
+    0.05,
+    0.1,
+    0.2,
+    0.4,
+    0.7,
+    1.0
+  ],
+  "framework": "qiskit",
+  "simulator": "qiskit.quantum_info.Statevector (exact, no shot noise)",
+  "encoding": "RY(c*x) per marker, linear CZ chain",
+  "readout": "Pauli X/Y/Z expectation per qubit (36 dims, Y flat by construction)",
+  "kernel": "RBF over projections, gamma by median heuristic on training rows",
+  "circuit_evaluations": "one per patient",
+  "fitted_on": "training rows only",
+  "seed": 42,
+  "folds": [
+    {
+      "fold": 0,
+      "c": 0.2,
+      "gamma": 1.3317592315476823,
+      "seconds": 1.7202943339943886,
+      "n_circuit_evaluations": 801,
+      "active_projection_dims": 24,
+      "kernel_offdiag_mean": 0.40220946518174594,
+      "kernel_offdiag_sd": 0.25700119053297527
+    },
+    {
+      "fold": 1,
+      "c": 0.2,
+      "gamma": 1.3633009669150864,
+      "seconds": 1.7933322499957285,
+      "n_circuit_evaluations": 801,
+      "active_projection_dims": 24,
+      "kernel_offdiag_mean": 0.39686703036345033,
+      "kernel_offdiag_sd": 0.254923823549249
+    },
+    {
+      "fold": 2,
+      "c": 0.2,
+      "gamma": 1.3476100074102688,
+      "seconds": 1.7222735830000602,
+      "n_circuit_evaluations": 801,
+      "active_projection_dims": 24,
+      "kernel_offdiag_mean": 0.40056083890834593,
+      "kernel_offdiag_sd": 0.2505276528698444
+    },
+    {
+      "fold": 3,
+      "c": 0.2,
+      "gamma": 1.4042405903793205,
+      "seconds": 1.729576249999809,
+      "n_circuit_evaluations": 801,
+      "active_projection_dims": 24,
+      "kernel_offdiag_mean": 0.39678199357750105,
+      "kernel_offdiag_sd": 0.2640840004643243
+    },
+    {
+      "fold": 4,
+      "c": 0.2,
+      "gamma": 1.3192213551070677,
+      "seconds": 1.7620667919982225,
+      "n_circuit_evaluations": 801,
+      "active_projection_dims": 24,
+      "kernel_offdiag_mean": 0.3961655526312353,
+      "kernel_offdiag_sd": 0.2418657978063832
+    }
+  ]
+}

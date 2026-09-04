@@ -20,7 +20,7 @@ PACKAGES = [
     ("sklearn", "classical models and folds"),
     ("scipy", "statistics"),
     ("matplotlib", "plots"),
-    ("pennylane", "quantum circuits"),
+    ("qiskit", "quantum circuits"),
     ("neal", "the QUBO solver (comes with dwave-ocean-sdk)"),
     ("shap", "explanations"),
     ("yaml", "reading the sealed protocol"),

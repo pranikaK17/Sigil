@@ -27,7 +27,7 @@ Seven days. One technical lead plus five rotating members. Six parallel tasks pe
 
 **Day 1 — Foundation.** Repo and scaffolds (lead). Fold generator [RED]. Seal the envelope [RED]. Download data. Install everyone. Email the SPOC and start the criteria table. Frontend skeleton with mock data.
 
-**Day 2 — Clean data and safety net.** Cleaner [RED]. Screen to 300 [AMBER]. Five classical baselines [AMBER]. Backend wired to two screens. PennyLane running.
+**Day 2 — Clean data and safety net.** Cleaner [RED]. Screen to 300 [AMBER]. Five classical baselines [AMBER]. Backend wired to two screens. Qiskit running.
 
 **Day 3 — Markers and kernel.** QUBO selection [RED]. Quantum kernel [AMBER]. Confidence intervals [AMBER]. Marker selection screen. Deck v1 and energy tracking.
 

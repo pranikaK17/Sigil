@@ -48,9 +48,9 @@ This is what makes "platform" an accurate word rather than an aspiration. Demons
 
 | Layer | Stack |
 |---|---|
-| ML | Python 3.11, PennyLane, scikit-learn, D-Wave Ocean (`dimod`, `neal`), SHAP, CodeCarbon, NumPy, pandas |
+| ML | Python 3.11, Qiskit, scikit-learn, D-Wave Ocean (`dimod`, `neal`), SHAP, CodeCarbon, NumPy, pandas |
 | Backend | FastAPI, uvicorn, pydantic |
 | Frontend | Next.js 15 App Router, TypeScript, Tailwind, Recharts, lucide-react |
-| Quantum | PennyLane `default.qubit` (default), Qiskit Aer with noise model, IBM Quantum hardware |
+| Quantum | Qiskit `Statevector` — exact, no shot noise (default). Qiskit Aer with a noise model and IBM Quantum hardware are the Day 6 additions; neither is a dependency today. |
 
 A single config switch selects the quantum backend. Only the encoding and kernel stages read it.
