@@ -1,0 +1,26 @@
+{
+  "dataset_id": "uci_470",
+  "name": "Parkinson's Disease Classification",
+  "source": "UCI Machine Learning Repository, dataset 470",
+  "url": "https://archive.ics.uci.edu/dataset/470/parkinson+s+disease+classification",
+  "download_date": "2026-09-02",
+  "downloader": "Aadya Singh",
+  "file_path": "data/raw/parkinsons/pd_speech_features.csv",
+  "n_rows": 756,
+  "n_features": 753,
+  "n_subjects": 252,
+  "rows_per_subject": [
+    3
+  ],
+  "class_counts_rows": {
+    "class_1_parkinsons": 564,
+    "class_0_healthy": 192
+  },
+  "class_counts_subjects": {
+    "parkinsons": 188,
+    "healthy": 64
+  },
+  "n_missing_values": 0,
+  "non_numeric_columns": 0,
+  "group_key": "id"
+}

@@ -19,3 +19,10 @@ data/raw/
 # Arm C: derived ECG feature tables. Reproducible via ml/src/ptbxl_features.py;
 # feature_summary.json is committed, the bulk CSVs are not.
 artifacts/clean/ptbxl/*.csv
+
+data/processed/
+
+# Arm B generated full-data artifacts are also local-only.
+artifacts/clean/parkinsons/*.csv
+artifacts/clean/parkinsons/*.npy
+artifacts/clean/parkinsons/groups.json

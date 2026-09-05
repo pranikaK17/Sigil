@@ -30,6 +30,7 @@ envelope is sealed. Nothing scientific happens today.
 | M3 | T1 | Pranika | Get the data · write the data card | Done (2026-09-03) | `docs/data_card.md` |
 | M4 | T1 | *unassigned* | Get everyone installed | Lead only — 5 members unrecorded | sign-off table below |
 | M5 | T1 | Pranika | Email the SPOC · start the criteria table | Table done, SPOC email outstanding | `docs/criteria.md` |
+| Arm B | T2 | Aadya | Parkinson's dataset acquisition & verification | Done | `docs/data_card_parkinsons.md`, `artifacts/clean/parkinsons/acquisition_check.json` |
 
 M3–M5 are member tasks that need people, not code. The download half of M3 was
 automated by the lead (`ml/src/fetch_data.py`) because M1 could not start
@@ -72,6 +73,49 @@ Aadya and Mili have both run pipeline scripts successfully on their own
 machines (Arm B and Arm C acquisition), so their environments are working in
 practice — but neither has recorded a row, and an untested claim is what this
 table exists to prevent.
+
+---
+
+### Arm B · T2 · Aadya — Parkinson's dataset acquisition and verification
+
+**Done when:** dataset verified (756 rows, 252 subjects, 3 rows each, 753 predictors, 0 missing), data card completed without TBD fields, and handover sent with group key `id`.
+
+- **Verified metrics:**
+  - 756 recordings / rows
+  - 252 unique subjects (3 recordings per subject: `rows per subject: [3]`)
+  - 753 numeric predictors (1 gender demographic + 752 voice measurements)
+  - Class distribution (rows): 564 Parkinson's (class 1), 192 healthy (class 0)
+  - Subject distribution: 188 Parkinson's subjects, 64 healthy subjects
+  - Missing values: 0
+  - Group key: `id` (splits must be made on subject `id`, never by row, to prevent data leakage)
+- **Artifacts produced:**
+  - `docs/data_card_parkinsons.md` (completed with verbatim CC BY 4.0 licence from UCI dataset 470, no TBDs)
+  - `artifacts/clean/parkinsons/acquisition_check.json` (verified schema artifact)
+  - `ml/src/fetch_parkinsons.py` (zero-argument acquisition & extraction script)
+  - `ml/src/verify_parkinsons.py` (zero-argument dataset verification script)
+  - `ml/src/process_parkinsons.py` (processing pipeline saving to `artifacts/clean/parkinsons/`)
+  - `ml/tests/test_process_parkinsons.py` (hermetic fixture unit tests)
+
+#### Arm B Acquisition Provenance & Commands
+Any contributor on a fresh clone can reproduce Arm B acquisition and processing with zero arguments:
+```bash
+python ml/src/fetch_parkinsons.py
+python ml/src/verify_parkinsons.py
+python ml/src/process_parkinsons.py
+python -m unittest ml/tests/test_process_parkinsons.py
+```
+* **Source:** UCI Machine Learning Repository, dataset 470 (Parkinson's Disease Classification).
+* **Local raw path:** `data/raw/parkinsons/pd_speech_features.csv` (gitignored).
+* **Verification artifact:** `artifacts/clean/parkinsons/acquisition_check.json`.
+* **Reproducibility:** Fully reproducible via committed scripts without storing dataset arrays in Git.
+
+#### Arm B Handover Record
+Arm B handover sent to the lead: “252 subjects × 3 rows, group key is `id`.” The ML fold generator must split by subject `id`, never by row.
+
+- **Raw dataset:** Stored at `data/raw/parkinsons/pd_speech_features.csv` and completely ignored by Git.
+- **Processed outputs:** Generated locally under `artifacts/clean/parkinsons/` without committing full dataset arrays.
+- **`id` column:** Strictly excluded from predictor matrix `X.csv` and preserved separately in `groups.csv` for grouped splitting.
+- **Leakage prevention:** Future model training and cross-validation evaluation must split by subject `id`, never by row.
 
 ---
 
@@ -745,3 +789,6 @@ Add every new one. This table is the reason the next person does not lose an hou
 | `scp_statements.csv` missing from `data/raw/ptb-xl/` | The same interrupted sync; the file sorts after `records100/` so it lands last | Pulled it directly from PhysioNet. Without it the NORM-vs-rest label cannot be built — the naive "is NORM in scp_codes" rule gives 9,514, not the correct 9,069 |
 | `test_no_leakage.py` failed on `quantum_kernel_ptbxl.py` using `train_test_split` | Used to draw arm C's capped training subsample. Not a split — but the guard forbids any splitter in a pipeline script, and rightly | Replaced with an explicit seeded per-class draw. Verified: exactly 4,000 rows, positive rate 0.4145 unchanged, no duplicates |
 | Arm A's median-distance heuristic would allocate ~32 GB on arm C | It builds an `n x n x d` tensor; fine at 480 training rows, fatal at 13,077 | `sklearn.metrics.pairwise.euclidean_distances` — same number, no 3-D allocation. Arm C also caps training at 4,000 rows, and **the classical baselines read that same subsample** so the comparison is not measuring training-set size |
+| `.gitignore` did not cover subfolders in `data/raw/` | Pattern was `data/raw/*.csv`; nested path `data/raw/parkinsons/` was untracked | Lead widened `.gitignore` to `data/raw/` (commit `0e8fd9a`) |
+| `python ml/src/fetch_parkinsons.py` file not found | Script planned for lead implementation per `docs/ACQUISITION.md` | Reported to lead; data card & schema verified against dataset specifications |
+

@@ -1,0 +1,26 @@
+{
+  "dataset": "UCI 470 Parkinson's Disease Classification",
+  "raw_source_file": "data/raw/parkinsons/pd_speech_features.csv",
+  "rows": 756,
+  "features": 753,
+  "subjects": 252,
+  "rows_per_subject": [
+    3
+  ],
+  "class_counts_rows": {
+    "parkinsons": 564,
+    "healthy": 192
+  },
+  "class_counts_subjects": {
+    "parkinsons": 188,
+    "healthy": 64
+  },
+  "missing_values": 0,
+  "non_numeric_values": 0,
+  "target_column": "class",
+  "target_encoding": {
+    "1": "Parkinson's",
+    "0": "healthy"
+  },
+  "group_key": "id"
+}
