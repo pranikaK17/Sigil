@@ -19,9 +19,11 @@ Check it is working:
 import numpy as np
 from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 
 from .artifacts import (ARTIFACTS, COMMITMENT, arm_config, available_arms,
                         read_json, read_npz, results)
+from .train import stream as train_stream
 
 app = FastAPI(title="Egreen Quanta API", version="1.0")
 
@@ -229,3 +231,18 @@ def calibration(arm: str = Query("A")):
     if not payload:
         return not_ready("calibration was cut from this build")
     return {"ready": True, **payload}
+
+
+@app.get("/api/train")
+def train(arm: str = Query("A")):
+    """Live Train -- a REDUCED run, streamed. The one exception to rule 4.
+
+    Fewer rows, fewer folds, a hard timeout, and nothing written to artifacts/.
+    Every event carries demo: true and the final one reports the cached figure
+    beside the live one, so a demo run can never be mistaken for the result.
+    """
+    return StreamingResponse(
+        train_stream(arm),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
