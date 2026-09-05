@@ -208,10 +208,15 @@
   "primary_comparison": {
     "quantum": "quantum_svm_trained",
     "classical": "rbf_svm",
+    "n_bootstrap": 2000,
+    "paired": true,
+    "seed": 42,
+    "computed": false,
     "delta_auroc": null,
     "delta_lo": null,
     "delta_hi": null,
-    "verdict": null
+    "verdict": "not_computable_protocol_deviation",
+    "statement": "The sealed comparison names quantum_svm_trained, which was never scored because the trainable circuit was cut from the build. The sealed test therefore has no result. This is a declared deviation from commitment/protocol.yaml, which is unchanged."
   },
   "confidence_intervals": {
     "method": "bootstrap_2000_paired_indices",
@@ -223,5 +228,18 @@
     "seed": 42,
     "paired": true,
     "note": "one set of resample indices, shared by every model, so differences between models are paired"
+  },
+  "substitute_comparison": {
+    "quantum": "quantum_svm_fixed",
+    "classical": "rbf_svm",
+    "delta_auroc": 0.0,
+    "delta_lo": 0.0,
+    "delta_hi": 0.0,
+    "verdict": "no_significant_difference",
+    "statement": "The AUROC difference is 0.0000 with a 95% interval of [0.0000, 0.0000], which includes zero. Under the sealed decision rule we report no significant difference.",
+    "n_bootstrap": 2000,
+    "paired": true,
+    "seed": 42,
+    "note": "NOT the sealed comparison. Reported because it is the nearest test that can actually be run, and reporting nothing would hide a computable result."
   }
 }

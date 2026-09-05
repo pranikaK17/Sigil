@@ -1,26 +1,35 @@
 # Verdict
 
-Fill in after `ml/src/significance.py` runs. One sentence, stated plainly.
+Written by `ml/src/significance.py`. Every number here comes from a metrics file in `artifacts/results/`; nothing is typed by hand.
 
-## Primary comparison
+## The sealed decision rule
 
-**Pre-registered:** quantum_svm_trained vs rbf_svm on AUROC.
+> We claim an advantage ONLY if the 95% confidence interval of the AUROC difference excludes zero. Otherwise we report no significant difference.
 
-**Result:** TBD
+Sealed comparison: `quantum_svm_trained` minus `rbf_svm`, paired bootstrap, 2000 resamples, seed 42.
 
-**Template:**
+## Arm A — gene expression (TCGA)
 
-> On this dataset the quantum arm was [+X.XXX] AUROC [ahead of / behind] the best
-> classical baseline, with a 95% interval of [-X.XXX, +X.XXX]. The interval
-> [includes / excludes] zero, so we [make no claim of superiority / report a
-> statistically significant difference].
+**The sealed comparison has no result.**
 
-## Secondary observations
+The sealed comparison names quantum_svm_trained, which was never scored because the trainable circuit was cut from the build. The sealed test therefore has no result. This is a declared deviation from commitment/protocol.yaml, which is unchanged.
 
-TBD
+The nearest computable comparison, `quantum_svm_fixed` minus `rbf_svm`, is reported instead and is **not** the sealed test:
 
-## What we say on stage
+The AUROC difference is 0.0000 with a 95% interval of [0.0000, 0.0000], which includes zero. Under the sealed decision rule we report no significant difference.
 
-> "Not significantly on this dataset. The interval includes zero, so we make no
-> claim. That matches the published literature, and we can prove we didn't rig
-> the test to say otherwise."
+| Model | AUROC | 95% CI |
+|---|---|---|
+| `dummy` | 0.4867 | [0.4534, 0.5205] |
+| `logistic_regression` | 1.0000 | [1.0000, 1.0000] |
+| `linear_svm` | 1.0000 | [1.0000, 1.0000] |
+| `rbf_svm` | 1.0000 | [1.0000, 1.0000] |
+| `random_forest` | 1.0000 | [0.9998, 1.0000] |
+| `pca12_rbf_svm` | 1.0000 | [1.0000, 1.0000] |
+| `quantum_svm_fixed` | 1.0000 | [1.0000, 1.0000] |
+
+## What this does and does not prove
+
+The seal fixes the protocol before the results, so the comparison cannot have been chosen after seeing the numbers. It does not prove the models are good, that the datasets are representative, or that any of this is ready for clinical use. See `docs/LIMITATIONS.md`.
+
+`commitment/protocol.yaml` has not been edited. Where the build departed from it, the departure is stated above rather than absorbed.
