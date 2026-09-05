@@ -1,0 +1,128 @@
+{
+  "arm": "B",
+  "panel_size": 12,
+  "seed": 42,
+  "alpha": 1.0,
+  "beta": 1.0,
+  "num_reads": 500,
+  "stability_seeds": 20,
+  "cross_fold_overlap_min": 3,
+  "cross_fold_overlap_max": 7,
+  "folds": [
+    {
+      "fold": 0,
+      "selected_names": [
+        "DFA",
+        "ppq5Jitter",
+        "mean_MFCC_5th_coef",
+        "std_Log_energy",
+        "std_delta_log_energy",
+        "std_delta_delta_log_energy",
+        "std_7th_delta_delta",
+        "app_LT_TKEO_std_2_coef",
+        "tqwt_energy_dec_12",
+        "tqwt_TKEO_mean_dec_12",
+        "tqwt_TKEO_std_dec_12",
+        "tqwt_kurtosisValue_dec_13"
+      ],
+      "stability_median": 20,
+      "raw_anneal_objective": 72.84634914998902,
+      "refined_objective": 62.41921498285315,
+      "greedy_reference_objective": 62.41921498285315,
+      "mean_pairwise_overlap": 0.5244652835254686,
+      "naive_top12_mean_overlap": 0.6051933381656026
+    },
+    {
+      "fold": 1,
+      "selected_names": [
+        "DFA",
+        "IMF_SNR_SEO",
+        "std_Log_energy",
+        "std_delta_log_energy",
+        "std_10th_delta",
+        "std_delta_delta_log_energy",
+        "std_7th_delta_delta",
+        "app_det_TKEO_mean_1_coef",
+        "tqwt_energy_dec_12",
+        "tqwt_energy_dec_26",
+        "tqwt_TKEO_mean_dec_12",
+        "tqwt_TKEO_std_dec_11"
+      ],
+      "stability_median": 20,
+      "raw_anneal_objective": 65.71366120144395,
+      "refined_objective": 55.63823629409282,
+      "greedy_reference_objective": 55.86238709043181,
+      "mean_pairwise_overlap": 0.47654783265165274,
+      "naive_top12_mean_overlap": 0.6084008182155728
+    },
+    {
+      "fold": 2,
+      "selected_names": [
+        "locPctJitter",
+        "apq11Shimmer",
+        "mean_MFCC_2nd_coef",
+        "std_delta_log_energy",
+        "std_7th_delta",
+        "std_delta_delta_log_energy",
+        "std_7th_delta_delta",
+        "std_12th_delta_delta",
+        "app_det_TKEO_mean_1_coef",
+        "tqwt_TKEO_mean_dec_12",
+        "tqwt_TKEO_std_dec_12",
+        "tqwt_minValue_dec_11"
+      ],
+      "stability_median": 20,
+      "raw_anneal_objective": 70.5703248837712,
+      "refined_objective": 60.69208434450278,
+      "greedy_reference_objective": 60.7544325974479,
+      "mean_pairwise_overlap": 0.5052198677928472,
+      "naive_top12_mean_overlap": 0.5535975643004978
+    },
+    {
+      "fold": 3,
+      "selected_names": [
+        "ppq5Jitter",
+        "mean_MFCC_2nd_coef",
+        "std_delta_log_energy",
+        "std_6th_delta_delta",
+        "app_entropy_shannon_1_coef",
+        "app_det_TKEO_mean_1_coef",
+        "tqwt_energy_dec_7",
+        "tqwt_energy_dec_11",
+        "tqwt_entropy_shannon_dec_11",
+        "tqwt_TKEO_mean_dec_12",
+        "tqwt_TKEO_std_dec_6",
+        "tqwt_TKEO_std_dec_12"
+      ],
+      "stability_median": 20,
+      "raw_anneal_objective": 73.006588357119,
+      "refined_objective": 64.57676441429717,
+      "greedy_reference_objective": 64.602300452959,
+      "mean_pairwise_overlap": 0.5395217674856586,
+      "naive_top12_mean_overlap": 0.7677115292379559
+    },
+    {
+      "fold": 4,
+      "selected_names": [
+        "std_Log_energy",
+        "std_MFCC_8th_coef",
+        "std_delta_log_energy",
+        "std_8th_delta",
+        "std_delta_delta_log_energy",
+        "std_7th_delta_delta",
+        "tqwt_energy_dec_25",
+        "tqwt_energy_dec_26",
+        "tqwt_TKEO_mean_dec_12",
+        "tqwt_TKEO_mean_dec_13",
+        "tqwt_TKEO_std_dec_12",
+        "tqwt_kurtosisValue_dec_20"
+      ],
+      "stability_median": 20,
+      "raw_anneal_objective": 90.89145693274331,
+      "refined_objective": 81.1094411903152,
+      "greedy_reference_objective": 81.1094411903152,
+      "mean_pairwise_overlap": 0.6663805795282489,
+      "naive_top12_mean_overlap": 0.7391684944407713
+    }
+  ]
+}

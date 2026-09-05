@@ -1,0 +1,161 @@
+{
+  "widths": [
+    4,
+    6,
+    8,
+    10,
+    12
+  ],
+  "n_patients": 120,
+  "bandwidth_c": 0.2,
+  "seed": 42,
+  "cost_note": "Wall-clock here is the SIMULATOR's exponential cost. On hardware the same circuit is one shot-limited evaluation per patient, which is why the pipeline is O(n) in patients and never O(n^2).",
+  "arms": [
+    {
+      "arm": "A",
+      "dataset": "gene expression (TCGA)",
+      "widths": [
+        4,
+        6,
+        8,
+        10,
+        12
+      ],
+      "measurements": [
+        {
+          "n_qubits": 4,
+          "n_patients": 120,
+          "seconds": 0.05864670799928717,
+          "ms_per_patient": 0.48872256666072644,
+          "n_observables": 12,
+          "active_projection_dims": 8,
+          "gamma": 3.5955309138910363,
+          "kernel_offdiag_mean": 0.449823596002772,
+          "kernel_offdiag_sd": 0.2973206308364189
+        },
+        {
+          "n_qubits": 6,
+          "n_patients": 120,
+          "seconds": 0.07920387499325443,
+          "ms_per_patient": 0.6600322916104536,
+          "n_observables": 18,
+          "active_projection_dims": 12,
+          "gamma": 2.6574560912253404,
+          "kernel_offdiag_mean": 0.4183970936094573,
+          "kernel_offdiag_sd": 0.2896589183502947
+        },
+        {
+          "n_qubits": 8,
+          "n_patients": 120,
+          "seconds": 0.10855095800070558,
+          "ms_per_patient": 0.9045913166725464,
+          "n_observables": 24,
+          "active_projection_dims": 16,
+          "gamma": 1.974422709666931,
+          "kernel_offdiag_mean": 0.4103782764313418,
+          "kernel_offdiag_sd": 0.264929380482745
+        },
+        {
+          "n_qubits": 10,
+          "n_patients": 120,
+          "seconds": 0.15049304199055769,
+          "ms_per_patient": 1.2541086832546473,
+          "n_observables": 30,
+          "active_projection_dims": 20,
+          "gamma": 1.5532681531093842,
+          "kernel_offdiag_mean": 0.4059235296177535,
+          "kernel_offdiag_sd": 0.25700558207752927
+        },
+        {
+          "n_qubits": 12,
+          "n_patients": 120,
+          "seconds": 0.25645137499668635,
+          "ms_per_patient": 2.137094791639053,
+          "n_observables": 36,
+          "active_projection_dims": 24,
+          "gamma": 1.3291822041781007,
+          "kernel_offdiag_mean": 0.3997671796341732,
+          "kernel_offdiag_sd": 0.2682510444387759
+        }
+      ],
+      "time_growth_4_to_12": 4.372817908207285,
+      "offdiag_sd_first": 0.2973206308364189,
+      "offdiag_sd_last": 0.2682510444387759,
+      "concentrating": false,
+      "reading": "Off-diagonal spread holds up across the range -- no concentration detected at these widths."
+    },
+    {
+      "arm": "C",
+      "dataset": "PTB-XL ECG",
+      "widths": [
+        4,
+        6,
+        8,
+        10,
+        12
+      ],
+      "measurements": [
+        {
+          "n_qubits": 4,
+          "n_patients": 120,
+          "seconds": 0.05530445800104644,
+          "ms_per_patient": 0.46087048334205366,
+          "n_observables": 12,
+          "active_projection_dims": 8,
+          "gamma": 4.759208152819611,
+          "kernel_offdiag_mean": 0.39504509144879435,
+          "kernel_offdiag_sd": 0.2649837459794339
+        },
+        {
+          "n_qubits": 6,
+          "n_patients": 120,
+          "seconds": 0.07906225000624545,
+          "ms_per_patient": 0.6588520833853787,
+          "n_observables": 18,
+          "active_projection_dims": 12,
+          "gamma": 3.013541881988867,
+          "kernel_offdiag_mean": 0.3895793000986999,
+          "kernel_offdiag_sd": 0.23617123147071392
+        },
+        {
+          "n_qubits": 8,
+          "n_patients": 120,
+          "seconds": 0.10932454200519715,
+          "ms_per_patient": 0.9110378500433095,
+          "n_observables": 24,
+          "active_projection_dims": 16,
+          "gamma": 2.146842720521878,
+          "kernel_offdiag_mean": 0.38724660301288705,
+          "kernel_offdiag_sd": 0.21754649098452156
+        },
+        {
+          "n_qubits": 10,
+          "n_patients": 120,
+          "seconds": 0.14947208399826195,
+          "ms_per_patient": 1.2456006999855163,
+          "n_observables": 30,
+          "active_projection_dims": 20,
+          "gamma": 1.7127021790847061,
+          "kernel_offdiag_mean": 0.3864470131194064,
+          "kernel_offdiag_sd": 0.21206294650100602
+        },
+        {
+          "n_qubits": 12,
+          "n_patients": 120,
+          "seconds": 0.26370399999723304,
+          "ms_per_patient": 2.1975333333102753,
+          "n_observables": 36,
+          "active_projection_dims": 24,
+          "gamma": 1.3979137199024392,
+          "kernel_offdiag_mean": 0.37876493921788834,
+          "kernel_offdiag_sd": 0.20937381570629354
+        }
+      ],
+      "time_growth_4_to_12": 4.768223205301883,
+      "offdiag_sd_first": 0.2649837459794339,
+      "offdiag_sd_last": 0.20937381570629354,
+      "concentrating": false,
+      "reading": "Off-diagonal spread holds up across the range -- no concentration detected at these widths."
+    }
+  ]
+}

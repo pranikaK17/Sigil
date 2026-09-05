@@ -1,0 +1,304 @@
+{
+  "model": "rbf_svm",
+  "noise_levels": [
+    0.05,
+    0.1,
+    0.2
+  ],
+  "prevalences": [
+    0.001,
+    0.01,
+    0.05,
+    0.2
+  ],
+  "fitted_on": "training rows only; test rows are corrupted, never consulted",
+  "seed": 42,
+  "arms": [
+    {
+      "arm": "A",
+      "dataset": "gene expression (TCGA)",
+      "model": "rbf_svm",
+      "label_permutation": {
+        "real_auroc": 1.0,
+        "permuted_auroc": 0.5229141716566866,
+        "collapsed_to_chance": true,
+        "band": [
+          0.4,
+          0.6
+        ],
+        "interpretation": "labels destroyed, score collapsed to chance -- no leakage detected"
+      },
+      "noise_stress": {
+        "baseline_auroc": 1.0,
+        "curve": [
+          {
+            "noise_fraction": 0.0,
+            "auroc": 1.0,
+            "retention": 1.0
+          },
+          {
+            "noise_fraction": 0.05,
+            "auroc": 1.0,
+            "retention": 1.0
+          },
+          {
+            "noise_fraction": 0.1,
+            "auroc": 1.0,
+            "retention": 1.0
+          },
+          {
+            "noise_fraction": 0.2,
+            "auroc": 0.9999800399201596,
+            "retention": 0.9999800399201596
+          }
+        ],
+        "noise_applied_to": "test values only, at the training scale"
+      },
+      "prevalence_sweep": {
+        "observed_test_prevalence": 0.37453183520599254,
+        "operating_point": {
+          "sensitivity": 1.0,
+          "specificity": 0.95
+        },
+        "sweep": [
+          {
+            "prevalence": 0.001,
+            "ppv": 0.019627085377821377,
+            "npv": 1.0,
+            "screened_per_true_case": 50.950000000000045
+          },
+          {
+            "prevalence": 0.01,
+            "ppv": 0.16806722689075618,
+            "npv": 1.0,
+            "screened_per_true_case": 5.950000000000005
+          },
+          {
+            "prevalence": 0.05,
+            "ppv": 0.5128205128205127,
+            "npv": 1.0,
+            "screened_per_true_case": 1.9500000000000006
+          },
+          {
+            "prevalence": 0.2,
+            "ppv": 0.8333333333333333,
+            "npv": 1.0,
+            "screened_per_true_case": 1.2000000000000002
+          }
+        ],
+        "note": "Sensitivity and specificity are unchanged by prevalence; PPV is not. At screening prevalence most positives are false, and that is arithmetic rather than a defect in the model."
+      },
+      "marker_dropout": {
+        "full_panel_auroc": 1.0,
+        "n_markers": 12,
+        "replacement": "training-set mean",
+        "per_marker": [
+          {
+            "marker": "gene_6615",
+            "auroc_without": 0.9999866932801064,
+            "auroc_drop": 1.330671989363541e-05
+          },
+          {
+            "marker": "gene_8598",
+            "auroc_without": 0.9999866932801065,
+            "auroc_drop": 1.3306719893524388e-05
+          },
+          {
+            "marker": "gene_7964",
+            "auroc_without": 0.9999933466400531,
+            "auroc_drop": 6.653359946873216e-06
+          },
+          {
+            "marker": "gene_17537",
+            "auroc_without": 0.9999933466400531,
+            "auroc_drop": 6.653359946873216e-06
+          },
+          {
+            "marker": "gene_8891",
+            "auroc_without": 1.0,
+            "auroc_drop": 0.0
+          },
+          {
+            "marker": "gene_10731",
+            "auroc_without": 1.0,
+            "auroc_drop": 0.0
+          },
+          {
+            "marker": "gene_10854",
+            "auroc_without": 1.0,
+            "auroc_drop": 0.0
+          },
+          {
+            "marker": "gene_10921",
+            "auroc_without": 1.0,
+            "auroc_drop": 0.0
+          },
+          {
+            "marker": "gene_13147",
+            "auroc_without": 1.0,
+            "auroc_drop": 0.0
+          },
+          {
+            "marker": "gene_16372",
+            "auroc_without": 1.0,
+            "auroc_drop": 0.0
+          },
+          {
+            "marker": "gene_17801",
+            "auroc_without": 1.0,
+            "auroc_drop": 0.0
+          },
+          {
+            "marker": "gene_18746",
+            "auroc_without": 1.0,
+            "auroc_drop": 0.0
+          }
+        ],
+        "most_load_bearing": "gene_6615"
+      }
+    },
+    {
+      "arm": "C",
+      "dataset": "PTB-XL ECG",
+      "model": "rbf_svm",
+      "label_permutation": {
+        "real_auroc": 0.8058831146771496,
+        "permuted_auroc": 0.48937279928681543,
+        "collapsed_to_chance": true,
+        "band": [
+          0.4,
+          0.6
+        ],
+        "interpretation": "labels destroyed, score collapsed to chance -- no leakage detected"
+      },
+      "noise_stress": {
+        "baseline_auroc": 0.8058831146771496,
+        "curve": [
+          {
+            "noise_fraction": 0.0,
+            "auroc": 0.8058831146771496,
+            "retention": 1.0
+          },
+          {
+            "noise_fraction": 0.05,
+            "auroc": 0.796694942509799,
+            "retention": 0.9885986292552718
+          },
+          {
+            "noise_fraction": 0.1,
+            "auroc": 0.7901199731100578,
+            "retention": 0.9804399158140857
+          },
+          {
+            "noise_fraction": 0.2,
+            "auroc": 0.7747318130173687,
+            "retention": 0.961345136667542
+          }
+        ],
+        "noise_applied_to": "test values only, at the training scale"
+      },
+      "prevalence_sweep": {
+        "observed_test_prevalence": 0.4160282581769806,
+        "operating_point": {
+          "sensitivity": 0.28514720476348,
+          "specificity": 0.95
+        },
+        "sweep": [
+          {
+            "prevalence": 0.001,
+            "ppv": 0.00567624901348833,
+            "npv": 0.9992473370717682,
+            "screened_per_true_case": 176.1726798143853
+          },
+          {
+            "prevalence": 0.01,
+            "ppv": 0.054467848488390785,
+            "npv": 0.9924565619620479,
+            "screened_per_true_case": 18.359454756380526
+          },
+          {
+            "prevalence": 0.05,
+            "ppv": 0.2308609076422458,
+            "npv": 0.9619046947483656,
+            "screened_per_true_case": 4.331612529002323
+          },
+          {
+            "prevalence": 0.2,
+            "ppv": 0.5877539888176734,
+            "npv": 0.8416664224377949,
+            "screened_per_true_case": 1.7013921113689099
+          }
+        ],
+        "note": "Sensitivity and specificity are unchanged by prevalence; PPV is not. At screening prevalence most positives are false, and that is arithmetic rather than a defect in the model."
+      },
+      "marker_dropout": {
+        "full_panel_auroc": 0.8058831146771496,
+        "n_markers": 12,
+        "replacement": "training-set mean",
+        "per_marker": [
+          {
+            "marker": "II_max",
+            "auroc_without": 0.7894781450790513,
+            "auroc_drop": 0.01640496959809823
+          },
+          {
+            "marker": "III_std",
+            "auroc_without": 0.7935407056851475,
+            "auroc_drop": 0.012342408992002118
+          },
+          {
+            "marker": "III_min",
+            "auroc_without": 0.7956376863527828,
+            "auroc_drop": 0.010245428324366812
+          },
+          {
+            "marker": "V4_min",
+            "auroc_without": 0.7980887127293351,
+            "auroc_drop": 0.007794401947814444
+          },
+          {
+            "marker": "V1_bp_lo",
+            "auroc_without": 0.7986406044537485,
+            "auroc_drop": 0.007242510223401055
+          },
+          {
+            "marker": "V3_dom_freq",
+            "auroc_without": 0.7990291850807423,
+            "auroc_drop": 0.006853929596407293
+          },
+          {
+            "marker": "V1_rms",
+            "auroc_without": 0.799488117502222,
+            "auroc_drop": 0.00639499717492753
+          },
+          {
+            "marker": "III_bp_lo",
+            "auroc_without": 0.799952667153291,
+            "auroc_drop": 0.0059304475238585175
+          },
+          {
+            "marker": "AVL_rms",
+            "auroc_without": 0.8023334673326267,
+            "auroc_drop": 0.0035496473445228993
+          },
+          {
+            "marker": "V6_min",
+            "auroc_without": 0.8027133514314667,
+            "auroc_drop": 0.003169763245682855
+          },
+          {
+            "marker": "AVL_bp_mid",
+            "auroc_without": 0.8030781811817699,
+            "auroc_drop": 0.002804933495379691
+          },
+          {
+            "marker": "III_dom_freq",
+            "auroc_without": 0.8031727126160377,
+            "auroc_drop": 0.0027104020611118385
+          }
+        ],
+        "most_load_bearing": "II_max"
+      }
+    }
+  ]
+}

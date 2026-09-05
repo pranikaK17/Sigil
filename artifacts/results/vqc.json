@@ -1,0 +1,103 @@
+{
+  "n_blocks": 2,
+  "n_qubits": 12,
+  "n_parameters": 48,
+  "optimiser": "SPSA, 80 steps, batch 48",
+  "objective": "log-loss on training rows only",
+  "readout": "<Z> on qubit 0 through a sigmoid",
+  "data_reupload": true,
+  "train_cap_per_fold": 1200,
+  "bandwidth_c": 0.2,
+  "seed": 42,
+  "arms": [
+    {
+      "arm": "A",
+      "dataset": "gene expression (TCGA)",
+      "pooled_auroc": 0.9469394544244844,
+      "per_fold_auroc": [
+        0.8947194719471947,
+        0.9401666666666667,
+        0.974,
+        0.9791666666666666,
+        0.9485
+      ],
+      "losses": [
+        {
+          "fold": 0,
+          "loss_first": 2.4510368669109437,
+          "loss_last": 0.3592848730068444,
+          "loss_fell": true
+        },
+        {
+          "fold": 1,
+          "loss_first": 2.0941436405564953,
+          "loss_last": 0.26311896348901553,
+          "loss_fell": true
+        },
+        {
+          "fold": 2,
+          "loss_first": 2.3084399240631384,
+          "loss_last": 0.2730948792739468,
+          "loss_fell": true
+        },
+        {
+          "fold": 3,
+          "loss_first": 3.0020523374195087,
+          "loss_last": 0.3194156955711486,
+          "loss_fell": true
+        },
+        {
+          "fold": 4,
+          "loss_first": 2.312767409080171,
+          "loss_last": 0.35510802996366436,
+          "loss_fell": true
+        }
+      ]
+    },
+    {
+      "arm": "C",
+      "dataset": "PTB-XL ECG",
+      "pooled_auroc": 0.5555490519268484,
+      "per_fold_auroc": [
+        0.6345113400534774,
+        0.6073369354296212,
+        0.635784926629819,
+        0.2953474933631659,
+        0.6249339289197352
+      ],
+      "losses": [
+        {
+          "fold": 0,
+          "loss_first": 1.7253201454348321,
+          "loss_last": 0.8337001382379501,
+          "loss_fell": true
+        },
+        {
+          "fold": 1,
+          "loss_first": 2.2406343030374907,
+          "loss_last": 0.8740828054053469,
+          "loss_fell": true
+        },
+        {
+          "fold": 2,
+          "loss_first": 2.2961462124819922,
+          "loss_last": 0.9051577425442607,
+          "loss_fell": true
+        },
+        {
+          "fold": 3,
+          "loss_first": 1.7596616876168025,
+          "loss_last": 1.3751342751364182,
+          "loss_fell": true
+        },
+        {
+          "fold": 4,
+          "loss_first": 2.338348756228518,
+          "loss_last": 1.0697093631013568,
+          "loss_fell": true
+        }
+      ]
+    }
+  ],
+  "expectation": "A small VQC is not expected to beat a tuned classical model. It is reported whatever it scores."
+}

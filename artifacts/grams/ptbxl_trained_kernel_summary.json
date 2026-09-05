@@ -1,0 +1,66 @@
+{
+  "arm": "C",
+  "n_layers": 2,
+  "n_qubits": 12,
+  "n_parameters": 48,
+  "optimiser": "SPSA, 60 steps",
+  "objective": "kernel-target alignment",
+  "align_rows": 160,
+  "fitted_on": "training rows only, on the same capped subsample as the fixed kernel",
+  "theta_init": "zeros -- reproduces the fixed kernel exactly",
+  "bandwidth_c": 0.2,
+  "seed": 42,
+  "mean_alignment_gain": 8.940003732751112e-05,
+  "folds": [
+    {
+      "fold": 0,
+      "alignment_before": 0.03233055769624052,
+      "alignment_after": 0.0323893220465686,
+      "alignment_gain": 5.876435032808186e-05,
+      "gamma": 1.5084001138220886,
+      "seconds": 274.3378576670075,
+      "n_circuit_evaluations": 12722,
+      "active_projection_dims": 36
+    },
+    {
+      "fold": 1,
+      "alignment_before": 0.043602923924884365,
+      "alignment_after": 0.043710336591211325,
+      "alignment_gain": 0.00010741266632696006,
+      "gamma": 1.4713485291141184,
+      "seconds": 304.07027579200803,
+      "n_circuit_evaluations": 12713,
+      "active_projection_dims": 36
+    },
+    {
+      "fold": 2,
+      "alignment_before": 0.03554637171959319,
+      "alignment_after": 0.03559453870867631,
+      "alignment_gain": 4.8166989083116285e-05,
+      "gamma": 1.516396093837159,
+      "seconds": 282.85477508298936,
+      "n_circuit_evaluations": 12696,
+      "active_projection_dims": 36
+    },
+    {
+      "fold": 3,
+      "alignment_before": 0.03765559005441583,
+      "alignment_after": 0.03771654084998468,
+      "alignment_gain": 6.095079556885097e-05,
+      "gamma": 1.4681450865433754,
+      "seconds": 256.2546976250014,
+      "n_circuit_evaluations": 12730,
+      "active_projection_dims": 36
+    },
+    {
+      "fold": 4,
+      "alignment_before": 0.04008830456494819,
+      "alignment_after": 0.04026000995027874,
+      "alignment_gain": 0.0001717053853305464,
+      "gamma": 1.5629899966434113,
+      "seconds": 238.5950152079895,
+      "n_circuit_evaluations": 12737,
+      "active_projection_dims": 36
+    }
+  ]
+}

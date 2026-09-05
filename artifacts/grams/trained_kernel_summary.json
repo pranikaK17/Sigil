@@ -1,0 +1,66 @@
+{
+  "arm": "A",
+  "n_layers": 2,
+  "n_qubits": 12,
+  "n_parameters": 48,
+  "optimiser": "SPSA, 60 steps",
+  "objective": "kernel-target alignment",
+  "align_rows": 160,
+  "fitted_on": "training rows only",
+  "theta_init": "zeros -- reproduces the fixed kernel exactly",
+  "bandwidth_c": 0.2,
+  "seed": 42,
+  "mean_alignment_gain": 0.009543588059060892,
+  "folds": [
+    {
+      "fold": 0,
+      "alignment_before": 0.5094413781301586,
+      "alignment_after": 0.5164347302032715,
+      "alignment_gain": 0.006993352073112913,
+      "gamma": 1.351811430747699,
+      "seconds": 192.50561270800245,
+      "n_circuit_evaluations": 801,
+      "active_projection_dims": 36
+    },
+    {
+      "fold": 1,
+      "alignment_before": 0.5172396316408365,
+      "alignment_after": 0.524865596636598,
+      "alignment_gain": 0.007625964995761514,
+      "gamma": 1.3824399325679675,
+      "seconds": 181.48214020799787,
+      "n_circuit_evaluations": 801,
+      "active_projection_dims": 36
+    },
+    {
+      "fold": 2,
+      "alignment_before": 0.5145207445187436,
+      "alignment_after": 0.5300754400259073,
+      "alignment_gain": 0.015554695507163707,
+      "gamma": 1.4060595428639227,
+      "seconds": 184.67901787499432,
+      "n_circuit_evaluations": 801,
+      "active_projection_dims": 36
+    },
+    {
+      "fold": 3,
+      "alignment_before": 0.5395982069485261,
+      "alignment_after": 0.5502151007670522,
+      "alignment_gain": 0.01061689381852604,
+      "gamma": 1.4376495676461376,
+      "seconds": 185.07526045800478,
+      "n_circuit_evaluations": 801,
+      "active_projection_dims": 36
+    },
+    {
+      "fold": 4,
+      "alignment_before": 0.4870370436826264,
+      "alignment_after": 0.4939640775833667,
+      "alignment_gain": 0.006927033900740287,
+      "gamma": 1.3347263714204638,
+      "seconds": 179.82907224999508,
+      "n_circuit_evaluations": 801,
+      "active_projection_dims": 36
+    }
+  ]
+}

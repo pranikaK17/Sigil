@@ -10,12 +10,6 @@ Sealed comparison: `quantum_svm_trained` minus `rbf_svm`, paired bootstrap, 2000
 
 ## Arm A — gene expression (TCGA)
 
-**The sealed comparison has no result.**
-
-The sealed comparison names quantum_svm_trained, which was never scored because the trainable circuit was cut from the build. The sealed test therefore has no result. This is a declared deviation from commitment/protocol.yaml, which is unchanged.
-
-The nearest computable comparison, `quantum_svm_fixed` minus `rbf_svm`, is reported instead and is **not** the sealed test:
-
 The AUROC difference is 0.0000 with a 95% interval of [0.0000, 0.0000], which includes zero. Under the sealed decision rule we report no significant difference.
 
 | Model | AUROC | 95% CI |
@@ -27,6 +21,8 @@ The AUROC difference is 0.0000 with a 95% interval of [0.0000, 0.0000], which in
 | `random_forest` | 1.0000 | [0.9998, 1.0000] |
 | `pca12_rbf_svm` | 1.0000 | [1.0000, 1.0000] |
 | `quantum_svm_fixed` | 1.0000 | [1.0000, 1.0000] |
+| `quantum_svm_trained` | 1.0000 | [1.0000, 1.0000] |
+| `vqc` | 0.9469 | [0.9310, 0.9619] |
 
 ## Arm C — PTB-XL ECG
 
@@ -40,7 +36,7 @@ The quantum arm is ahead by 0.0030 AUROC and the 95% interval [0.0022, 0.0037] e
 
 ### This is not a quantum-advantage result
 
-The sealed rule compares the quantum arm against one named classical model. On this arm `quantum_svm_fixed` ranks **3 of 7**, and `pca12_rbf_svm` scores 0.8314 against the quantum arm's 0.8088 — a lead of +0.0225, about 8x the sealed margin.
+The sealed rule compares the quantum arm against one named classical model. On this arm `quantum_svm_fixed` ranks **3 of 8**, and `pca12_rbf_svm` scores 0.8314 against the quantum arm's 0.8088 — a lead of +0.0225, about 8x the sealed margin.
 
 Passing the sealed test against that one comparator is what the protocol asked. It is not the same as being the best model, and reporting it as though it were would not survive questioning.
 
@@ -53,6 +49,7 @@ Passing the sealed test against that one comparator is what the protocol asked. 
 | `random_forest` | 0.8119 | [0.8064, 0.8174] |
 | `pca12_rbf_svm` | 0.8314 | [0.8261, 0.8367] |
 | `quantum_svm_fixed` | 0.8088 | [0.8033, 0.8146] |
+| `vqc` | 0.5555 | [0.5478, 0.5633] |
 
 ## What this does and does not prove
 

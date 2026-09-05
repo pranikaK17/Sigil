@@ -1,0 +1,1602 @@
+{
+  "sealed_target": 0.9,
+  "coverage_sweep": [
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95,
+    1.0
+  ],
+  "confidence": "|2p - 1| on the calibrated probability",
+  "threshold_fitted_on": "calibration split only",
+  "worst_coverage_gap": 0.416583329510528,
+  "mean_coverage_gap": 0.08714979289940207,
+  "reporting_rule": "accuracy is never quoted without the abstention rate",
+  "seed": 42,
+  "arms": [
+    {
+      "arm": "A",
+      "dataset": "gene expression (TCGA)",
+      "models": [
+        {
+          "model": "dummy",
+          "family": "classical",
+          "sweep": [
+            {
+              "requested_coverage": 0.7,
+              "achieved_coverage": 0.0,
+              "threshold": 1.0,
+              "n_answered": 0,
+              "accuracy": null,
+              "auroc": null,
+              "abstention_rate": 1.0
+            },
+            {
+              "requested_coverage": 0.75,
+              "achieved_coverage": 0.0,
+              "threshold": 1.0,
+              "n_answered": 0,
+              "accuracy": null,
+              "auroc": null,
+              "abstention_rate": 1.0
+            },
+            {
+              "requested_coverage": 0.8,
+              "achieved_coverage": 0.0,
+              "threshold": 1.0,
+              "n_answered": 0,
+              "accuracy": null,
+              "auroc": null,
+              "abstention_rate": 1.0
+            },
+            {
+              "requested_coverage": 0.85,
+              "achieved_coverage": 0.0,
+              "threshold": 1.0,
+              "n_answered": 0,
+              "accuracy": null,
+              "auroc": null,
+              "abstention_rate": 1.0
+            },
+            {
+              "requested_coverage": 0.9,
+              "achieved_coverage": 0.0,
+              "threshold": 1.0,
+              "n_answered": 0,
+              "accuracy": null,
+              "auroc": null,
+              "abstention_rate": 1.0
+            },
+            {
+              "requested_coverage": 0.95,
+              "achieved_coverage": 0.0,
+              "threshold": 1.0,
+              "n_answered": 0,
+              "accuracy": null,
+              "auroc": null,
+              "abstention_rate": 1.0
+            },
+            {
+              "requested_coverage": 1.0,
+              "achieved_coverage": 1.0,
+              "coverage_gap": 0.0,
+              "threshold": -Infinity,
+              "n_answered": 801,
+              "n_total": 801,
+              "accuracy": 0.6254681647940075,
+              "abstention_rate": 0.0,
+              "auroc": 0.5
+            }
+          ],
+          "at_sealed_target": {
+            "requested_coverage": 0.9,
+            "achieved_coverage": 0.0,
+            "threshold": 1.0,
+            "n_answered": 0,
+            "accuracy": null,
+            "auroc": null,
+            "abstention_rate": 1.0
+          }
+        },
+        {
+          "model": "logistic_regression",
+          "family": "classical",
+          "sweep": [
+            {
+              "requested_coverage": 0.7,
+              "achieved_coverage": 0.9912609238451935,
+              "coverage_gap": 0.29126092384519353,
+              "threshold": 0.9959250663026677,
+              "n_answered": 794,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.008739076154806513,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.75,
+              "achieved_coverage": 0.9912609238451935,
+              "coverage_gap": 0.2412609238451935,
+              "threshold": 0.9947714718609965,
+              "n_answered": 794,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.008739076154806513,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.8,
+              "achieved_coverage": 0.9912609238451935,
+              "coverage_gap": 0.19126092384519344,
+              "threshold": 0.9931237049241698,
+              "n_answered": 794,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.008739076154806513,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.85,
+              "achieved_coverage": 0.9912609238451935,
+              "coverage_gap": 0.1412609238451935,
+              "threshold": 0.9905385086783431,
+              "n_answered": 794,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.008739076154806513,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.9,
+              "achieved_coverage": 0.9912609238451935,
+              "coverage_gap": 0.09126092384519346,
+              "threshold": 0.9852409259710652,
+              "n_answered": 794,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.008739076154806513,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.95,
+              "achieved_coverage": 0.9912609238451935,
+              "coverage_gap": 0.04126092384519353,
+              "threshold": 0.9681442489474896,
+              "n_answered": 794,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.008739076154806513,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 1.0,
+              "achieved_coverage": 1.0,
+              "coverage_gap": 0.0,
+              "threshold": -Infinity,
+              "n_answered": 801,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.0,
+              "auroc": 1.0
+            }
+          ],
+          "at_sealed_target": {
+            "requested_coverage": 0.9,
+            "achieved_coverage": 0.9912609238451935,
+            "coverage_gap": 0.09126092384519346,
+            "threshold": 0.9852409259710652,
+            "n_answered": 794,
+            "n_total": 801,
+            "accuracy": 1.0,
+            "abstention_rate": 0.008739076154806513,
+            "auroc": 1.0
+          }
+        },
+        {
+          "model": "linear_svm",
+          "family": "classical",
+          "sweep": [
+            {
+              "requested_coverage": 0.7,
+              "achieved_coverage": 0.9900124843945068,
+              "coverage_gap": 0.2900124843945069,
+              "threshold": 0.9930124899708177,
+              "n_answered": 793,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.009987515605493158,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.75,
+              "achieved_coverage": 0.9900124843945068,
+              "coverage_gap": 0.24001248439450684,
+              "threshold": 0.9913247681835274,
+              "n_answered": 793,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.009987515605493158,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.8,
+              "achieved_coverage": 0.9900124843945068,
+              "coverage_gap": 0.1900124843945068,
+              "threshold": 0.9886082937193453,
+              "n_answered": 793,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.009987515605493158,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.85,
+              "achieved_coverage": 0.9900124843945068,
+              "coverage_gap": 0.14001248439450686,
+              "threshold": 0.9844809803988169,
+              "n_answered": 793,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.009987515605493158,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.9,
+              "achieved_coverage": 0.9900124843945068,
+              "coverage_gap": 0.09001248439450682,
+              "threshold": 0.9764219562257183,
+              "n_answered": 793,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.009987515605493158,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.95,
+              "achieved_coverage": 0.9900124843945068,
+              "coverage_gap": 0.040012484394506886,
+              "threshold": 0.9429744880121764,
+              "n_answered": 793,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.009987515605493158,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 1.0,
+              "achieved_coverage": 1.0,
+              "coverage_gap": 0.0,
+              "threshold": -Infinity,
+              "n_answered": 801,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.0,
+              "auroc": 1.0
+            }
+          ],
+          "at_sealed_target": {
+            "requested_coverage": 0.9,
+            "achieved_coverage": 0.9900124843945068,
+            "coverage_gap": 0.09001248439450682,
+            "threshold": 0.9764219562257183,
+            "n_answered": 793,
+            "n_total": 801,
+            "accuracy": 1.0,
+            "abstention_rate": 0.009987515605493158,
+            "auroc": 1.0
+          }
+        },
+        {
+          "model": "rbf_svm",
+          "family": "classical",
+          "sweep": [
+            {
+              "requested_coverage": 0.7,
+              "achieved_coverage": 0.9912609238451935,
+              "coverage_gap": 0.29126092384519353,
+              "threshold": 0.9929658766494057,
+              "n_answered": 794,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.008739076154806513,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.75,
+              "achieved_coverage": 0.9912609238451935,
+              "coverage_gap": 0.2412609238451935,
+              "threshold": 0.9917984767432193,
+              "n_answered": 794,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.008739076154806513,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.8,
+              "achieved_coverage": 0.9912609238451935,
+              "coverage_gap": 0.19126092384519344,
+              "threshold": 0.9899238920785486,
+              "n_answered": 794,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.008739076154806513,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.85,
+              "achieved_coverage": 0.9912609238451935,
+              "coverage_gap": 0.1412609238451935,
+              "threshold": 0.9867845939486792,
+              "n_answered": 794,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.008739076154806513,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.9,
+              "achieved_coverage": 0.9912609238451935,
+              "coverage_gap": 0.09126092384519346,
+              "threshold": 0.9818067370835893,
+              "n_answered": 794,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.008739076154806513,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.95,
+              "achieved_coverage": 0.9912609238451935,
+              "coverage_gap": 0.04126092384519353,
+              "threshold": 0.9668391057170266,
+              "n_answered": 794,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.008739076154806513,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 1.0,
+              "achieved_coverage": 1.0,
+              "coverage_gap": 0.0,
+              "threshold": -Infinity,
+              "n_answered": 801,
+              "n_total": 801,
+              "accuracy": 0.9987515605493134,
+              "abstention_rate": 0.0,
+              "auroc": 0.9999866932801065
+            }
+          ],
+          "at_sealed_target": {
+            "requested_coverage": 0.9,
+            "achieved_coverage": 0.9912609238451935,
+            "coverage_gap": 0.09126092384519346,
+            "threshold": 0.9818067370835893,
+            "n_answered": 794,
+            "n_total": 801,
+            "accuracy": 1.0,
+            "abstention_rate": 0.008739076154806513,
+            "auroc": 1.0
+          }
+        },
+        {
+          "model": "random_forest",
+          "family": "classical",
+          "sweep": [
+            {
+              "requested_coverage": 0.7,
+              "achieved_coverage": 0.982521847690387,
+              "coverage_gap": 0.282521847690387,
+              "threshold": 0.9866666666666667,
+              "n_answered": 787,
+              "n_total": 801,
+              "accuracy": 0.9974587039390089,
+              "abstention_rate": 0.017478152309613026,
+              "auroc": 0.9965397923875432
+            },
+            {
+              "requested_coverage": 0.75,
+              "achieved_coverage": 0.982521847690387,
+              "coverage_gap": 0.23252184769038697,
+              "threshold": 0.98,
+              "n_answered": 787,
+              "n_total": 801,
+              "accuracy": 0.9974587039390089,
+              "abstention_rate": 0.017478152309613026,
+              "auroc": 0.9965397923875432
+            },
+            {
+              "requested_coverage": 0.8,
+              "achieved_coverage": 0.982521847690387,
+              "coverage_gap": 0.18252184769038693,
+              "threshold": 0.9733333333333334,
+              "n_answered": 787,
+              "n_total": 801,
+              "accuracy": 0.9974587039390089,
+              "abstention_rate": 0.017478152309613026,
+              "auroc": 0.9965397923875432
+            },
+            {
+              "requested_coverage": 0.85,
+              "achieved_coverage": 0.982521847690387,
+              "coverage_gap": 0.132521847690387,
+              "threshold": 0.9533333333333334,
+              "n_answered": 787,
+              "n_total": 801,
+              "accuracy": 0.9974587039390089,
+              "abstention_rate": 0.017478152309613026,
+              "auroc": 0.9965397923875432
+            },
+            {
+              "requested_coverage": 0.9,
+              "achieved_coverage": 0.982521847690387,
+              "coverage_gap": 0.08252184769038695,
+              "threshold": 0.9153333333333332,
+              "n_answered": 787,
+              "n_total": 801,
+              "accuracy": 0.9974587039390089,
+              "abstention_rate": 0.017478152309613026,
+              "auroc": 0.9965397923875432
+            },
+            {
+              "requested_coverage": 0.95,
+              "achieved_coverage": 0.982521847690387,
+              "coverage_gap": 0.03252184769038702,
+              "threshold": 0.8020000000000005,
+              "n_answered": 787,
+              "n_total": 801,
+              "accuracy": 0.9974587039390089,
+              "abstention_rate": 0.017478152309613026,
+              "auroc": 0.9965397923875432
+            },
+            {
+              "requested_coverage": 1.0,
+              "achieved_coverage": 1.0,
+              "coverage_gap": 0.0,
+              "threshold": -Infinity,
+              "n_answered": 801,
+              "n_total": 801,
+              "accuracy": 0.9937578027465668,
+              "abstention_rate": 0.0,
+              "auroc": 0.9965469061876246
+            }
+          ],
+          "at_sealed_target": {
+            "requested_coverage": 0.9,
+            "achieved_coverage": 0.982521847690387,
+            "coverage_gap": 0.08252184769038695,
+            "threshold": 0.9153333333333332,
+            "n_answered": 787,
+            "n_total": 801,
+            "accuracy": 0.9974587039390089,
+            "abstention_rate": 0.017478152309613026,
+            "auroc": 0.9965397923875432
+          }
+        },
+        {
+          "model": "pca12_rbf_svm",
+          "family": "classical",
+          "sweep": [
+            {
+              "requested_coverage": 0.7,
+              "achieved_coverage": 0.9962546816479401,
+              "coverage_gap": 0.2962546816479401,
+              "threshold": 0.9923540042617907,
+              "n_answered": 798,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.0037453183520599342,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.75,
+              "achieved_coverage": 0.9962546816479401,
+              "coverage_gap": 0.24625468164794007,
+              "threshold": 0.9917055605156025,
+              "n_answered": 798,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.0037453183520599342,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.8,
+              "achieved_coverage": 0.9962546816479401,
+              "coverage_gap": 0.19625468164794002,
+              "threshold": 0.9908854204391842,
+              "n_answered": 798,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.0037453183520599342,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.85,
+              "achieved_coverage": 0.9962546816479401,
+              "coverage_gap": 0.1462546816479401,
+              "threshold": 0.9894970024848405,
+              "n_answered": 798,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.0037453183520599342,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.9,
+              "achieved_coverage": 0.9962546816479401,
+              "coverage_gap": 0.09625468164794004,
+              "threshold": 0.9874366505407062,
+              "n_answered": 798,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.0037453183520599342,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.95,
+              "achieved_coverage": 0.9962546816479401,
+              "coverage_gap": 0.04625468164794011,
+              "threshold": 0.9838335438219467,
+              "n_answered": 798,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.0037453183520599342,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 1.0,
+              "achieved_coverage": 1.0,
+              "coverage_gap": 0.0,
+              "threshold": -Infinity,
+              "n_answered": 801,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.0,
+              "auroc": 1.0
+            }
+          ],
+          "at_sealed_target": {
+            "requested_coverage": 0.9,
+            "achieved_coverage": 0.9962546816479401,
+            "coverage_gap": 0.09625468164794004,
+            "threshold": 0.9874366505407062,
+            "n_answered": 798,
+            "n_total": 801,
+            "accuracy": 1.0,
+            "abstention_rate": 0.0037453183520599342,
+            "auroc": 1.0
+          }
+        },
+        {
+          "model": "quantum_svm_fixed",
+          "family": "quantum",
+          "sweep": [
+            {
+              "requested_coverage": 0.7,
+              "achieved_coverage": 0.9937578027465668,
+              "coverage_gap": 0.2937578027465668,
+              "threshold": 0.9934143785543011,
+              "n_answered": 796,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.006242197253433224,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.75,
+              "achieved_coverage": 0.9937578027465668,
+              "coverage_gap": 0.24375780274656678,
+              "threshold": 0.9921882348504423,
+              "n_answered": 796,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.006242197253433224,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.8,
+              "achieved_coverage": 0.9937578027465668,
+              "coverage_gap": 0.19375780274656673,
+              "threshold": 0.9902770959841396,
+              "n_answered": 796,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.006242197253433224,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.85,
+              "achieved_coverage": 0.9937578027465668,
+              "coverage_gap": 0.1437578027465668,
+              "threshold": 0.9875265708491122,
+              "n_answered": 796,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.006242197253433224,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.9,
+              "achieved_coverage": 0.9937578027465668,
+              "coverage_gap": 0.09375780274656675,
+              "threshold": 0.9824612781397074,
+              "n_answered": 796,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.006242197253433224,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.95,
+              "achieved_coverage": 0.9937578027465668,
+              "coverage_gap": 0.04375780274656682,
+              "threshold": 0.9664050415989022,
+              "n_answered": 796,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.006242197253433224,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 1.0,
+              "achieved_coverage": 1.0,
+              "coverage_gap": 0.0,
+              "threshold": -Infinity,
+              "n_answered": 801,
+              "n_total": 801,
+              "accuracy": 0.9987515605493134,
+              "abstention_rate": 0.0,
+              "auroc": 0.9999900199600799
+            }
+          ],
+          "at_sealed_target": {
+            "requested_coverage": 0.9,
+            "achieved_coverage": 0.9937578027465668,
+            "coverage_gap": 0.09375780274656675,
+            "threshold": 0.9824612781397074,
+            "n_answered": 796,
+            "n_total": 801,
+            "accuracy": 1.0,
+            "abstention_rate": 0.006242197253433224,
+            "auroc": 1.0
+          }
+        },
+        {
+          "model": "quantum_svm_trained",
+          "family": "quantum",
+          "sweep": [
+            {
+              "requested_coverage": 0.7,
+              "achieved_coverage": 0.9950062421972534,
+              "coverage_gap": 0.29500624219725347,
+              "threshold": 0.9932760322002198,
+              "n_answered": 797,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.004993757802746579,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.75,
+              "achieved_coverage": 0.9950062421972534,
+              "coverage_gap": 0.24500624219725342,
+              "threshold": 0.9921685109850302,
+              "n_answered": 797,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.004993757802746579,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.8,
+              "achieved_coverage": 0.9950062421972534,
+              "coverage_gap": 0.19500624219725338,
+              "threshold": 0.9901049103113152,
+              "n_answered": 797,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.004993757802746579,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.85,
+              "achieved_coverage": 0.9950062421972534,
+              "coverage_gap": 0.14500624219725344,
+              "threshold": 0.9875299121185713,
+              "n_answered": 797,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.004993757802746579,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.9,
+              "achieved_coverage": 0.9950062421972534,
+              "coverage_gap": 0.0950062421972534,
+              "threshold": 0.9820175837295293,
+              "n_answered": 797,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.004993757802746579,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 0.95,
+              "achieved_coverage": 0.9950062421972534,
+              "coverage_gap": 0.045006242197253465,
+              "threshold": 0.966119823685735,
+              "n_answered": 797,
+              "n_total": 801,
+              "accuracy": 1.0,
+              "abstention_rate": 0.004993757802746579,
+              "auroc": 1.0
+            },
+            {
+              "requested_coverage": 1.0,
+              "achieved_coverage": 1.0,
+              "coverage_gap": 0.0,
+              "threshold": -Infinity,
+              "n_answered": 801,
+              "n_total": 801,
+              "accuracy": 0.9987515605493134,
+              "abstention_rate": 0.0,
+              "auroc": 0.9999933466400531
+            }
+          ],
+          "at_sealed_target": {
+            "requested_coverage": 0.9,
+            "achieved_coverage": 0.9950062421972534,
+            "coverage_gap": 0.0950062421972534,
+            "threshold": 0.9820175837295293,
+            "n_answered": 797,
+            "n_total": 801,
+            "accuracy": 1.0,
+            "abstention_rate": 0.004993757802746579,
+            "auroc": 1.0
+          }
+        },
+        {
+          "model": "vqc",
+          "family": "quantum",
+          "sweep": [
+            {
+              "requested_coverage": 0.7,
+              "achieved_coverage": 0.8027465667915106,
+              "coverage_gap": 0.10274656679151062,
+              "threshold": 0.4863567136519124,
+              "n_answered": 643,
+              "n_total": 801,
+              "accuracy": 0.9440124416796267,
+              "abstention_rate": 0.19725343320848943,
+              "auroc": 0.9616100661231303
+            },
+            {
+              "requested_coverage": 0.75,
+              "achieved_coverage": 0.8526841448189763,
+              "coverage_gap": 0.10268414481897625,
+              "threshold": 0.42612764006002624,
+              "n_answered": 683,
+              "n_total": 801,
+              "accuracy": 0.9355783308931186,
+              "abstention_rate": 0.14731585518102375,
+              "auroc": 0.9595103059669988
+            },
+            {
+              "requested_coverage": 0.8,
+              "achieved_coverage": 0.9675405742821473,
+              "coverage_gap": 0.1675405742821473,
+              "threshold": 0.3674350764462322,
+              "n_answered": 775,
+              "n_total": 801,
+              "accuracy": 0.9083870967741936,
+              "abstention_rate": 0.03245942571785265,
+              "auroc": 0.9496383157475046
+            },
+            {
+              "requested_coverage": 0.85,
+              "achieved_coverage": 0.9737827715355806,
+              "coverage_gap": 0.1237827715355806,
+              "threshold": 0.29626927344610937,
+              "n_answered": 780,
+              "n_total": 801,
+              "accuracy": 0.9038461538461539,
+              "abstention_rate": 0.02621722846441943,
+              "auroc": 0.9492644946072281
+            },
+            {
+              "requested_coverage": 0.9,
+              "achieved_coverage": 0.9900124843945068,
+              "coverage_gap": 0.09001248439450682,
+              "threshold": 0.20419925692308638,
+              "n_answered": 793,
+              "n_total": 801,
+              "accuracy": 0.9029003783102144,
+              "abstention_rate": 0.009987515605493158,
+              "auroc": 0.9469369001429447
+            },
+            {
+              "requested_coverage": 0.95,
+              "achieved_coverage": 0.9912609238451935,
+              "coverage_gap": 0.04126092384519353,
+              "threshold": 0.08349461423214186,
+              "n_answered": 794,
+              "n_total": 801,
+              "accuracy": 0.9030226700251889,
+              "abstention_rate": 0.008739076154806513,
+              "auroc": 0.9469058667100836
+            },
+            {
+              "requested_coverage": 1.0,
+              "achieved_coverage": 1.0,
+              "coverage_gap": 0.0,
+              "threshold": -Infinity,
+              "n_answered": 801,
+              "n_total": 801,
+              "accuracy": 0.898876404494382,
+              "abstention_rate": 0.0,
+              "auroc": 0.9461343978709248
+            }
+          ],
+          "at_sealed_target": {
+            "requested_coverage": 0.9,
+            "achieved_coverage": 0.9900124843945068,
+            "coverage_gap": 0.09001248439450682,
+            "threshold": 0.20419925692308638,
+            "n_answered": 793,
+            "n_total": 801,
+            "accuracy": 0.9029003783102144,
+            "abstention_rate": 0.009987515605493158,
+            "auroc": 0.9469369001429447
+          }
+        }
+      ]
+    },
+    {
+      "arm": "C",
+      "dataset": "PTB-XL ECG",
+      "models": [
+        {
+          "model": "dummy",
+          "family": "classical",
+          "sweep": [
+            {
+              "requested_coverage": 0.7,
+              "achieved_coverage": 0.0,
+              "threshold": 1.0,
+              "n_answered": 0,
+              "accuracy": null,
+              "auroc": null,
+              "abstention_rate": 1.0
+            },
+            {
+              "requested_coverage": 0.75,
+              "achieved_coverage": 0.0,
+              "threshold": 1.0,
+              "n_answered": 0,
+              "accuracy": null,
+              "auroc": null,
+              "abstention_rate": 1.0
+            },
+            {
+              "requested_coverage": 0.8,
+              "achieved_coverage": 0.0,
+              "threshold": 1.0,
+              "n_answered": 0,
+              "accuracy": null,
+              "auroc": null,
+              "abstention_rate": 1.0
+            },
+            {
+              "requested_coverage": 0.85,
+              "achieved_coverage": 0.0,
+              "threshold": 1.0,
+              "n_answered": 0,
+              "accuracy": null,
+              "auroc": null,
+              "abstention_rate": 1.0
+            },
+            {
+              "requested_coverage": 0.9,
+              "achieved_coverage": 0.0,
+              "threshold": 1.0,
+              "n_answered": 0,
+              "accuracy": null,
+              "auroc": null,
+              "abstention_rate": 1.0
+            },
+            {
+              "requested_coverage": 0.95,
+              "achieved_coverage": 0.0,
+              "threshold": 1.0,
+              "n_answered": 0,
+              "accuracy": null,
+              "auroc": null,
+              "abstention_rate": 1.0
+            },
+            {
+              "requested_coverage": 1.0,
+              "achieved_coverage": 1.0,
+              "coverage_gap": 0.0,
+              "threshold": -Infinity,
+              "n_answered": 21799,
+              "n_total": 21799,
+              "accuracy": 0.5839717418230194,
+              "abstention_rate": 0.0,
+              "auroc": 0.5016296418910029
+            }
+          ],
+          "at_sealed_target": {
+            "requested_coverage": 0.9,
+            "achieved_coverage": 0.0,
+            "threshold": 1.0,
+            "n_answered": 0,
+            "accuracy": null,
+            "auroc": null,
+            "abstention_rate": 1.0
+          }
+        },
+        {
+          "model": "logistic_regression",
+          "family": "classical",
+          "sweep": [
+            {
+              "requested_coverage": 0.7,
+              "achieved_coverage": 0.6692050094041011,
+              "coverage_gap": -0.030794990595898852,
+              "threshold": 0.26045612774695853,
+              "n_answered": 14588,
+              "n_total": 21799,
+              "accuracy": 0.7972306004935563,
+              "abstention_rate": 0.3307949905958989,
+              "auroc": 0.8475563606109202
+            },
+            {
+              "requested_coverage": 0.75,
+              "achieved_coverage": 0.6975090600486261,
+              "coverage_gap": -0.05249093995137388,
+              "threshold": 0.21580568804794498,
+              "n_answered": 15205,
+              "n_total": 21799,
+              "accuracy": 0.7900032883919763,
+              "abstention_rate": 0.3024909399513739,
+              "auroc": 0.8424556863580182
+            },
+            {
+              "requested_coverage": 0.8,
+              "achieved_coverage": 0.7852653791458324,
+              "coverage_gap": -0.014734620854167657,
+              "threshold": 0.1724442883599279,
+              "n_answered": 17118,
+              "n_total": 21799,
+              "accuracy": 0.7690734898936792,
+              "abstention_rate": 0.2147346208541676,
+              "auroc": 0.8281918645389132
+            },
+            {
+              "requested_coverage": 0.85,
+              "achieved_coverage": 0.8381118399926603,
+              "coverage_gap": -0.011888160007339721,
+              "threshold": 0.1292100981957646,
+              "n_answered": 18270,
+              "n_total": 21799,
+              "accuracy": 0.7568691844553913,
+              "abstention_rate": 0.16188816000733974,
+              "auroc": 0.8203193146029653
+            },
+            {
+              "requested_coverage": 0.9,
+              "achieved_coverage": 0.854718106335153,
+              "coverage_gap": -0.04528189366484703,
+              "threshold": 0.08530294450638767,
+              "n_answered": 18632,
+              "n_total": 21799,
+              "accuracy": 0.75381064834693,
+              "abstention_rate": 0.145281893664847,
+              "auroc": 0.8176632731957452
+            },
+            {
+              "requested_coverage": 0.95,
+              "achieved_coverage": 0.9644020367906785,
+              "coverage_gap": 0.01440203679067853,
+              "threshold": 0.041495646895610534,
+              "n_answered": 21023,
+              "n_total": 21799,
+              "accuracy": 0.7288683822480141,
+              "abstention_rate": 0.035597963209321515,
+              "auroc": 0.8003827997227119
+            },
+            {
+              "requested_coverage": 1.0,
+              "achieved_coverage": 1.0,
+              "coverage_gap": 0.0,
+              "threshold": -Infinity,
+              "n_answered": 21799,
+              "n_total": 21799,
+              "accuracy": 0.7201247763658883,
+              "abstention_rate": 0.0,
+              "auroc": 0.7950873407740621
+            }
+          ],
+          "at_sealed_target": {
+            "requested_coverage": 0.9,
+            "achieved_coverage": 0.854718106335153,
+            "coverage_gap": -0.04528189366484703,
+            "threshold": 0.08530294450638767,
+            "n_answered": 18632,
+            "n_total": 21799,
+            "accuracy": 0.75381064834693,
+            "abstention_rate": 0.145281893664847,
+            "auroc": 0.8176632731957452
+          }
+        },
+        {
+          "model": "linear_svm",
+          "family": "classical",
+          "sweep": [
+            {
+              "requested_coverage": 0.7,
+              "achieved_coverage": 0.6228726088352676,
+              "coverage_gap": -0.07712739116473233,
+              "threshold": 0.2572022504336163,
+              "n_answered": 13578,
+              "n_total": 21799,
+              "accuracy": 0.8081455295330682,
+              "abstention_rate": 0.3771273911647324,
+              "auroc": 0.8533058013398489
+            },
+            {
+              "requested_coverage": 0.75,
+              "achieved_coverage": 0.7153080416532869,
+              "coverage_gap": -0.034691958346713125,
+              "threshold": 0.21340267065488416,
+              "n_answered": 15593,
+              "n_total": 21799,
+              "accuracy": 0.7866350285384467,
+              "abstention_rate": 0.2846919583467131,
+              "auroc": 0.8383065820038342
+            },
+            {
+              "requested_coverage": 0.8,
+              "achieved_coverage": 0.7880177989816046,
+              "coverage_gap": -0.011982201018395422,
+              "threshold": 0.17133001561220176,
+              "n_answered": 17178,
+              "n_total": 21799,
+              "accuracy": 0.7685411572942136,
+              "abstention_rate": 0.21198220101839538,
+              "auroc": 0.8273201903594459
+            },
+            {
+              "requested_coverage": 0.85,
+              "achieved_coverage": 0.8457727418688931,
+              "coverage_gap": -0.004227258131106915,
+              "threshold": 0.12846368004117342,
+              "n_answered": 18437,
+              "n_total": 21799,
+              "accuracy": 0.7542984216521126,
+              "abstention_rate": 0.15422725813110694,
+              "auroc": 0.8186315415537386
+            },
+            {
+              "requested_coverage": 0.9,
+              "achieved_coverage": 0.9014174962154228,
+              "coverage_gap": 0.0014174962154227533,
+              "threshold": 0.08419547387138863,
+              "n_answered": 19650,
+              "n_total": 21799,
+              "accuracy": 0.7435114503816794,
+              "abstention_rate": 0.09858250378457722,
+              "auroc": 0.8096304152128702
+            },
+            {
+              "requested_coverage": 0.95,
+              "achieved_coverage": 0.9597229230698656,
+              "coverage_gap": 0.009722923069865663,
+              "threshold": 0.039215329556225455,
+              "n_answered": 20921,
+              "n_total": 21799,
+              "accuracy": 0.73165718655896,
+              "abstention_rate": 0.04027707693013438,
+              "auroc": 0.8008853717466745
+            },
+            {
+              "requested_coverage": 1.0,
+              "achieved_coverage": 1.0,
+              "coverage_gap": 0.0,
+              "threshold": -Infinity,
+              "n_answered": 21799,
+              "n_total": 21799,
+              "accuracy": 0.720858754988761,
+              "abstention_rate": 0.0,
+              "auroc": 0.7949881709027161
+            }
+          ],
+          "at_sealed_target": {
+            "requested_coverage": 0.9,
+            "achieved_coverage": 0.9014174962154228,
+            "coverage_gap": 0.0014174962154227533,
+            "threshold": 0.08419547387138863,
+            "n_answered": 19650,
+            "n_total": 21799,
+            "accuracy": 0.7435114503816794,
+            "abstention_rate": 0.09858250378457722,
+            "auroc": 0.8096304152128702
+          }
+        },
+        {
+          "model": "rbf_svm",
+          "family": "classical",
+          "sweep": [
+            {
+              "requested_coverage": 0.7,
+              "achieved_coverage": 0.5871828982980871,
+              "coverage_gap": -0.11281710170191284,
+              "threshold": 0.37777867648727526,
+              "n_answered": 12800,
+              "n_total": 21799,
+              "accuracy": 0.8353125,
+              "abstention_rate": 0.4128171017019129,
+              "auroc": 0.8616321440138293
+            },
+            {
+              "requested_coverage": 0.75,
+              "achieved_coverage": 0.6357172347355383,
+              "coverage_gap": -0.11428276526446168,
+              "threshold": 0.32083031965436304,
+              "n_answered": 13858,
+              "n_total": 21799,
+              "accuracy": 0.8229181700101025,
+              "abstention_rate": 0.3642827652644617,
+              "auroc": 0.8538170237762127
+            },
+            {
+              "requested_coverage": 0.8,
+              "achieved_coverage": 0.6561768888481123,
+              "coverage_gap": -0.14382311115188773,
+              "threshold": 0.26695227999457344,
+              "n_answered": 14304,
+              "n_total": 21799,
+              "accuracy": 0.817184004474273,
+              "abstention_rate": 0.3438231111518877,
+              "auroc": 0.8524576200155919
+            },
+            {
+              "requested_coverage": 0.85,
+              "achieved_coverage": 0.7636130097710904,
+              "coverage_gap": -0.08638699022890961,
+              "threshold": 0.20445069622423614,
+              "n_answered": 16646,
+              "n_total": 21799,
+              "accuracy": 0.7900396491649646,
+              "abstention_rate": 0.23638699022890963,
+              "auroc": 0.8383931609484859
+            },
+            {
+              "requested_coverage": 0.9,
+              "achieved_coverage": 0.824716730125235,
+              "coverage_gap": -0.07528326987476497,
+              "threshold": 0.1387961356156828,
+              "n_answered": 17978,
+              "n_total": 21799,
+              "accuracy": 0.7753365224162866,
+              "abstention_rate": 0.17528326987476495,
+              "auroc": 0.8311133211011557
+            },
+            {
+              "requested_coverage": 0.95,
+              "achieved_coverage": 0.9145832377632002,
+              "coverage_gap": -0.03541676223679979,
+              "threshold": 0.06902894866459286,
+              "n_answered": 19937,
+              "n_total": 21799,
+              "accuracy": 0.7541254953102272,
+              "abstention_rate": 0.08541676223679984,
+              "auroc": 0.8180853053318796
+            },
+            {
+              "requested_coverage": 1.0,
+              "achieved_coverage": 1.0,
+              "coverage_gap": 0.0,
+              "threshold": -Infinity,
+              "n_answered": 21799,
+              "n_total": 21799,
+              "accuracy": 0.7354465801183541,
+              "abstention_rate": 0.0,
+              "auroc": 0.805494343488782
+            }
+          ],
+          "at_sealed_target": {
+            "requested_coverage": 0.9,
+            "achieved_coverage": 0.824716730125235,
+            "coverage_gap": -0.07528326987476497,
+            "threshold": 0.1387961356156828,
+            "n_answered": 17978,
+            "n_total": 21799,
+            "accuracy": 0.7753365224162866,
+            "abstention_rate": 0.17528326987476495,
+            "auroc": 0.8311133211011557
+          }
+        },
+        {
+          "model": "random_forest",
+          "family": "classical",
+          "sweep": [
+            {
+              "requested_coverage": 0.7,
+              "achieved_coverage": 0.7472819854121748,
+              "coverage_gap": 0.047281985412174876,
+              "threshold": 0.2333333333333334,
+              "n_answered": 16290,
+              "n_total": 21799,
+              "accuracy": 0.794536525475752,
+              "abstention_rate": 0.25271801458782517,
+              "auroc": 0.8533831329071617
+            },
+            {
+              "requested_coverage": 0.75,
+              "achieved_coverage": 0.7776044772695995,
+              "coverage_gap": 0.02760447726959947,
+              "threshold": 0.19333333333333336,
+              "n_answered": 16951,
+              "n_total": 21799,
+              "accuracy": 0.7876821426464515,
+              "abstention_rate": 0.22239552273040053,
+              "auroc": 0.8478801784515576
+            },
+            {
+              "requested_coverage": 0.8,
+              "achieved_coverage": 0.8283866232395981,
+              "coverage_gap": 0.028386623239598063,
+              "threshold": 0.15333333333333332,
+              "n_answered": 18058,
+              "n_total": 21799,
+              "accuracy": 0.7747258832650349,
+              "abstention_rate": 0.1716133767604019,
+              "auroc": 0.839678921291548
+            },
+            {
+              "requested_coverage": 0.85,
+              "achieved_coverage": 0.8798110005046103,
+              "coverage_gap": 0.029811000504610274,
+              "threshold": 0.12,
+              "n_answered": 19179,
+              "n_total": 21799,
+              "accuracy": 0.7611971427081704,
+              "abstention_rate": 0.12018899949538975,
+              "auroc": 0.8311035502691683
+            },
+            {
+              "requested_coverage": 0.9,
+              "achieved_coverage": 0.8966466351667508,
+              "coverage_gap": -0.003353364833249217,
+              "threshold": 0.07999999999999996,
+              "n_answered": 19546,
+              "n_total": 21799,
+              "accuracy": 0.7574951396705208,
+              "abstention_rate": 0.1033533648332492,
+              "auroc": 0.8281270658010026
+            },
+            {
+              "requested_coverage": 0.95,
+              "achieved_coverage": 0.9616496169549061,
+              "coverage_gap": 0.011649616954906183,
+              "threshold": 0.040000000000000036,
+              "n_answered": 20963,
+              "n_total": 21799,
+              "accuracy": 0.7424509850689309,
+              "abstention_rate": 0.03835038304509386,
+              "auroc": 0.8175602704162666
+            },
+            {
+              "requested_coverage": 1.0,
+              "achieved_coverage": 1.0,
+              "coverage_gap": 0.0,
+              "threshold": -Infinity,
+              "n_answered": 21799,
+              "n_total": 21799,
+              "accuracy": 0.7343914858479746,
+              "abstention_rate": 0.0,
+              "auroc": 0.8115104266955003
+            }
+          ],
+          "at_sealed_target": {
+            "requested_coverage": 0.9,
+            "achieved_coverage": 0.8966466351667508,
+            "coverage_gap": -0.003353364833249217,
+            "threshold": 0.07999999999999996,
+            "n_answered": 19546,
+            "n_total": 21799,
+            "accuracy": 0.7574951396705208,
+            "abstention_rate": 0.1033533648332492,
+            "auroc": 0.8281270658010026
+          }
+        },
+        {
+          "model": "pca12_rbf_svm",
+          "family": "classical",
+          "sweep": [
+            {
+              "requested_coverage": 0.7,
+              "achieved_coverage": 0.6806734253864856,
+              "coverage_gap": -0.01932657461351439,
+              "threshold": 0.36092790215179105,
+              "n_answered": 14838,
+              "n_total": 21799,
+              "accuracy": 0.8350855910500068,
+              "abstention_rate": 0.31932657461351444,
+              "auroc": 0.8816681795953955
+            },
+            {
+              "requested_coverage": 0.75,
+              "achieved_coverage": 0.6960411028028809,
+              "coverage_gap": -0.053958897197119104,
+              "threshold": 0.3012154730557533,
+              "n_answered": 15173,
+              "n_total": 21799,
+              "accuracy": 0.831147432940091,
+              "abstention_rate": 0.3039588971971191,
+              "auroc": 0.8791446794888572
+            },
+            {
+              "requested_coverage": 0.8,
+              "achieved_coverage": 0.7609064635992476,
+              "coverage_gap": -0.039093536400752416,
+              "threshold": 0.24671091553831426,
+              "n_answered": 16587,
+              "n_total": 21799,
+              "accuracy": 0.8150358714656056,
+              "abstention_rate": 0.23909353640075237,
+              "auroc": 0.8687742047319698
+            },
+            {
+              "requested_coverage": 0.85,
+              "achieved_coverage": 0.7979723840543144,
+              "coverage_gap": -0.05202761594568561,
+              "threshold": 0.18680763525625466,
+              "n_answered": 17395,
+              "n_total": 21799,
+              "accuracy": 0.8058062661684392,
+              "abstention_rate": 0.20202761594568563,
+              "auroc": 0.8628497955084449
+            },
+            {
+              "requested_coverage": 0.9,
+              "achieved_coverage": 0.8847194825450708,
+              "coverage_gap": -0.015280517454929199,
+              "threshold": 0.12519605806018852,
+              "n_answered": 19286,
+              "n_total": 21799,
+              "accuracy": 0.7816032355076221,
+              "abstention_rate": 0.11528051745492918,
+              "auroc": 0.8490378060437838
+            },
+            {
+              "requested_coverage": 0.95,
+              "achieved_coverage": 0.9322445983760723,
+              "coverage_gap": -0.017755401623927636,
+              "threshold": 0.06252358368655829,
+              "n_answered": 20322,
+              "n_total": 21799,
+              "accuracy": 0.7697569136895975,
+              "abstention_rate": 0.06775540162392768,
+              "auroc": 0.8420863700842136
+            },
+            {
+              "requested_coverage": 1.0,
+              "achieved_coverage": 1.0,
+              "coverage_gap": 0.0,
+              "threshold": -Infinity,
+              "n_answered": 21799,
+              "n_total": 21799,
+              "accuracy": 0.7513647415019038,
+              "abstention_rate": 0.0,
+              "auroc": 0.8310608023309468
+            }
+          ],
+          "at_sealed_target": {
+            "requested_coverage": 0.9,
+            "achieved_coverage": 0.8847194825450708,
+            "coverage_gap": -0.015280517454929199,
+            "threshold": 0.12519605806018852,
+            "n_answered": 19286,
+            "n_total": 21799,
+            "accuracy": 0.7816032355076221,
+            "abstention_rate": 0.11528051745492918,
+            "auroc": 0.8490378060437838
+          }
+        },
+        {
+          "model": "quantum_svm_fixed",
+          "family": "quantum",
+          "sweep": [
+            {
+              "requested_coverage": 0.7,
+              "achieved_coverage": 0.5715858525620441,
+              "coverage_gap": -0.12841414743795587,
+              "threshold": 0.3685179844528065,
+              "n_answered": 12460,
+              "n_total": 21799,
+              "accuracy": 0.8402889245585875,
+              "abstention_rate": 0.4284141474379559,
+              "auroc": 0.8707265273012208
+            },
+            {
+              "requested_coverage": 0.75,
+              "achieved_coverage": 0.6591128033396028,
+              "coverage_gap": -0.09088719666039724,
+              "threshold": 0.31018757859411417,
+              "n_answered": 14368,
+              "n_total": 21799,
+              "accuracy": 0.8162583518930958,
+              "abstention_rate": 0.34088719666039724,
+              "auroc": 0.8593517973855701
+            },
+            {
+              "requested_coverage": 0.8,
+              "achieved_coverage": 0.6593421716592505,
+              "coverage_gap": -0.14065782834074958,
+              "threshold": 0.2557231480935065,
+              "n_answered": 14373,
+              "n_total": 21799,
+              "accuracy": 0.8161831211298963,
+              "abstention_rate": 0.34065782834074954,
+              "auroc": 0.8593237657086646
+            },
+            {
+              "requested_coverage": 0.85,
+              "achieved_coverage": 0.7873296940226616,
+              "coverage_gap": -0.06267030597733836,
+              "threshold": 0.19457667543537446,
+              "n_answered": 17163,
+              "n_total": 21799,
+              "accuracy": 0.7841869137097244,
+              "abstention_rate": 0.21267030597733838,
+              "auroc": 0.8401577885371312
+            },
+            {
+              "requested_coverage": 0.9,
+              "achieved_coverage": 0.880040368824258,
+              "coverage_gap": -0.019959631175742065,
+              "threshold": 0.13052409031017187,
+              "n_answered": 19184,
+              "n_total": 21799,
+              "accuracy": 0.7624582985821518,
+              "abstention_rate": 0.11995963117574204,
+              "auroc": 0.8269573923229901
+            },
+            {
+              "requested_coverage": 0.95,
+              "achieved_coverage": 0.9299509151795954,
+              "coverage_gap": -0.020049084820404572,
+              "threshold": 0.06698379702673687,
+              "n_answered": 20272,
+              "n_total": 21799,
+              "accuracy": 0.7501479873717443,
+              "abstention_rate": 0.07004908482040462,
+              "auroc": 0.8192413557754772
+            },
+            {
+              "requested_coverage": 1.0,
+              "achieved_coverage": 1.0,
+              "coverage_gap": 0.0,
+              "threshold": -Infinity,
+              "n_answered": 21799,
+              "n_total": 21799,
+              "accuracy": 0.7354465801183541,
+              "abstention_rate": 0.0,
+              "auroc": 0.8083526558235512
+            }
+          ],
+          "at_sealed_target": {
+            "requested_coverage": 0.9,
+            "achieved_coverage": 0.880040368824258,
+            "coverage_gap": -0.019959631175742065,
+            "threshold": 0.13052409031017187,
+            "n_answered": 19184,
+            "n_total": 21799,
+            "accuracy": 0.7624582985821518,
+            "abstention_rate": 0.11995963117574204,
+            "auroc": 0.8269573923229901
+          }
+        },
+        {
+          "model": "vqc",
+          "family": "quantum",
+          "sweep": [
+            {
+              "requested_coverage": 0.7,
+              "achieved_coverage": 0.09362814808018717,
+              "coverage_gap": -0.6063718519198128,
+              "threshold": 0.29434345436152487,
+              "n_answered": 2041,
+              "n_total": 21799,
+              "accuracy": 0.8329250367466928,
+              "abstention_rate": 0.9063718519198128,
+              "auroc": 0.6541676729342764
+            },
+            {
+              "requested_coverage": 0.75,
+              "achieved_coverage": 0.09367402174411671,
+              "coverage_gap": -0.6563259782558832,
+              "threshold": 0.24766308707564716,
+              "n_answered": 2042,
+              "n_total": 21799,
+              "accuracy": 0.8325171400587659,
+              "abstention_rate": 0.9063259782558832,
+              "auroc": 0.6551788785689715
+            },
+            {
+              "requested_coverage": 0.8,
+              "achieved_coverage": 0.16775998899032066,
+              "coverage_gap": -0.6322400110096794,
+              "threshold": 0.200664772819861,
+              "n_answered": 3657,
+              "n_total": 21799,
+              "accuracy": 0.7279190593382554,
+              "abstention_rate": 0.8322400110096794,
+              "auroc": 0.6836883516002249
+            },
+            {
+              "requested_coverage": 0.85,
+              "achieved_coverage": 0.3314372218909124,
+              "coverage_gap": -0.5185627781090876,
+              "threshold": 0.15076084845523635,
+              "n_answered": 7225,
+              "n_total": 21799,
+              "accuracy": 0.6591003460207613,
+              "abstention_rate": 0.6685627781090876,
+              "auroc": 0.618720822903883
+            },
+            {
+              "requested_coverage": 0.9,
+              "achieved_coverage": 0.483416670489472,
+              "coverage_gap": -0.416583329510528,
+              "threshold": 0.10076336253247294,
+              "n_answered": 10538,
+              "n_total": 21799,
+              "accuracy": 0.6256405390017081,
+              "abstention_rate": 0.516583329510528,
+              "auroc": 0.6025098824904934
+            },
+            {
+              "requested_coverage": 0.95,
+              "achieved_coverage": 1.0,
+              "coverage_gap": 0.050000000000000044,
+              "threshold": 0.048646453745191165,
+              "n_answered": 21799,
+              "n_total": 21799,
+              "accuracy": 0.5839717418230194,
+              "abstention_rate": 0.0,
+              "auroc": 0.5642418381480829
+            },
+            {
+              "requested_coverage": 1.0,
+              "achieved_coverage": 1.0,
+              "coverage_gap": 0.0,
+              "threshold": -Infinity,
+              "n_answered": 21799,
+              "n_total": 21799,
+              "accuracy": 0.5839717418230194,
+              "abstention_rate": 0.0,
+              "auroc": 0.5642418381480829
+            }
+          ],
+          "at_sealed_target": {
+            "requested_coverage": 0.9,
+            "achieved_coverage": 0.483416670489472,
+            "coverage_gap": -0.416583329510528,
+            "threshold": 0.10076336253247294,
+            "n_answered": 10538,
+            "n_total": 21799,
+            "accuracy": 0.6256405390017081,
+            "abstention_rate": 0.516583329510528,
+            "auroc": 0.6025098824904934
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -29,7 +29,7 @@
       ],
       "auroc_fold_sd": 0.027980446380407753,
       "train_seconds": 0.001,
-      "infer_ms": 0.0033,
+      "infer_ms": 0.0034,
       "energy_kwh": null,
       "auroc_ci_method": "paired percentile bootstrap, 2000 resamples"
     },
@@ -56,8 +56,8 @@
         1.0
       ],
       "auroc_fold_sd": 0.0,
-      "train_seconds": 0.063,
-      "infer_ms": 0.0009,
+      "train_seconds": 0.034,
+      "infer_ms": 0.0007,
       "energy_kwh": null,
       "auroc_ci_method": "paired percentile bootstrap, 2000 resamples"
     },
@@ -84,8 +84,8 @@
         1.0
       ],
       "auroc_fold_sd": 0.0,
-      "train_seconds": 0.044,
-      "infer_ms": 0.0024,
+      "train_seconds": 0.043,
+      "infer_ms": 0.0026,
       "energy_kwh": null,
       "auroc_ci_method": "paired percentile bootstrap, 2000 resamples"
     },
@@ -112,8 +112,8 @@
         1.0
       ],
       "auroc_fold_sd": 0.0,
-      "train_seconds": 0.078,
-      "infer_ms": 0.0179,
+      "train_seconds": 0.068,
+      "infer_ms": 0.0056,
       "energy_kwh": null,
       "auroc_ci_method": "paired percentile bootstrap, 2000 resamples"
     },
@@ -140,8 +140,8 @@
         1.0
       ],
       "auroc_fold_sd": 0.0,
-      "train_seconds": 1.338,
-      "infer_ms": 0.0437,
+      "train_seconds": 1.344,
+      "infer_ms": 0.0424,
       "energy_kwh": null,
       "auroc_ci_method": "paired percentile bootstrap, 2000 resamples"
     },
@@ -168,8 +168,8 @@
         1.0
       ],
       "auroc_fold_sd": 0.0,
-      "train_seconds": 0.022,
-      "infer_ms": 0.0031,
+      "train_seconds": 0.023,
+      "infer_ms": 0.0032,
       "energy_kwh": null,
       "auroc_ci_method": "paired percentile bootstrap, 2000 resamples"
     },
@@ -196,12 +196,75 @@
         1.0
       ],
       "auroc_fold_sd": 0.0,
-      "train_seconds": 0.011,
-      "infer_ms": 0.0017,
+      "train_seconds": 0.01,
+      "infer_ms": 0.0016,
       "kernel_seconds": 8.728,
-      "total_seconds": 8.739,
+      "total_seconds": 8.737,
       "bandwidth_c": 0.2,
       "energy_kwh": null,
+      "auroc_ci_method": "paired percentile bootstrap, 2000 resamples"
+    },
+    {
+      "auroc": 1.0,
+      "auprc": 1.0,
+      "sensitivity": 1.0,
+      "specificity": 0.998003992015968,
+      "f1": 0.9983361064891847,
+      "sensitivity_at_95_specificity": 1.0,
+      "specificity_at_95_sensitivity": 1.0,
+      "ece": 0.006054086334304416,
+      "brier": 0.0007802600125820773,
+      "name": "quantum_svm_trained",
+      "family": "quantum",
+      "feature_path": "portfolio_qubo_12",
+      "auroc_lo": 1.0,
+      "auroc_hi": 1.0,
+      "auroc_per_fold": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "auroc_fold_sd": 0.0,
+      "train_seconds": 0.009,
+      "infer_ms": 0.0016,
+      "kernel_seconds": 923.571,
+      "total_seconds": 923.581,
+      "bandwidth_c": 0.2,
+      "energy_kwh": null,
+      "auroc_ci_method": "paired percentile bootstrap, 2000 resamples"
+    },
+    {
+      "auroc": 0.9469394544244844,
+      "auprc": 0.9059237177622503,
+      "sensitivity": 0.78,
+      "specificity": 0.9520958083832335,
+      "f1": 0.8387096774193549,
+      "sensitivity_at_95_specificity": 0.7833333333333333,
+      "specificity_at_95_sensitivity": 0.7624750499001995,
+      "ece": 0.1094206191613253,
+      "brier": 0.09791556241391669,
+      "name": "vqc",
+      "family": "quantum",
+      "feature_path": "portfolio_qubo_12",
+      "auroc_lo": 0.9309907170659761,
+      "auroc_hi": 0.9618511967838583,
+      "auroc_per_fold": [
+        0.8947194719471947,
+        0.9401666666666667,
+        0.974,
+        0.9791666666666666,
+        0.9485
+      ],
+      "auroc_fold_sd": 0.030150987584227483,
+      "train_seconds": 175.989,
+      "infer_ms": 4.6543,
+      "energy_kwh": null,
+      "n_parameters": 48,
+      "n_blocks": 2,
+      "optimiser": "SPSA, 80 steps, batch 48",
+      "n_train_per_fold": 1200,
       "auroc_ci_method": "paired percentile bootstrap, 2000 resamples"
     }
   ],
@@ -211,12 +274,13 @@
     "n_bootstrap": 2000,
     "paired": true,
     "seed": 42,
-    "computed": false,
-    "delta_auroc": null,
-    "delta_lo": null,
-    "delta_hi": null,
-    "verdict": "not_computable_protocol_deviation",
-    "statement": "The sealed comparison names quantum_svm_trained, which was never scored because the trainable circuit was cut from the build. The sealed test therefore has no result. This is a declared deviation from commitment/protocol.yaml, which is unchanged."
+    "computed": true,
+    "delta_auroc": 1.1102230246251566e-19,
+    "delta_lo": 0.0,
+    "delta_hi": 0.0,
+    "verdict": "no_significant_difference",
+    "statement": "The AUROC difference is 0.0000 with a 95% interval of [0.0000, 0.0000], which includes zero. Under the sealed decision rule we report no significant difference.",
+    "resamples_used": 2000
   },
   "confidence_intervals": {
     "method": "bootstrap_2000_paired_indices",
@@ -229,24 +293,11 @@
     "paired": true,
     "note": "one set of resample indices, shared by every model, so differences between models are paired"
   },
-  "substitute_comparison": {
-    "quantum": "quantum_svm_fixed",
-    "classical": "rbf_svm",
-    "delta_auroc": 0.0,
-    "delta_lo": 0.0,
-    "delta_hi": 0.0,
-    "verdict": "no_significant_difference",
-    "statement": "The AUROC difference is 0.0000 with a 95% interval of [0.0000, 0.0000], which includes zero. Under the sealed decision rule we report no significant difference.",
-    "n_bootstrap": 2000,
-    "paired": true,
-    "seed": 42,
-    "note": "NOT the sealed comparison. Reported because it is the nearest test that can actually be run, and reporting nothing would hide a computable result."
-  },
   "best_classical_context": {
     "quantum": "quantum_svm_fixed",
     "quantum_auroc": 1.0,
     "quantum_rank": 5,
-    "n_models": 7,
+    "n_models": 9,
     "best_classical": "logistic_regression",
     "best_classical_auroc": 1.0,
     "delta_vs_quantum": 0.0,
@@ -278,9 +329,19 @@
         "family": "quantum"
       },
       {
+        "name": "quantum_svm_trained",
+        "auroc": 1.0,
+        "family": "quantum"
+      },
+      {
         "name": "random_forest",
         "auroc": 0.9999534264803726,
         "family": "classical"
+      },
+      {
+        "name": "vqc",
+        "auroc": 0.9469394544244844,
+        "family": "quantum"
       },
       {
         "name": "dummy",
@@ -288,7 +349,7 @@
         "family": "classical"
       }
     ],
-    "ratio": null,
+    "ratio": 0.0,
     "quantum_minus_best_classical": {
       "delta_auroc": -4.440892098500626e-19,
       "delta_lo": 0.0,

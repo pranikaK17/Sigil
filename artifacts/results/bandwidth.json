@@ -1,0 +1,107 @@
+{
+  "candidates": [
+    0.05,
+    0.1,
+    0.2,
+    0.4,
+    0.7,
+    1.0
+  ],
+  "selection": "3-fold CV inside training rows",
+  "fitted_on": "training rows only -- test never read",
+  "mean_auroc_by_c": {
+    "0.05": 1.0,
+    "0.1": 1.0,
+    "0.2": 1.0,
+    "0.4": 1.0,
+    "0.7": 1.0,
+    "1.0": 0.9999717034521789
+  },
+  "per_fold_votes": {
+    "0.05": 5,
+    "0.1": 0,
+    "0.2": 0,
+    "0.4": 0,
+    "0.7": 0,
+    "1.0": 0
+  },
+  "selected_c": 0.05,
+  "currently_used_c": 0.2,
+  "matches_current": false,
+  "curve_is_flat": true,
+  "seconds": 23.417397625002195,
+  "seed": 42,
+  "folds": [
+    {
+      "fold": 0,
+      "n_rows": 300,
+      "auroc_by_c": {
+        "0.05": 1.0,
+        "0.1": 1.0,
+        "0.2": 1.0,
+        "0.4": 1.0,
+        "0.7": 1.0,
+        "1.0": 1.0
+      },
+      "selected_c": 0.05,
+      "spread": 0.0
+    },
+    {
+      "fold": 1,
+      "n_rows": 300,
+      "auroc_by_c": {
+        "0.05": 1.0,
+        "0.1": 1.0,
+        "0.2": 1.0,
+        "0.4": 1.0,
+        "0.7": 1.0,
+        "1.0": 1.0
+      },
+      "selected_c": 0.05,
+      "spread": 0.0
+    },
+    {
+      "fold": 2,
+      "n_rows": 300,
+      "auroc_by_c": {
+        "0.05": 1.0,
+        "0.1": 1.0,
+        "0.2": 1.0,
+        "0.4": 1.0,
+        "0.7": 1.0,
+        "1.0": 1.0
+      },
+      "selected_c": 0.05,
+      "spread": 0.0
+    },
+    {
+      "fold": 3,
+      "n_rows": 300,
+      "auroc_by_c": {
+        "0.05": 1.0,
+        "0.1": 1.0,
+        "0.2": 1.0,
+        "0.4": 1.0,
+        "0.7": 1.0,
+        "1.0": 1.0
+      },
+      "selected_c": 0.05,
+      "spread": 0.0
+    },
+    {
+      "fold": 4,
+      "n_rows": 300,
+      "auroc_by_c": {
+        "0.05": 1.0,
+        "0.1": 1.0,
+        "0.2": 1.0,
+        "0.4": 1.0,
+        "0.7": 1.0,
+        "1.0": 0.9998585172608943
+      },
+      "selected_c": 0.05,
+      "spread": 0.00014148273910574716
+    }
+  ],
+  "note": "Not applied automatically. Changing c invalidates every cached kernel, score and interval, so re-running the pipeline is a deliberate decision."
+}

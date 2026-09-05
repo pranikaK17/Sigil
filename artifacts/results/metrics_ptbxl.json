@@ -28,7 +28,7 @@
         0.5165534580949666
       ],
       "auroc_fold_sd": 0.008866152225086748,
-      "train_seconds": 0.001,
+      "train_seconds": 0.002,
       "infer_ms": 0.0001,
       "energy_kwh": null,
       "n_train_per_fold": 4000,
@@ -58,7 +58,7 @@
         0.7813554163281842
       ],
       "auroc_fold_sd": 0.00805277154128271,
-      "train_seconds": 0.032,
+      "train_seconds": 0.027,
       "infer_ms": 0.0001,
       "energy_kwh": null,
       "n_train_per_fold": 4000,
@@ -88,8 +88,8 @@
         0.780981602981933
       ],
       "auroc_fold_sd": 0.008137288601228783,
-      "train_seconds": 9.242,
-      "infer_ms": 0.048,
+      "train_seconds": 9.149,
+      "infer_ms": 0.0489,
       "energy_kwh": null,
       "n_train_per_fold": 4000,
       "n_test_per_fold": 4356,
@@ -118,8 +118,8 @@
         0.7909039466887298
       ],
       "auroc_fold_sd": 0.009333989729277159,
-      "train_seconds": 9.864,
-      "infer_ms": 0.1401,
+      "train_seconds": 9.929,
+      "infer_ms": 0.1402,
       "energy_kwh": null,
       "n_train_per_fold": 4000,
       "n_test_per_fold": 4356,
@@ -148,8 +148,8 @@
         0.7950968077969233
       ],
       "auroc_fold_sd": 0.010903869486691186,
-      "train_seconds": 14.468,
-      "infer_ms": 0.0374,
+      "train_seconds": 14.435,
+      "infer_ms": 0.0377,
       "energy_kwh": null,
       "n_train_per_fold": 4000,
       "n_test_per_fold": 4356,
@@ -178,8 +178,8 @@
         0.8187727604958173
       ],
       "auroc_fold_sd": 0.008398953832880415,
-      "train_seconds": 9.266,
-      "infer_ms": 0.1339,
+      "train_seconds": 9.292,
+      "infer_ms": 0.1345,
       "energy_kwh": null,
       "n_train_per_fold": 4000,
       "n_test_per_fold": 4356,
@@ -208,14 +208,46 @@
         0.7936503173340935
       ],
       "auroc_fold_sd": 0.009025318206823662,
-      "train_seconds": 2.472,
-      "infer_ms": 0.0227,
+      "train_seconds": 2.571,
+      "infer_ms": 0.0233,
       "kernel_seconds": 139.192,
-      "total_seconds": 141.665,
+      "total_seconds": 141.764,
       "bandwidth_c": 0.2,
       "energy_kwh": null,
       "n_train_per_fold": 4000,
       "n_test_per_fold": 4381,
+      "auroc_ci_method": "paired percentile bootstrap, 2000 resamples"
+    },
+    {
+      "auroc": 0.5555490519268484,
+      "auprc": 0.4287368009875062,
+      "sensitivity": 0.4774506560811556,
+      "specificity": 0.589630793401414,
+      "f1": 0.4650163775975944,
+      "sensitivity_at_95_specificity": 0.026132980482963943,
+      "specificity_at_95_sensitivity": 0.1459544383346426,
+      "ece": 0.19395430965193283,
+      "brier": 0.2986059595397742,
+      "name": "vqc",
+      "family": "quantum",
+      "feature_path": "portfolio_qubo_12",
+      "auroc_lo": 0.5478266051110008,
+      "auroc_hi": 0.5632801160567884,
+      "auroc_per_fold": [
+        0.6345113400534774,
+        0.6073369354296212,
+        0.635784926629819,
+        0.2953474933631659,
+        0.6249339289197352
+      ],
+      "auroc_fold_sd": 0.1325085468885315,
+      "train_seconds": 173.622,
+      "infer_ms": 4.5192,
+      "energy_kwh": null,
+      "n_parameters": 48,
+      "n_blocks": 2,
+      "optimiser": "SPSA, 80 steps, batch 48",
+      "n_train_per_fold": 1200,
       "auroc_ci_method": "paired percentile bootstrap, 2000 resamples"
     }
   ],
@@ -243,24 +275,11 @@
     "paired": true,
     "note": "one set of resample indices, shared by every model, so differences between models are paired"
   },
-  "substitute_comparison": {
-    "quantum": "quantum_svm_fixed",
-    "classical": "rbf_svm",
-    "delta_auroc": 0.0029631341382674154,
-    "delta_lo": 0.0022104612371340593,
-    "delta_hi": 0.003687330275675388,
-    "verdict": "quantum_advantage",
-    "statement": "The quantum arm is ahead by 0.0030 AUROC and the 95% interval [0.0022, 0.0037] excludes zero.",
-    "n_bootstrap": 2000,
-    "paired": true,
-    "seed": 42,
-    "note": "NOT the sealed comparison. Reported because it is the nearest test that can actually be run, and reporting nothing would hide a computable result."
-  },
   "best_classical_context": {
     "quantum": "quantum_svm_fixed",
     "quantum_auroc": 0.8088458676376289,
     "quantum_rank": 3,
-    "n_models": 7,
+    "n_models": 8,
     "best_classical": "pca12_rbf_svm",
     "best_classical_auroc": 0.8313673592793038,
     "delta_vs_quantum": 0.02252149164167494,
@@ -297,6 +316,11 @@
         "family": "classical"
       },
       {
+        "name": "vqc",
+        "auroc": 0.5555490519268484,
+        "family": "quantum"
+      },
+      {
         "name": "dummy",
         "auroc": 0.5016296418910029,
         "family": "classical"
@@ -310,5 +334,18 @@
       "verdict": "classical_ahead",
       "statement": "The classical arm is ahead by 0.0224 AUROC and the 95% interval [-0.0263, -0.0184] excludes zero."
     }
+  },
+  "substitute_comparison": {
+    "quantum": "quantum_svm_fixed",
+    "classical": "rbf_svm",
+    "delta_auroc": 0.0029631341382674154,
+    "delta_lo": 0.0022104612371340593,
+    "delta_hi": 0.003687330275675388,
+    "verdict": "quantum_advantage",
+    "statement": "The quantum arm is ahead by 0.0030 AUROC and the 95% interval [0.0022, 0.0037] excludes zero.",
+    "n_bootstrap": 2000,
+    "paired": true,
+    "seed": 42,
+    "note": "NOT the sealed comparison. Reported because it is the nearest test that can actually be run, and reporting nothing would hide a computable result."
   }
 }

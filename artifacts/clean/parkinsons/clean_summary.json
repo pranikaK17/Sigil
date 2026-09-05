@@ -1,0 +1,77 @@
+{
+  "arm": "B",
+  "dataset_id": "uci_470",
+  "seed": 42,
+  "clip_percentiles": [
+    1.0,
+    99.0
+  ],
+  "variance_floor": 1e-08,
+  "screened_to": 300,
+  "screening": "|point-biserial correlation| with TRAINING labels only",
+  "fitted_on": "training rows only",
+  "grouped": true,
+  "group_key": "id",
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 453,
+      "n_calib": 150,
+      "n_test": 153,
+      "n_features_kept": 696,
+      "n_screened": 300,
+      "imputed": 0,
+      "clipped": 7490,
+      "dropped_constant": 58
+    },
+    {
+      "fold": 1,
+      "n_train": 453,
+      "n_calib": 153,
+      "n_test": 150,
+      "n_features_kept": 698,
+      "n_screened": 300,
+      "imputed": 0,
+      "clipped": 7490,
+      "dropped_constant": 56
+    },
+    {
+      "fold": 2,
+      "n_train": 453,
+      "n_calib": 150,
+      "n_test": 153,
+      "n_features_kept": 696,
+      "n_screened": 300,
+      "imputed": 0,
+      "clipped": 7483,
+      "dropped_constant": 58
+    },
+    {
+      "fold": 3,
+      "n_train": 456,
+      "n_calib": 150,
+      "n_test": 150,
+      "n_features_kept": 699,
+      "n_screened": 300,
+      "imputed": 0,
+      "clipped": 7494,
+      "dropped_constant": 55
+    },
+    {
+      "fold": 4,
+      "n_train": 453,
+      "n_calib": 153,
+      "n_test": 150,
+      "n_features_kept": 698,
+      "n_screened": 300,
+      "imputed": 0,
+      "clipped": 7490,
+      "dropped_constant": 56
+    }
+  ],
+  "totals": {
+    "imputed": 0,
+    "clipped": 37447,
+    "dropped_constant": 283
+  }
+}
