@@ -112,12 +112,19 @@ Update this section as work lands. Per-day task checklists live in
 downloaded, folds frozen, protocol sealed. Sealed hash:
 `8735533aa890057016c617d32da280c444cf6952b50562978570892740e1c2b4`.
 
-**Day 2 in progress (2026-09-03).** Cleaning, screening, QUBO panel selection,
-the quantum kernel and the classical baselines have all run across five folds.
-Day 3's two main tasks landed on Day 2, so the ML path is a day ahead.
+**Days 2–3 complete (2026-09-03).** Cleaning, screening, QUBO panel selection,
+the quantum kernel, the classical baselines and the quantum SVM have all run
+across five folds. The kernel was ported from PennyLane to Qiskit and verified
+exact (worst element difference 2.287e-14).
 
-Audited against the working tree on 2026-09-03: **9 of 38 planned tasks done,
-2 partial.** The pipeline is five stages deep out of roughly ten.
+**Day 4 (2026-09-05) — nothing started.** Two days have passed with no new
+pipeline stage. `artifacts/` holds exactly the Day 2–3 outputs.
+
+Audited against the working tree on 2026-09-05: **11 of 38 planned tasks done,
+4 partial.** The pipeline is five stages deep out of roughly ten. The frontend
+skeleton landed on `main` (eight screens, all mock data). The backend still has
+no application code. Two finished teammate arms sit unmerged on branches —
+see the branch inventory in `PROGRESS.md`.
 
 **The critical issue is now a result, not a schedule.** Arm A is saturated:
 logistic regression, linear SVM, RBF SVM and the PCA arm all score **exactly
@@ -129,8 +136,9 @@ arm at the ceiling, that difference cannot be positive. Read blocker 1 in
 `commitment/protocol.yaml`; the seal stands either way.
 
 - [x] Fold manifest generated — 801 patients, 5 folds, 480/161/160, seed 42
-- [~] Protocol sealed — hash committed and reproducible; **not yet published
-      anywhere public**, and `seal.json` still has an empty `url` field
+- [~] Protocol sealed — hash committed and reproducible, re-verified intact
+      2026-09-05; **not yet published anywhere public**, and `seal.json` still
+      has an empty `url` field
 - [x] Data cleaned — 20,054–20,084 features kept per fold, 0 imputed
 - [x] Screened to 300 candidates — pairwise overlap 253–267 of 300
 - [x] Arm A data card — complete. No `TBD` fields. Licence and the required
@@ -138,7 +146,9 @@ arm at the ceiling, that difference cannot be positive. Read blocker 1 in
       on 2026-09-03
 - [~] Arm B (Parkinson's) verified — complete but **unmerged**, on
       `origin/dataset-acquisition`; that branch also commits 5.3 MB of CSV
-- [ ] Arm B grouped fold manifest — group key is `id`; blocks the whole arm
+- [ ] Arm B grouped fold manifest — group key is `id`; blocks the whole arm.
+      The grouped code path exists and is fixture-tested, but has never run on
+      real data because the data is unmerged
 - [x] Classical baselines — six models, all five folds; **all at AUROC 1.000
       except `dummy` at 0.487.** CIs still `null` pending `bootstrap_ci.py`
 - [x] QUBO panel selection — 12 of 300 per fold; shared failure 0.031–0.039 vs
@@ -163,11 +173,17 @@ arm at the ceiling, that difference cannot be positive. Read blocker 1 in
 - [ ] SHAP
 - [ ] Significance testing
 - [ ] Robustness suite
-- [ ] Backend routes — `backend/` has no application code at all
-- [ ] Frontend screens — `frontend/` is three empty directories
+- [ ] Backend routes — `backend/` has no application code at all (re-checked
+      2026-09-05: `requirements.txt` and an empty router directory)
+- [x] Frontend screens — eight screens built on `main`, with `Card`/`Stat`/`Nav`
+      components and Tailwind wired
+- [ ] Frontend wired to real data — `lib/api.ts` has `USE_MOCK = true`; every
+      number on every screen is invented until a backend route serves the
+      artifacts that already exist
 - [ ] Live Train mode
 - [ ] Hardware validation run
-- [ ] Criteria traceability — 0 of 19 rows in `docs/criteria.md` are ticked
+- [~] Criteria traceability — 6 of 22 rows in `docs/criteria.md` complete,
+      2 partial, 14 empty
 - [ ] Statistical power stated — neither arm can resolve the AUROC difference
       the sealed decision rule turns on; compute the minimum detectable
       difference before results land
