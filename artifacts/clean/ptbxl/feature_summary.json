@@ -1,0 +1,60 @@
+{
+  "dataset_id": "ptbxl_1.0.3",
+  "arm": "C",
+  "source_records": "records100 (100 Hz)",
+  "n_rows": 21799,
+  "n_features": 120,
+  "n_leads": 12,
+  "leads": [
+    "I",
+    "II",
+    "III",
+    "AVR",
+    "AVL",
+    "AVF",
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6"
+  ],
+  "features_per_lead": [
+    "mean",
+    "std",
+    "min",
+    "max",
+    "ptp",
+    "rms",
+    "dom_freq",
+    "bp_lo",
+    "bp_mid",
+    "bp_hi"
+  ],
+  "bands_hz": {
+    "bp_lo": [
+      0.5,
+      4.0
+    ],
+    "bp_mid": [
+      4.0,
+      15.0
+    ],
+    "bp_hi": [
+      15.0,
+      40.0
+    ]
+  },
+  "sampling_rate_hz": 100,
+  "samples_per_record": 1000,
+  "n_unique_patients": 18869,
+  "group_key": "patient_id",
+  "n_nan": 0,
+  "n_inf": 0,
+  "class_balance_norm_vs_rest": {
+    "norm": 9069,
+    "rest": 12730
+  },
+  "splits_generated": false,
+  "note": "strat_fold is the dataset authors' official patient-wise fold assignment, passed through unchanged. This script does not create splits."
+}

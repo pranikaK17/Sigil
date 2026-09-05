@@ -15,3 +15,7 @@ artifacts/**/*.png
 emissions.csv
 .DS_Store
 data/raw/
+
+# Arm C: derived ECG feature tables. Reproducible via ml/src/ptbxl_features.py;
+# feature_summary.json is committed, the bulk CSVs are not.
+artifacts/clean/ptbxl/*.csv
