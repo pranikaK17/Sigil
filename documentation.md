@@ -657,6 +657,77 @@ longer apply to a fresh install.
 
 ---
 
+## Day 4 · 2026-09-05 — arm C promoted, the verdict machinery built
+
+Decision taken this morning: **arm C (PTB-XL ECG) carries the primary
+comparison.** Arm A is saturated and cannot support it — see the interval
+table below. Arm A is not abandoned and its seal is untouched; it is reported
+as the honest null result it is.
+
+| Slot | Tier | Person | Task | Status | Output |
+|---|---|---|---|---|---|
+| LEAD | T3 | Pranika | Merge arm C; arm C fold manifest | Done | `artifacts/folds/fold_manifest_ptbxl.json` |
+| LEAD | T3 | Pranika | Arm C cleaning, QUBO, kernel, scoring stages | Done | `ml/src/*_ptbxl.py` |
+| LEAD | T3 | Pranika | `bootstrap_ci.py` — the sealed interval machinery | Done | `artifacts/results/metrics*.json` |
+| LEAD | T3 | Pranika | `significance.py` and the verdict | Done | `docs/verdict.md` |
+| LEAD | T3 | Pranika | Backend — FastAPI over the artifacts | Done | `backend/app/` |
+
+### Arm A is saturated, and now the intervals prove it
+
+`bootstrap_ci.py` ran the sealed `bootstrap_2000_paired_indices`:
+
+| Model | AUROC | 95% CI |
+|---|---|---|
+| `dummy` | 0.4867 | [0.4534, 0.5205] |
+| `logistic_regression` | 1.0000 | [1.0000, 1.0000] |
+| `linear_svm` | 1.0000 | [1.0000, 1.0000] |
+| `rbf_svm` | 1.0000 | [1.0000, 1.0000] |
+| `random_forest` | 1.0000 | [0.9998, 1.0000] |
+| `pca12_rbf_svm` | 1.0000 | [1.0000, 1.0000] |
+| `quantum_svm_fixed` | 1.0000 | [1.0000, 1.0000] |
+
+`dummy` straddles 0.500, so the labels are sound and the ceiling is a property
+of the task, not leakage. Every other interval has **zero width**. The sealed
+comparison on arm A is exactly 0.0000 and no advantage is provable in either
+direction, by anyone, ever, on this dataset.
+
+### Why arm C changes the picture
+
+801 patients with a 160-record test set cannot resolve a small AUROC
+difference. Arm C gives **21,799 recordings from 18,869 patients**, and about
+**4,356 test recordings per fold** — 27x arm A's test set.
+
+Arm C's folds are **the dataset authors' own** `strat_fold`, used unchanged and
+paired 2/2/6 into the five the pipeline expects. Verified before use: 0 of
+18,869 patients span more than one official fold, so the split is
+patient-disjoint without us having to defend a split of our own. The arm needs
+no seed, because nothing about its splits is random.
+
+### The declared protocol deviation
+
+The seal names `quantum_svm_trained` as the quantum side of the primary
+comparison. The trainable circuit was cut, so that model does not exist.
+`significance.py` **refuses to score `quantum_svm_fixed` under the sealed
+name** — that would report a number the seal does not describe. It records the
+sealed test as not computable, and separately reports the fixed arm as a
+clearly-labelled substitution. Both go on the slide.
+`commitment/protocol.yaml` is unedited.
+
+### What was found in the working tree
+
+- The local PTB-XL copy was **incomplete**: 4,792 of 21,799 records, and
+  `scp_statements.csv` was missing entirely. Mili's feature summary was built
+  on a complete copy on her own machine. Resumed the sync; the label rule then
+  reproduced her counts exactly (9,069 normal / 12,730 abnormal), which
+  independently verifies her extraction.
+- `ptbxl_features.py` read `data/raw/ptbxl`; the download lands in
+  `data/raw/ptb-xl`. Now accepts either name.
+- `groups.csv` and `strat_fold.csv` are written with `index=False`, so they
+  align by row position. Joining them on an index would have paired the wrong
+  patient with the wrong label — silently.
+
+---
+
 ## Errors hit, and their fixes
 
 Add every new one. This table is the reason the next person does not lose an hour.
@@ -670,3 +741,7 @@ Add every new one. This table is the reason the next person does not lose an hou
 | QUBO panel was different every seed (stability 1/20) and lost to greedy | `gamma` ≈ 25.8 put the cardinality penalty ~50× above the real objective, so the annealer's temperature schedule only ever enforced "exactly 12" | Rescale `s` by max and `O` by its 95th percentile before building the QUBO (`gamma` → ~13), then polish with a 1-swap local search. More `num_sweeps` did **not** help — do not reach for that first |
 | `test_no_leakage.py` failed on `qubo_select.py` using `StratifiedKFold` | The guard flags any splitter in any pipeline script by name. This use is 3-fold CV *inside* a fold's training rows, which is legitimate | Added a line-level opt-in marker `# inner-cv: training rows only`. The guard stays strict; audit every use with `grep -rn "inner-cv: training rows only" ml/src` |
 | `ModuleNotFoundError` on any of our packages | System Python used instead of the project one | Prefix every command with `venv/bin/python` |
+| PTB-XL feature script crashed on a missing `.hea` | The local download was 4,792 of 21,799 records; an interrupted `aws s3 sync` | Resumed the sync. The script's hard failure was CORRECT — it refuses to write a partial matrix, which is what "fail loudly" is for |
+| `scp_statements.csv` missing from `data/raw/ptb-xl/` | The same interrupted sync; the file sorts after `records100/` so it lands last | Pulled it directly from PhysioNet. Without it the NORM-vs-rest label cannot be built — the naive "is NORM in scp_codes" rule gives 9,514, not the correct 9,069 |
+| `test_no_leakage.py` failed on `quantum_kernel_ptbxl.py` using `train_test_split` | Used to draw arm C's capped training subsample. Not a split — but the guard forbids any splitter in a pipeline script, and rightly | Replaced with an explicit seeded per-class draw. Verified: exactly 4,000 rows, positive rate 0.4145 unchanged, no duplicates |
+| Arm A's median-distance heuristic would allocate ~32 GB on arm C | It builds an `n x n x d` tensor; fine at 480 training rows, fatal at 13,077 | `sklearn.metrics.pairwise.euclidean_distances` — same number, no 3-D allocation. Arm C also caps training at 4,000 rows, and **the classical baselines read that same subsample** so the comparison is not measuring training-set size |
