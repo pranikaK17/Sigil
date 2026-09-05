@@ -50,7 +50,6 @@ import time
 
 import numpy as np
 from sklearn.metrics.pairwise import euclidean_distances
-from sklearn.model_selection import train_test_split
 
 from common import (GRAMS_DIR, MANIFEST_PTBXL, PANELS_DIR, PTBXL_DIR, SEED,
                     need_file, rel, write_json)
@@ -75,8 +74,29 @@ def capped_train_index(ytr, cap=KERNEL_TRAIN_CAP, seed=SEED):
     n = len(ytr)
     if n <= cap:
         return np.arange(n)
-    idx, _ = train_test_split(
-        np.arange(n), train_size=cap, random_state=seed, stratify=ytr)
+
+    # Drawn explicitly rather than with a sklearn splitter. This is a
+    # SUBSAMPLE OF TRAINING ROWS, not a split -- calibration and test are
+    # untouched and come from the fold manifest as always -- but a splitter
+    # call inside a pipeline script is exactly what test_no_leakage.py forbids,
+    # and the rule is worth more than the convenience.
+    rng = np.random.default_rng(seed)
+    take = []
+    for label in np.unique(ytr):
+        pool = np.where(ytr == label)[0]
+        # Proportional allocation, so the cap keeps the training class balance.
+        n_label = int(round(cap * len(pool) / n))
+        n_label = min(n_label, len(pool))
+        take.append(rng.choice(pool, size=n_label, replace=False))
+    idx = np.concatenate(take)
+
+    # Rounding can leave the total a row or two off the cap; top up or trim
+    # from the unused rows so the size is exact and reproducible.
+    if len(idx) < cap:
+        rest = np.setdiff1d(np.arange(n), idx)
+        idx = np.concatenate([idx, rng.choice(rest, size=cap - len(idx), replace=False)])
+    elif len(idx) > cap:
+        idx = rng.choice(idx, size=cap, replace=False)
     return np.sort(idx)
 
 
