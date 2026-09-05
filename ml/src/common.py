@@ -39,6 +39,14 @@ MANIFEST = FOLDS_DIR / "fold_manifest.json"
 MANIFEST_PARKINSONS = FOLDS_DIR / "fold_manifest_parkinsons.json"
 PARKINSONS_DIR = CLEAN_DIR / "parkinsons"
 
+# Arm C, PTB-XL ECG. A SEPARATE manifest again, and the only arm whose folds
+# are NOT ours: PTB-XL ships an official 10-fold assignment (`strat_fold`) that
+# the dataset authors stratified by patient. We use it unchanged. That is why
+# this arm needs no seed -- there is nothing random left to seed. Group key is
+# `patient_id`: 21,799 recordings come from 18,869 patients.
+MANIFEST_PTBXL = FOLDS_DIR / "fold_manifest_ptbxl.json"
+PTBXL_DIR = CLEAN_DIR / "ptbxl"
+
 # The task, fixed on Day 1 and sealed in commitment/protocol.yaml.
 POSITIVE_CLASS = "BRCA"
 TASK = "BRCA_vs_rest"

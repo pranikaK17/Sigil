@@ -40,7 +40,18 @@ import struct
 import numpy as np
 import pandas as pd
 
-RAW = "data/raw/ptbxl"
+# The download directory. PhysioNet's own name for the dataset is "ptb-xl",
+# but the S3 prefix and some mirrors drop the hyphen, so teammates end up with
+# one or the other. Accept both rather than making everyone rename a 600 MB
+# directory.
+def _find_raw():
+    for candidate in ("data/raw/ptb-xl", "data/raw/ptbxl"):
+        if os.path.isdir(candidate):
+            return candidate
+    return "data/raw/ptb-xl"
+
+
+RAW = _find_raw()
 DB = os.path.join(RAW, "ptbxl_database.csv")
 SCP = os.path.join(RAW, "scp_statements.csv")
 OUT = "artifacts/clean/ptbxl"

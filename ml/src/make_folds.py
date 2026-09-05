@@ -13,6 +13,12 @@ Generates one manifest per arm:
       Stratified GROUPED 5-fold on subject id, seed 42. Written only if
       artifacts/clean/parkinsons/ exists; skipped with a message otherwise.
 
+  Arm C, PTB-XL ECG        artifacts/folds/fold_manifest_ptbxl.json
+      The dataset authors' own official 10-fold `strat_fold`, paired into the
+      5 folds the pipeline expects (2 test / 2 calibration / 6 train). Grouped
+      by patient_id. No seed: nothing here is random. Written only if
+      artifacts/clean/ptbxl/ exists; skipped with a message otherwise.
+
 Inside each fold's training portion a further 75/25 split carves out the
 calibration set that the calibration and abstention stages need. On arm B that
 inner split is grouped too -- a subject that leaks from training into
@@ -45,11 +51,13 @@ import csv
 import json
 
 import numpy as np
+import pandas as pd
 from sklearn.model_selection import (StratifiedGroupKFold, StratifiedKFold,
                                      train_test_split)
 
-from common import (DATASET_ID, MANIFEST, MANIFEST_PARKINSONS, PARKINSONS_DIR,
-                    POSITIVE_CLASS, SEED, TASK, load_raw, rel, write_json)
+from common import (DATASET_ID, MANIFEST, MANIFEST_PARKINSONS, MANIFEST_PTBXL,
+                    PARKINSONS_DIR, POSITIVE_CLASS, PTBXL_DIR, SEED, TASK,
+                    load_raw, rel, write_json)
 
 N_FOLDS = 5
 CALIB_FRACTION = 0.25  # of the training portion, not of the whole dataset
@@ -264,6 +272,129 @@ def build_arm_b():
     }
 
 
+# ---------------------------------------------------------------------------
+# Arm C -- PTB-XL ECG. The authors' own folds, used unchanged.
+# ---------------------------------------------------------------------------
+
+# PTB-XL ships `strat_fold`, a 10-way assignment the dataset authors stratified
+# by patient and published with the data. Every paper on this dataset reports
+# against it. We pair those 10 official folds into the 5 the pipeline expects,
+# so that:
+#
+#   * the split is the community's, not ours -- nobody can argue we tuned it;
+#   * it is patient-grouped for free (verified below: 0 patients span a fold);
+#   * it needs no seed, because nothing here is random.
+#
+# Fold k takes two official folds as test and the next two as calibration,
+# leaving six for training -- 60/20/20, the same proportions as arm A.
+N_OFFICIAL_FOLDS = 10
+
+
+def load_ptbxl():
+    """Read the Arm C label and group tables written by ptbxl_features.py."""
+    labels_path = PTBXL_DIR / "labels.csv"
+    folds_path = PTBXL_DIR / "strat_fold.csv"
+    groups_path = PTBXL_DIR / "groups.csv"
+    for path in (labels_path, folds_path, groups_path):
+        if not path.exists():
+            raise SystemExit(
+                f"arm C: {rel(path)} not found. Run ml/src/ptbxl_features.py first.")
+
+    # labels.csv carries the ecg_id index; groups.csv and strat_fold.csv are
+    # written with index=False by ptbxl_features.py, so they align by ROW
+    # POSITION, not by key. Joining them on an index would silently pair the
+    # wrong patient with the wrong label, so check the lengths and zip.
+    labels = pd.read_csv(labels_path, index_col=0)
+    strat = pd.read_csv(folds_path)
+    groups = pd.read_csv(groups_path)
+
+    if not (len(labels) == len(strat) == len(groups)):
+        raise SystemExit(
+            f"arm C: label/fold/group tables disagree on length "
+            f"({len(labels)}/{len(strat)}/{len(groups)}). Re-run ptbxl_features.py.")
+
+    ids = [str(i) for i in labels.index]
+    y = labels["label_norm_vs_rest"].to_numpy(dtype=int)
+    official = strat["strat_fold"].to_numpy(dtype=int)
+    patient = groups["patient_id"].to_numpy()
+    return ids, y, official, patient
+
+
+def build_arm_c():
+    ids, y, official, patient = load_ptbxl()
+    ids_arr = np.array(ids)
+
+    present = sorted(set(official.tolist()))
+    if present != list(range(1, N_OFFICIAL_FOLDS + 1)):
+        raise SystemExit(f"arm C: expected official folds 1-10, found {present}")
+
+    # The guarantee the whole arm rests on. If the authors' folds were not
+    # patient-disjoint, pairing them would not make them so, and every arm C
+    # number would be measuring memorised patients.
+    spanning = {}
+    for pid, fold in zip(patient, official):
+        spanning.setdefault(pid, set()).add(int(fold))
+    bad = [p for p, f in spanning.items() if len(f) > 1]
+    if bad:
+        raise SystemExit(
+            f"arm C: {len(bad)} patient(s) span more than one official fold, "
+            f"e.g. {bad[:5]}. strat_fold cannot be used as a grouped split.")
+
+    print(f"\nArm C -- PTB-XL ECG: {len(y)} recordings, {len(spanning)} patients, "
+          f"120 features")
+    print(f"  rows: {int(y.sum())} normal / {int((1 - y).sum())} abnormal")
+    print(f"  official folds: 10, patient-stratified by the dataset authors, "
+          f"0 patients spanning two folds")
+
+    folds = []
+    for k in range(N_FOLDS):
+        # Two official folds test, next two calibrate, remaining six train.
+        test_f = {2 * k + 1, 2 * k + 2}
+        calib_f = {((2 * k + 2) % N_OFFICIAL_FOLDS) + 1,
+                   ((2 * k + 3) % N_OFFICIAL_FOLDS) + 1}
+        train_f = set(range(1, N_OFFICIAL_FOLDS + 1)) - test_f - calib_f
+
+        sel = lambda want: ids_arr[np.isin(official, list(want))].tolist()
+        train_ids, calib_ids, test_ids = sel(train_f), sel(calib_f), sel(test_f)
+
+        folds.append({
+            "k": k,
+            "official_train_folds": sorted(train_f),
+            "official_calib_folds": sorted(calib_f),
+            "official_test_folds": sorted(test_f),
+            "train_ids": train_ids,
+            "calib_ids": calib_ids,
+            "test_ids": test_ids,
+        })
+
+        yb = {i: lab for i, lab in zip(ids, y)}
+        npos = lambda part: sum(yb[i] for i in part)
+        ng = lambda part: len({p for i, p in zip(ids, patient) if i in set(part)})
+        print(f"  fold {k}: {len(train_ids)} train ({npos(train_ids)} pos), "
+              f"{len(calib_ids)} calib ({npos(calib_ids)} pos), "
+              f"{len(test_ids)} test ({npos(test_ids)} pos) "
+              f"[test folds {sorted(test_f)}]")
+
+    check_fold_integrity(folds, ids, "arm C")
+    check_group_integrity(folds, ids, patient.tolist(), "arm C")
+
+    return {
+        "dataset_id": "ptbxl_1.0.3",
+        "task": "norm_vs_rest",
+        "positive_class": "NORM",
+        "n_samples": int(len(y)),
+        "n_features": 120,
+        "n_folds": N_FOLDS,
+        "calib_fraction_of_train": 0.25,
+        "seed": None,
+        "split_source": "PTB-XL official strat_fold, paired 2/2/6 into 5 folds",
+        "group_key": "patient_id",
+        "n_groups": int(len(spanning)),
+        "grouped": True,
+        "folds": folds,
+    }
+
+
 def main() -> None:
     write_manifest(MANIFEST, build_arm_a(), "arm A")
 
@@ -272,6 +403,12 @@ def main() -> None:
         print("  Run ml/src/process_parkinsons.py first (it needs the Arm B branch merged).")
     else:
         write_manifest(MANIFEST_PARKINSONS, build_arm_b(), "arm B")
+
+    if not (PTBXL_DIR / "labels.csv").exists():
+        print(f"\nArm C -- SKIPPED: {rel(PTBXL_DIR)}/labels.csv not found.")
+        print("  Run ml/src/ptbxl_features.py first (it needs the PTB-XL download).")
+    else:
+        write_manifest(MANIFEST_PTBXL, build_arm_c(), "arm C")
 
     print("\nOK: commit any manifest written above and tell the team.")
     print("Everything downstream reads these files and nothing may re-split.")
