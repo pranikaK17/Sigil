@@ -117,23 +117,31 @@ the quantum kernel, the classical baselines and the quantum SVM have all run
 across five folds. The kernel was ported from PennyLane to Qiskit and verified
 exact (worst element difference 2.287e-14).
 
-**Day 4 (2026-09-05) — nothing started.** Two days have passed with no new
-pipeline stage. `artifacts/` holds exactly the Day 2–3 outputs.
+**Day 4 in progress (2026-09-05).** Arm C (PTB-XL ECG) was promoted to carry
+the primary comparison. Its fold manifest, cleaning, QUBO selection, quantum
+kernel and scoring stages are built; `bootstrap_ci.py` and `significance.py`
+now exist and have run on arm A; the backend serves the artifacts.
 
-Audited against the working tree on 2026-09-05: **11 of 38 planned tasks done,
-4 partial.** The pipeline is five stages deep out of roughly ten. The frontend
-skeleton landed on `main` (eight screens, all mock data). The backend still has
-no application code. Two finished teammate arms sit unmerged on branches —
-see the branch inventory in `PROGRESS.md`.
+**The arm decision is made: arm C carries the primary comparison.** Arm A's
+intervals settle it. `bootstrap_ci.py` ran the sealed
+`bootstrap_2000_paired_indices` and every model except `dummy` returned a
+**zero-width 95% CI of [1.0000, 1.0000]**. `dummy` is 0.4867 [0.4534, 0.5205],
+straddling 0.500, so the labels are sound and the ceiling is a property of the
+task rather than leakage. The sealed difference on arm A is exactly 0.0000 and
+no advantage is provable in either direction. Arm A is not abandoned and its
+seal is untouched — it is reported as the honest null result it is.
 
-**The critical issue is now a result, not a schedule.** Arm A is saturated:
-logistic regression, linear SVM, RBF SVM and the PCA arm all score **exactly
-AUROC 1.000** on every fold (`dummy` = 0.487, so this is not leakage). The
-sealed primary comparison is `quantum_svm_trained` minus `rbf_svm` with an
-advantage claimed only if the 95% interval excludes zero — with the classical
-arm at the ceiling, that difference cannot be positive. Read blocker 1 in
-`PROGRESS.md` before planning any further Arm A work. Do not edit
-`commitment/protocol.yaml`; the seal stands either way.
+Arm C gives 21,799 recordings from 18,869 patients and **~4,356 test
+recordings per fold, 27x arm A's 160**. Its folds are the dataset authors' own
+`strat_fold`, used unchanged and paired 2/2/6 into five; 0 of 18,869 patients
+span two official folds, so the split is patient-disjoint without us having to
+defend a split of our own, and the arm needs no seed.
+
+**Declared protocol deviation.** The seal names `quantum_svm_trained`, which
+was never built. `significance.py` refuses to score `quantum_svm_fixed` under
+that name; it records the sealed test as not computable and reports the fixed
+arm separately as a labelled substitution. Both go on the slide.
+`commitment/protocol.yaml` is unedited.
 
 - [x] Fold manifest generated — 801 patients, 5 folds, 480/161/160, seed 42
 - [~] Protocol sealed — hash committed and reproducible, re-verified intact
@@ -150,7 +158,8 @@ arm at the ceiling, that difference cannot be positive. Read blocker 1 in
       The grouped code path exists and is fixture-tested, but has never run on
       real data because the data is unmerged
 - [x] Classical baselines — six models, all five folds; **all at AUROC 1.000
-      except `dummy` at 0.487.** CIs still `null` pending `bootstrap_ci.py`
+      except `dummy` at 0.487.** CIs now filled: every model except `dummy`
+      has a zero-width interval of [1.0000, 1.0000]
 - [x] QUBO panel selection — 12 of 300 per fold; shared failure 0.031–0.039 vs
       0.089–0.144 for a naive top-12; stability 6–12 of 20 seeds. Anneal alone
       loses to greedy; a 1-swap refinement does most of the optimisation and
@@ -165,16 +174,23 @@ arm at the ceiling, that difference cannot be positive. Read blocker 1 in
       declared protocol deviation
 - [x] Grouped fold support — `make_folds.py` writes arm B's manifest with a
       subject-level split; arm A's manifest is guarded against drift
+- [x] Arm C (PTB-XL) merged and running — 21,799 recordings / 18,869 patients,
+      120 ECG features, official patient-stratified folds, 0 patients spanning
+      a fold. QUBO stability 20/20 seeds and panel agreement 8-12 of 12,
+      both far better than arm A
 - [ ] Bandwidth swept
 - [ ] Trainable circuit
 - [ ] VQC arm
 - [ ] Calibration and risk tiers
 - [ ] Abstention with coverage validation
 - [ ] SHAP
-- [ ] Significance testing
+- [x] Significance testing — `significance.py` applies the sealed rule and
+      writes `docs/verdict.md`; run on arm A, arm C pending its scoring
 - [ ] Robustness suite
-- [ ] Backend routes — `backend/` has no application code at all (re-checked
-      2026-09-05: `requirements.txt` and an empty router directory)
+- [x] Backend routes — FastAPI over the artifacts: health, arms, dataset,
+      seal, protocol, results, panel, quantum, predictions, verdict, plus
+      honest `ready:false` for the stages that were cut. Imports nothing from
+      `ml/src`; trains nothing
 - [x] Frontend screens — eight screens built on `main`, with `Card`/`Stat`/`Nav`
       components and Tailwind wired
 - [ ] Frontend wired to real data — `lib/api.ts` has `USE_MOCK = true`; every
@@ -184,9 +200,9 @@ arm at the ceiling, that difference cannot be positive. Read blocker 1 in
 - [ ] Hardware validation run
 - [~] Criteria traceability — 6 of 22 rows in `docs/criteria.md` complete,
       2 partial, 14 empty
-- [ ] Statistical power stated — neither arm can resolve the AUROC difference
-      the sealed decision rule turns on; compute the minimum detectable
-      difference before results land
+- [~] Statistical power — arm A is proven unable to resolve any difference
+      (zero-width intervals). Arm C's 4,356 test recordings per fold is the
+      answer to it; state the minimum detectable difference once arm C scores
 
 ## When writing code for this repo
 

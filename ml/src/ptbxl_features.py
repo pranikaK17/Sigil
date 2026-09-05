@@ -44,17 +44,23 @@ import pandas as pd
 # but the S3 prefix and some mirrors drop the hyphen, so teammates end up with
 # one or the other. Accept both rather than making everyone rename a 600 MB
 # directory.
+# Paths resolve from the repository root, not the working directory, so this
+# script runs correctly from anywhere -- the same rule common.py follows.
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
 def _find_raw():
     for candidate in ("data/raw/ptb-xl", "data/raw/ptbxl"):
-        if os.path.isdir(candidate):
-            return candidate
-    return "data/raw/ptb-xl"
+        full = os.path.join(ROOT, candidate)
+        if os.path.isdir(full):
+            return full
+    return os.path.join(ROOT, "data/raw/ptb-xl")
 
 
 RAW = _find_raw()
 DB = os.path.join(RAW, "ptbxl_database.csv")
 SCP = os.path.join(RAW, "scp_statements.csv")
-OUT = "artifacts/clean/ptbxl"
+OUT = os.path.join(ROOT, "artifacts/clean/ptbxl")
 
 FS = 100  # sampling rate of records100, in Hz
 
