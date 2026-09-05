@@ -148,3 +148,42 @@ def test_screened_candidate_sets_differ_between_folds():
         "every fold selected exactly the same 300 candidates -- screening is not "
         "being done per fold, which means it saw data it should not have"
     )
+
+
+def test_trained_kernel_starts_at_the_fixed_kernel():
+    """theta = 0 must reproduce the fixed kernel EXACTLY.
+
+    The trainable circuit stacks RZ/RY rotations on the fixed circuit. If those
+    rotations are identity at theta = 0, the trained kernel starts where the
+    fixed one ends, and "did training help?" is a fair question with a
+    meaningful baseline.
+
+    This broke once already: adding a CZ chain per trainable layer cancelled
+    the base chain, because CZ is its own inverse. theta = 0 then produced an
+    UNENTANGLED circuit and the alignment-before number was measuring a
+    different model than the fixed arm. Nothing in the output looked wrong.
+    """
+    import numpy as np
+    from quantum_kernel import (BANDWIDTH, build_circuit, project,
+                                readout_operators)
+    from trainable_kernel import (N_LAYERS, N_QUBITS, build_trainable_circuit,
+                                  project as trainable_project)
+
+    ops = readout_operators()
+    X = np.random.default_rng(0).normal(size=(6, N_QUBITS))
+
+    qc_fixed, theta_fixed = build_circuit()
+    fixed = project(qc_fixed, theta_fixed, ops, X, BANDWIDTH)
+
+    qc, x, t = build_trainable_circuit()
+    zeros = np.zeros(N_LAYERS * N_QUBITS * 2)
+    started = trainable_project(qc, x, t, ops, X, zeros, BANDWIDTH)
+
+    assert np.abs(fixed - started).max() < 1e-12, (
+        "the trainable circuit at theta=0 does not reproduce the fixed circuit; "
+        "the trained arm's baseline is not the fixed arm")
+
+    # And theta must actually do something, or training is a no-op.
+    moved = trainable_project(qc, x, t, ops, X, np.full(zeros.shape, 0.4), BANDWIDTH)
+    assert np.abs(fixed - moved).max() > 1e-3, (
+        "theta has no effect on the projection; the parameters are dead")

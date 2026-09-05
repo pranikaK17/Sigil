@@ -76,12 +76,12 @@ def load_fold(k):
     clean = np.load(need_file(CLEAN_DIR / f"fold_{k}" / "data.npz", "python ml/src/clean.py"),
                     allow_pickle=True)
 
-    panel_X = (d["Xtr"][:, cols], d["Xte"][:, cols])
+    panel_X = (d["Xtr"][:, cols], d["Xca"][:, cols], d["Xte"][:, cols])
     # PCA arm: 12 components of the 300 candidates, fitted on training rows only.
     pca = PCA(n_components=12, random_state=SEED).fit(d["Xtr"])
-    pca_X = (pca.transform(d["Xtr"]), pca.transform(d["Xte"]))
+    pca_X = (pca.transform(d["Xtr"]), pca.transform(d["Xca"]), pca.transform(d["Xte"]))
 
-    return panel_X, pca_X, clean["ytr"], clean["yte"], panel["selected_names"]
+    return panel_X, pca_X, clean["ytr"], clean["yca"], clean["yte"], panel["selected_names"]
 
 
 def main() -> None:
@@ -89,19 +89,21 @@ def main() -> None:
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
     folds = {k: load_fold(k) for k in range(manifest["n_folds"])}
-    panel_names = folds[0][4]
+    panel_names = folds[0][5]
     print(f"Panel for fold 0: {', '.join(panel_names)}\n")
 
     rows = []
     for name, make in models().items():
         y_all, p_all, fold_all, per_fold_auroc = [], [], [], []
+        y_ca_all, p_ca_all, fold_ca_all = [], [], []
         train_seconds = 0.0
         infer_seconds = 0.0
         n_infer = 0
 
         for k in range(manifest["n_folds"]):
-            (Xtr_p, Xte_p), (Xtr_c, Xte_c), ytr, yte, _ = folds[k]
-            Xtr, Xte = (Xtr_c, Xte_c) if name == "pca12_rbf_svm" else (Xtr_p, Xte_p)
+            (Xtr_p, Xca_p, Xte_p), (Xtr_c, Xca_c, Xte_c), ytr, yca, yte, _ = folds[k]
+            Xtr, Xca, Xte = ((Xtr_c, Xca_c, Xte_c) if name == "pca12_rbf_svm"
+                             else (Xtr_p, Xca_p, Xte_p))
 
             model = make()
             t0 = time.perf_counter()
@@ -113,10 +115,16 @@ def main() -> None:
             infer_seconds += time.perf_counter() - t0
             n_infer += len(yte)
 
+            # Calibration-split predictions, cached for calibrate.py. The
+            # calibration set exists so a calibrator is never fitted on test rows.
+            p_ca = model.predict_proba(Xca)[:, 1]
+
             per_fold_auroc.append(float(roc_auc_score(yte, p)))
             y_all.append(yte)
             p_all.append(p)
             fold_all.append(np.full(len(yte), k))
+            y_ca_all.append(yca); p_ca_all.append(p_ca)
+            fold_ca_all.append(np.full(len(yca), k))
 
         y = np.concatenate(y_all)
         p = np.concatenate(p_all)
@@ -125,6 +133,9 @@ def main() -> None:
         # Cached for bootstrap_ci.py and significance.py -- the paired bootstrap
         # needs every model's predictions on the identical patient ordering.
         np.savez_compressed(RESULTS_DIR / f"preds_{name}.npz", y=y, p=p, fold=fold, seed=SEED)
+        np.savez_compressed(RESULTS_DIR / f"calibrated_input_{name}.npz",
+                            y=np.concatenate(y_ca_all), p=np.concatenate(p_ca_all),
+                            fold=np.concatenate(fold_ca_all), seed=SEED)
 
         m = score(y, p)
         m.update({

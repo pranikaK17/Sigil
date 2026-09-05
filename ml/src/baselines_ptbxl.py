@@ -66,12 +66,15 @@ def load_fold(k):
             f"fold {k}: subsample has {len(ytr)} rows but the kernel has "
             f"{g['K_tr'].shape[0]}. Re-run quantum_kernel_ptbxl.py.")
 
-    panel_X = (Xtr_all[sub][:, cols], Xte_all[:, cols])
+    Xca_all = clean["Xca"]
+    yca = clean["yca"]
+
+    panel_X = (Xtr_all[sub][:, cols], Xca_all[:, cols], Xte_all[:, cols])
     # PCA arm: 12 components of all candidates, fitted on the capped TRAIN rows only.
     pca = PCA(n_components=12, random_state=SEED).fit(Xtr_all[sub])
-    pca_X = (pca.transform(Xtr_all[sub]), pca.transform(Xte_all))
+    pca_X = (pca.transform(Xtr_all[sub]), pca.transform(Xca_all), pca.transform(Xte_all))
 
-    return panel_X, pca_X, ytr, yte, panel["selected_names"]
+    return panel_X, pca_X, ytr, yca, yte, panel["selected_names"]
 
 
 def main() -> None:
@@ -82,20 +85,22 @@ def main() -> None:
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
     folds = {k: load_fold(k) for k in range(manifest["n_folds"])}
-    panel_names = folds[0][4]
+    panel_names = folds[0][5]
     print(f"Panel for fold 0: {', '.join(panel_names)}")
     print(f"Training on the shared capped subsample: {len(folds[0][2])} rows; "
-          f"testing on {len(folds[0][3])} rows\n")
+          f"testing on {len(folds[0][4])} rows\n")
 
     rows = []
     for name, make in models().items():
         y_all, p_all, fold_all, per_fold_auroc = [], [], [], []
+        y_ca_all, p_ca_all, fold_ca_all = [], [], []
         train_seconds = infer_seconds = 0.0
         n_infer = 0
 
         for k in range(manifest["n_folds"]):
-            (Xtr_p, Xte_p), (Xtr_c, Xte_c), ytr, yte, _ = folds[k]
-            Xtr, Xte = (Xtr_c, Xte_c) if name == "pca12_rbf_svm" else (Xtr_p, Xte_p)
+            (Xtr_p, Xca_p, Xte_p), (Xtr_c, Xca_c, Xte_c), ytr, yca, yte, _ = folds[k]
+            Xtr, Xca, Xte = ((Xtr_c, Xca_c, Xte_c) if name == "pca12_rbf_svm"
+                             else (Xtr_p, Xca_p, Xte_p))
 
             model = make()
             t0 = time.perf_counter()
@@ -107,10 +112,14 @@ def main() -> None:
             infer_seconds += time.perf_counter() - t0
             n_infer += len(yte)
 
+            p_ca = model.predict_proba(Xca)[:, 1]
+
             per_fold_auroc.append(float(roc_auc_score(yte, p)))
             y_all.append(yte)
             p_all.append(p)
             fold_all.append(np.full(len(yte), k))
+            y_ca_all.append(yca); p_ca_all.append(p_ca)
+            fold_ca_all.append(np.full(len(yca), k))
 
         y = np.concatenate(y_all)
         p = np.concatenate(p_all)
@@ -118,6 +127,9 @@ def main() -> None:
 
         np.savez_compressed(RESULTS_DIR / f"ptbxl_preds_{name}.npz",
                             y=y, p=p, fold=fold, seed=SEED)
+        np.savez_compressed(RESULTS_DIR / f"ptbxl_calibrated_input_{name}.npz",
+                            y=np.concatenate(y_ca_all), p=np.concatenate(p_ca_all),
+                            fold=np.concatenate(fold_ca_all), seed=SEED)
 
         m = score(y, p)
         m.update({
@@ -132,7 +144,7 @@ def main() -> None:
             "infer_ms": round(1000.0 * infer_seconds / n_infer, 4),
             "energy_kwh": None,
             "n_train_per_fold": int(len(folds[0][2])),
-            "n_test_per_fold": int(len(folds[0][3])),
+            "n_test_per_fold": int(len(folds[0][4])),
         })
         rows.append(m)
 
