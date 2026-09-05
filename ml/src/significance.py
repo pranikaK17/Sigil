@@ -112,7 +112,7 @@ def load_preds(prefix, name):
     return d["y"], d["p"]
 
 
-def best_classical_context(metrics, prefix, y, idx):
+def best_classical_context(metrics, prefix, y, idx, margin=None):
     """How the quantum arm ranks against EVERY classical model, not just the
     sealed comparator.
 
@@ -150,9 +150,11 @@ def best_classical_context(metrics, prefix, y, idx):
                      "family": m.get("family")} for m in ranked],
     }
 
-    # How the best classical model's lead compares to the sealed margin.
-    sealed = metrics.get("substitute_comparison") or metrics.get("primary_comparison") or {}
-    margin = sealed.get("delta_auroc")
+    # How the best classical model's lead compares to the margin just computed.
+    # Passed in rather than read back out of `metrics`, because at this point
+    # this run's primary_comparison has NOT been written yet -- reading it here
+    # returned the PREVIOUS run's value, or None, and None then blew up the
+    # format string below.
     out["ratio"] = (delta / margin) if margin else None
 
     preds = load_preds(prefix, best["name"])
@@ -243,14 +245,18 @@ def process(metrics_name, prefix, arm, dataset, quantum_name, classical_name):
     # the quantum arm beat its comparator, "advantage" is technically true of
     # the sealed test and misleading as a headline. Judges will find this in
     # seconds, so the script finds it first.
-    context = best_classical_context(metrics, prefix, y, idx)
+    fresh_margin = (result.get("delta_auroc")
+                    or (substitute or {}).get("delta_auroc"))
+    context = best_classical_context(metrics, prefix, y, idx, margin=fresh_margin)
     if context:
         metrics["best_classical_context"] = context
         if context["beats_quantum"]:
+            ratio = context.get("ratio")
+            tail = (f" -- {ratio:.1f}x the sealed margin." if ratio
+                    else " -- the sealed margin is zero, so no ratio applies.")
             print(f"  CONTEXT: {context['best_classical']} scores "
                   f"{context['best_classical_auroc']:.4f}, ahead of the quantum "
-                  f"arm by {context['delta_vs_quantum']:+.4f} -- "
-                  f"{context['ratio']:.1f}x the sealed margin.")
+                  f"arm by {context['delta_vs_quantum']:+.4f}{tail}")
             print("  A quantum-advantage headline is NOT defensible here.")
 
     metrics["primary_comparison"] = result
