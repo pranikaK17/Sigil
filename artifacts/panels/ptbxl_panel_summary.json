@@ -1,0 +1,128 @@
+{
+  "arm": "C",
+  "panel_size": 12,
+  "seed": 42,
+  "alpha": 1.0,
+  "beta": 1.0,
+  "num_reads": 500,
+  "stability_seeds": 20,
+  "cross_fold_overlap_min": 8,
+  "cross_fold_overlap_max": 12,
+  "folds": [
+    {
+      "fold": 0,
+      "selected_names": [
+        "II_max",
+        "III_std",
+        "III_min",
+        "III_dom_freq",
+        "III_bp_lo",
+        "AVL_rms",
+        "AVL_bp_mid",
+        "V1_rms",
+        "V1_bp_lo",
+        "V3_dom_freq",
+        "V4_min",
+        "V6_min"
+      ],
+      "stability_median": 20,
+      "raw_anneal_objective": 50.103676217586006,
+      "refined_objective": 44.66587238725887,
+      "greedy_reference_objective": 44.66587238725887,
+      "mean_pairwise_overlap": 0.38244047895843475,
+      "naive_top12_mean_overlap": 0.5745133016173303
+    },
+    {
+      "fold": 1,
+      "selected_names": [
+        "II_max",
+        "III_min",
+        "III_rms",
+        "III_dom_freq",
+        "III_bp_lo",
+        "AVL_rms",
+        "AVL_bp_mid",
+        "V1_std",
+        "V1_bp_lo",
+        "V3_min",
+        "V3_dom_freq",
+        "V4_min"
+      ],
+      "stability_median": 20,
+      "raw_anneal_objective": 51.644090883013305,
+      "refined_objective": 43.3146496226395,
+      "greedy_reference_objective": 43.3146496226395,
+      "mean_pairwise_overlap": 0.3741140666706377,
+      "naive_top12_mean_overlap": 0.5698702534043234
+    },
+    {
+      "fold": 2,
+      "selected_names": [
+        "II_max",
+        "III_std",
+        "III_min",
+        "III_rms",
+        "III_bp_lo",
+        "AVL_dom_freq",
+        "AVL_bp_mid",
+        "V1_std",
+        "V1_bp_lo",
+        "V3_min",
+        "V3_dom_freq",
+        "V4_min"
+      ],
+      "stability_median": 20,
+      "raw_anneal_objective": 52.59562765939127,
+      "refined_objective": 43.69732748445999,
+      "greedy_reference_objective": 43.69732748445999,
+      "mean_pairwise_overlap": 0.37814088665558676,
+      "naive_top12_mean_overlap": 0.5616396708154289
+    },
+    {
+      "fold": 3,
+      "selected_names": [
+        "III_min",
+        "III_rms",
+        "III_dom_freq",
+        "III_bp_lo",
+        "AVL_rms",
+        "AVL_bp_mid",
+        "V1_std",
+        "V1_bp_lo",
+        "V3_min",
+        "V3_dom_freq",
+        "V3_bp_mid",
+        "V4_min"
+      ],
+      "stability_median": 20,
+      "raw_anneal_objective": 48.911522194366356,
+      "refined_objective": 43.20942872360375,
+      "greedy_reference_objective": 43.35953945151604,
+      "mean_pairwise_overlap": 0.37569215238067943,
+      "naive_top12_mean_overlap": 0.5648698826262436
+    },
+    {
+      "fold": 4,
+      "selected_names": [
+        "II_max",
+        "III_min",
+        "III_rms",
+        "III_dom_freq",
+        "III_bp_lo",
+        "AVL_rms",
+        "AVL_bp_mid",
+        "V1_std",
+        "V1_bp_lo",
+        "V3_min",
+        "V3_dom_freq",
+        "V4_min"
+      ],
+      "stability_median": 20,
+      "raw_anneal_objective": 51.13478437367875,
+      "refined_objective": 44.21569320998838,
+      "greedy_reference_objective": 44.21569320998838,
+      "mean_pairwise_overlap": 0.37878156414604797,
+      "naive_top12_mean_overlap": 0.5677283873475524
+    }
+  ]
+}

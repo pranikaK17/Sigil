@@ -241,5 +241,60 @@
     "paired": true,
     "seed": 42,
     "note": "NOT the sealed comparison. Reported because it is the nearest test that can actually be run, and reporting nothing would hide a computable result."
+  },
+  "best_classical_context": {
+    "quantum": "quantum_svm_fixed",
+    "quantum_auroc": 1.0,
+    "quantum_rank": 5,
+    "n_models": 7,
+    "best_classical": "logistic_regression",
+    "best_classical_auroc": 1.0,
+    "delta_vs_quantum": 0.0,
+    "beats_quantum": false,
+    "ranking": [
+      {
+        "name": "logistic_regression",
+        "auroc": 1.0,
+        "family": "classical"
+      },
+      {
+        "name": "linear_svm",
+        "auroc": 1.0,
+        "family": "classical"
+      },
+      {
+        "name": "rbf_svm",
+        "auroc": 1.0,
+        "family": "classical"
+      },
+      {
+        "name": "pca12_rbf_svm",
+        "auroc": 1.0,
+        "family": "classical"
+      },
+      {
+        "name": "quantum_svm_fixed",
+        "auroc": 1.0,
+        "family": "quantum"
+      },
+      {
+        "name": "random_forest",
+        "auroc": 0.9999534264803726,
+        "family": "classical"
+      },
+      {
+        "name": "dummy",
+        "auroc": 0.486686626746507,
+        "family": "classical"
+      }
+    ],
+    "ratio": null,
+    "quantum_minus_best_classical": {
+      "delta_auroc": -4.440892098500626e-19,
+      "delta_lo": 0.0,
+      "delta_hi": 0.0,
+      "verdict": "no_significant_difference",
+      "statement": "The AUROC difference is -0.0000 with a 95% interval of [0.0000, 0.0000], which includes zero. Under the sealed decision rule we report no significant difference."
+    }
   }
 }

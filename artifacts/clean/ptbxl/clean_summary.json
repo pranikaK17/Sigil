@@ -1,0 +1,69 @@
+{
+  "arm": "C",
+  "dataset_id": "ptbxl_1.0.3",
+  "seed": 42,
+  "clip_percentiles": [
+    1.0,
+    99.0
+  ],
+  "variance_floor": 1e-08,
+  "fitted_on": "training rows only",
+  "screening": "none -- 120 features feed the QUBO directly",
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 13077,
+      "n_calib": 4366,
+      "n_test": 4356,
+      "n_features_kept": 120,
+      "imputed": 0,
+      "clipped": 29758,
+      "dropped_constant": 1
+    },
+    {
+      "fold": 1,
+      "n_train": 13086,
+      "n_calib": 4347,
+      "n_test": 4366,
+      "n_features_kept": 120,
+      "imputed": 0,
+      "clipped": 29741,
+      "dropped_constant": 1
+    },
+    {
+      "fold": 2,
+      "n_train": 13103,
+      "n_calib": 4349,
+      "n_test": 4347,
+      "n_features_kept": 120,
+      "imputed": 0,
+      "clipped": 29969,
+      "dropped_constant": 1
+    },
+    {
+      "fold": 3,
+      "n_train": 13069,
+      "n_calib": 4381,
+      "n_test": 4349,
+      "n_features_kept": 120,
+      "imputed": 0,
+      "clipped": 29747,
+      "dropped_constant": 1
+    },
+    {
+      "fold": 4,
+      "n_train": 13062,
+      "n_calib": 4356,
+      "n_test": 4381,
+      "n_features_kept": 120,
+      "imputed": 0,
+      "clipped": 29753,
+      "dropped_constant": 1
+    }
+  ],
+  "totals": {
+    "imputed": 0,
+    "clipped": 148968,
+    "dropped_constant": 5
+  }
+}

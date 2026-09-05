@@ -1,0 +1,83 @@
+{
+  "arm": "C",
+  "n_qubits": 12,
+  "bandwidth_c": 0.2,
+  "train_cap": 4000,
+  "cap_rationale": "declared subsample; the same rows are used by the classical baselines so the comparison is like-for-like",
+  "test_set": "full, never subsampled",
+  "encoding": "12 markers -> RY rotations on 12 qubits, one circuit evaluation per patient",
+  "simulator": "qiskit.quantum_info.Statevector (exact)",
+  "seed": 42,
+  "folds": [
+    {
+      "fold": 0,
+      "c": 0.2,
+      "gamma": 1.5082897298513374,
+      "seconds": 27.244435083004646,
+      "n_circuit_evaluations": 12722,
+      "active_projection_dims": 24,
+      "n_train_before_cap": 13077,
+      "n_train_after_cap": 4000,
+      "n_calib": 4366,
+      "n_test": 4356,
+      "kernel_offdiag_mean": 0.3809787060230134,
+      "kernel_offdiag_sd": 0.22048431744178862
+    },
+    {
+      "fold": 1,
+      "c": 0.2,
+      "gamma": 1.4712362222314321,
+      "seconds": 27.501333583000815,
+      "n_circuit_evaluations": 12713,
+      "active_projection_dims": 24,
+      "n_train_before_cap": 13086,
+      "n_train_after_cap": 4000,
+      "n_calib": 4347,
+      "n_test": 4366,
+      "kernel_offdiag_mean": 0.38160278560387334,
+      "kernel_offdiag_sd": 0.2221070338351672
+    },
+    {
+      "fold": 2,
+      "c": 0.2,
+      "gamma": 1.516634115892925,
+      "seconds": 27.699594291989342,
+      "n_circuit_evaluations": 12696,
+      "active_projection_dims": 24,
+      "n_train_before_cap": 13103,
+      "n_train_after_cap": 4000,
+      "n_calib": 4349,
+      "n_test": 4347,
+      "kernel_offdiag_mean": 0.3802826953016119,
+      "kernel_offdiag_sd": 0.22095063704722434
+    },
+    {
+      "fold": 3,
+      "c": 0.2,
+      "gamma": 1.4683111099244908,
+      "seconds": 28.353606041986495,
+      "n_circuit_evaluations": 12730,
+      "active_projection_dims": 24,
+      "n_train_before_cap": 13069,
+      "n_train_after_cap": 4000,
+      "n_calib": 4381,
+      "n_test": 4349,
+      "kernel_offdiag_mean": 0.3866451736885504,
+      "kernel_offdiag_sd": 0.21621491262359738
+    },
+    {
+      "fold": 4,
+      "c": 0.2,
+      "gamma": 1.5639061021437006,
+      "seconds": 28.393410249991575,
+      "n_circuit_evaluations": 12737,
+      "active_projection_dims": 24,
+      "n_train_before_cap": 13062,
+      "n_train_after_cap": 4000,
+      "n_calib": 4356,
+      "n_test": 4381,
+      "kernel_offdiag_mean": 0.3756925555711389,
+      "kernel_offdiag_sd": 0.22036686152086632
+    }
+  ]
+}
