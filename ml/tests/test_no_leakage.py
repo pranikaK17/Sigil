@@ -183,7 +183,27 @@ def test_trained_kernel_starts_at_the_fixed_kernel():
         "the trainable circuit at theta=0 does not reproduce the fixed circuit; "
         "the trained arm's baseline is not the fixed arm")
 
-    # And theta must actually do something, or training is a no-op.
+    # theta must change THE KERNEL, not merely the projection.
+    #
+    # This assertion used to check the projection, and it passed while the
+    # kernel was completely frozen. Single-qubit rotations after the final
+    # entangler rotate each qubit's Bloch vector, so P -> P R with R
+    # orthogonal. Orthogonal maps preserve Euclidean distances, and the RBF
+    # kernel sees nothing but distances -- so every projection moved and the
+    # kernel did not move at all. The parameters were dead and the test said
+    # they were fine. Assert on the quantity that actually feeds the model.
+    from quantum_kernel import VARIANCE_FLOOR, rbf_from_projections
+
+    def kernel_of(projections):
+        active = projections.var(axis=0) > VARIANCE_FLOOR
+        P = projections[:, active]
+        d2 = ((P[:, None, :] - P[None, :, :]) ** 2).sum(-1)
+        med = float(np.median(d2[np.triu_indices_from(d2, k=1)]))
+        gamma = 1.0 / med if med > 0 else 1.0
+        return rbf_from_projections(P, P, gamma)
+
     moved = trainable_project(qc, x, t, ops, X, np.full(zeros.shape, 0.4), BANDWIDTH)
-    assert np.abs(fixed - moved).max() > 1e-3, (
-        "theta has no effect on the projection; the parameters are dead")
+    kernel_shift = np.abs(kernel_of(moved) - kernel_of(started)).max()
+    assert kernel_shift > 1e-3, (
+        f"theta does not change the kernel (max shift {kernel_shift:.2e}); the "
+        f"parameters are dead and training cannot do anything")

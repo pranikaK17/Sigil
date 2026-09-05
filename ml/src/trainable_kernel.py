@@ -61,8 +61,12 @@ from quantum_kernel import (BANDWIDTH, N_QUBITS, VARIANCE_FLOOR,
 N_LAYERS = 2                 # theta is (N_LAYERS, N_QUBITS, 2)
 ALIGN_ROWS = 160             # training rows used for the alignment objective
 SPSA_STEPS = 60
-SPSA_A = 0.20                # step size
-SPSA_C = 0.10                # perturbation size
+# Sized against the landscape rather than guessed: a random-theta probe showed
+# alignment varying between 0.500 and 0.579 at sd ~= 0.2-0.5, so a perturbation
+# an order of magnitude smaller than that would sit inside the numerical noise
+# and the gradient estimate would be meaningless.
+SPSA_A = 0.60                # step size
+SPSA_C = 0.20                # perturbation size
 
 
 def build_trainable_circuit(n_qubits=N_QUBITS, n_layers=N_LAYERS):
@@ -81,18 +85,39 @@ def build_trainable_circuit(n_qubits=N_QUBITS, n_layers=N_LAYERS):
     for w in range(n_qubits - 1):
         qc.cz(w, w + 1)
 
-    # --- then the trainable rotations, per docs/PIPELINE.md ---
-    # Single-qubit RZ/RY only, and deliberately NO further entangling layers.
-    # CZ is its own inverse, so an added CZ chain would cancel the base one at
-    # theta = 0 and the "trained kernel starts at the fixed kernel" property
-    # would silently be false. Sitting after the entangler and before the
-    # Pauli readout, these rotations learn the measurement basis on each
-    # qubit, which is what actually reshapes the projection.
+    # --- trainable rotations, EACH FOLLOWED BY ITS OWN CZ CHAIN ---
+    #
+    # The rotations must sit BETWEEN entanglers. An earlier version placed
+    # them all after the final CZ chain, which looks equivalent and is not.
+    # Single-qubit rotations applied after the last entangler act as a local
+    # SO(3) rotation of each qubit's Bloch vector, so the projection
+    # transforms as P -> P R with R orthogonal. Orthogonal maps PRESERVE
+    # Euclidean distances; the RBF kernel depends on nothing but those
+    # distances; so the kernel was EXACTLY invariant to theta. The projections
+    # moved -- by 0.87 at theta=0.4, which a test happily confirmed -- while
+    # the kernel could not move at all. Alignment came back identical to five
+    # decimal places at every theta tried, up to sd=2.0, and all 48 parameters
+    # were provably dead.
+    #
+    # Interleaving fixes it: rotations placed before an entangler change what
+    # the CZ chain entangles, so the reduced single-qubit states, and the
+    # distances between them, genuinely change.
+    #
+    # The theta=0 property survives. CZ is its own inverse, so the base chain
+    # plus n_layers further chains is (1 + n_layers) chains, which for EVEN
+    # n_layers reduces to exactly one -- the fixed circuit.
+    if n_layers % 2 != 0:
+        raise ValueError(
+            f"n_layers must be even so the CZ chains reduce to the fixed "
+            f"circuit's single chain at theta=0; got {n_layers}")
+
     i = 0
     for _ in range(n_layers):
         for w in range(n_qubits):
             qc.rz(t[i], w); i += 1
             qc.ry(t[i], w); i += 1
+        for w in range(n_qubits - 1):
+            qc.cz(w, w + 1)
 
     return qc, x, t
 
