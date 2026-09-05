@@ -203,14 +203,15 @@ def score(y, p, threshold=0.5):
     }
 
 
-def merge_models_into_metrics(rows, manifest, panel_size, results_dir):
+def merge_models_into_metrics(rows, manifest, panel_size, results_dir,
+                              filename="metrics.json"):
     """Add or replace model rows in metrics.json without disturbing the rest.
 
     Every arm writes into the same file. Merging rather than overwriting is
     what lets baselines.py and quantum_svm.py run in either order, and it
     protects primary_comparison, which only significance.py may write.
     """
-    out_path = results_dir / "metrics.json"
+    out_path = results_dir / filename
     existing = {}
     if out_path.exists():
         with open(out_path) as fh:

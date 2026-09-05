@@ -18,8 +18,8 @@
       "name": "dummy",
       "family": "classical",
       "feature_path": "portfolio_qubo_12",
-      "auroc_lo": null,
-      "auroc_hi": null,
+      "auroc_lo": 0.45342107636355283,
+      "auroc_hi": 0.5205122530335033,
       "auroc_per_fold": [
         0.5332508250825082,
         0.5049999999999999,
@@ -30,7 +30,8 @@
       "auroc_fold_sd": 0.027980446380407753,
       "train_seconds": 0.001,
       "infer_ms": 0.0033,
-      "energy_kwh": null
+      "energy_kwh": null,
+      "auroc_ci_method": "paired percentile bootstrap, 2000 resamples"
     },
     {
       "auroc": 1.0,
@@ -45,8 +46,8 @@
       "name": "logistic_regression",
       "family": "classical",
       "feature_path": "portfolio_qubo_12",
-      "auroc_lo": null,
-      "auroc_hi": null,
+      "auroc_lo": 1.0,
+      "auroc_hi": 1.0,
       "auroc_per_fold": [
         1.0,
         1.0,
@@ -57,7 +58,8 @@
       "auroc_fold_sd": 0.0,
       "train_seconds": 0.063,
       "infer_ms": 0.0009,
-      "energy_kwh": null
+      "energy_kwh": null,
+      "auroc_ci_method": "paired percentile bootstrap, 2000 resamples"
     },
     {
       "auroc": 1.0,
@@ -72,8 +74,8 @@
       "name": "linear_svm",
       "family": "classical",
       "feature_path": "portfolio_qubo_12",
-      "auroc_lo": null,
-      "auroc_hi": null,
+      "auroc_lo": 1.0,
+      "auroc_hi": 1.0,
       "auroc_per_fold": [
         1.0,
         1.0,
@@ -84,7 +86,8 @@
       "auroc_fold_sd": 0.0,
       "train_seconds": 0.044,
       "infer_ms": 0.0024,
-      "energy_kwh": null
+      "energy_kwh": null,
+      "auroc_ci_method": "paired percentile bootstrap, 2000 resamples"
     },
     {
       "auroc": 1.0,
@@ -99,8 +102,8 @@
       "name": "rbf_svm",
       "family": "classical",
       "feature_path": "portfolio_qubo_12",
-      "auroc_lo": null,
-      "auroc_hi": null,
+      "auroc_lo": 1.0,
+      "auroc_hi": 1.0,
       "auroc_per_fold": [
         1.0,
         1.0,
@@ -111,7 +114,8 @@
       "auroc_fold_sd": 0.0,
       "train_seconds": 0.078,
       "infer_ms": 0.0179,
-      "energy_kwh": null
+      "energy_kwh": null,
+      "auroc_ci_method": "paired percentile bootstrap, 2000 resamples"
     },
     {
       "auroc": 0.9999534264803726,
@@ -126,8 +130,8 @@
       "name": "random_forest",
       "family": "classical",
       "feature_path": "portfolio_qubo_12",
-      "auroc_lo": null,
-      "auroc_hi": null,
+      "auroc_lo": 0.9998423183871707,
+      "auroc_hi": 1.0,
       "auroc_per_fold": [
         1.0,
         1.0,
@@ -138,7 +142,8 @@
       "auroc_fold_sd": 0.0,
       "train_seconds": 1.338,
       "infer_ms": 0.0437,
-      "energy_kwh": null
+      "energy_kwh": null,
+      "auroc_ci_method": "paired percentile bootstrap, 2000 resamples"
     },
     {
       "auroc": 1.0,
@@ -153,8 +158,8 @@
       "name": "pca12_rbf_svm",
       "family": "classical",
       "feature_path": "pca_12",
-      "auroc_lo": null,
-      "auroc_hi": null,
+      "auroc_lo": 1.0,
+      "auroc_hi": 1.0,
       "auroc_per_fold": [
         1.0,
         1.0,
@@ -165,7 +170,8 @@
       "auroc_fold_sd": 0.0,
       "train_seconds": 0.022,
       "infer_ms": 0.0031,
-      "energy_kwh": null
+      "energy_kwh": null,
+      "auroc_ci_method": "paired percentile bootstrap, 2000 resamples"
     },
     {
       "auroc": 1.0,
@@ -180,8 +186,8 @@
       "name": "quantum_svm_fixed",
       "family": "quantum",
       "feature_path": "portfolio_qubo_12",
-      "auroc_lo": null,
-      "auroc_hi": null,
+      "auroc_lo": 1.0,
+      "auroc_hi": 1.0,
       "auroc_per_fold": [
         1.0,
         1.0,
@@ -195,7 +201,8 @@
       "kernel_seconds": 8.728,
       "total_seconds": 8.739,
       "bandwidth_c": 0.2,
-      "energy_kwh": null
+      "energy_kwh": null,
+      "auroc_ci_method": "paired percentile bootstrap, 2000 resamples"
     }
   ],
   "primary_comparison": {
@@ -205,5 +212,16 @@
     "delta_lo": null,
     "delta_hi": null,
     "verdict": null
+  },
+  "confidence_intervals": {
+    "method": "bootstrap_2000_paired_indices",
+    "n_bootstrap": 2000,
+    "percentiles": [
+      2.5,
+      97.5
+    ],
+    "seed": 42,
+    "paired": true,
+    "note": "one set of resample indices, shared by every model, so differences between models are paired"
   }
 }
