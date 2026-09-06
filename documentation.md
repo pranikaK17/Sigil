@@ -200,6 +200,47 @@ candidates` per fold.
 
 ---
 
+## QUBO panel selection (stage 5) · 2026-09-06
+
+| Slot | Tier | Person | Task | Status | Output |
+|---|---|---|---|---|---|
+| LEAD | T3 | | QUBO panel selection — 300 candidates → 12 markers, 20-seed stability | Done | `artifacts/panels/fold_0..4.json`, `fold_0..4.npz`, `ml/src/qubo_select.py` |
+
+Command: `venv\Scripts\python ml\src\qubo_select.py`
+
+```
+fold 0: picked ['gene_3966', 'gene_5578', 'gene_5814', 'gene_6030', 'gene_6041', 'gene_6849',
+                'gene_8598', 'gene_11585', 'gene_13801', 'gene_15922', 'gene_15987', 'gene_19913']
+         strength range 0.625-0.999, gamma 25.8
+         20-seed stability: 0 markers in all 20 panels, mean pair overlap 0.9/12
+fold 1: picked ['gene_89', 'gene_352', 'gene_1462', 'gene_1516', 'gene_6594', 'gene_11346',
+                'gene_11358', 'gene_12946', 'gene_13890', 'gene_14092', 'gene_16372', 'gene_18391']
+         strength range 0.630-0.991, gamma 25.8
+         20-seed stability: 0 markers in all 20 panels, mean pair overlap 0.8/12
+fold 2: picked ['gene_635', 'gene_2894', 'gene_5633', 'gene_5731', 'gene_7040', 'gene_8560',
+                'gene_12946', 'gene_15066', 'gene_17801', 'gene_17904', 'gene_18391', 'gene_20179']
+         strength range 0.612-0.995, gamma 25.7
+         20-seed stability: 0 markers in all 20 panels, mean pair overlap 1.0/12
+fold 3: picked ['gene_2747', 'gene_4041', 'gene_4773', 'gene_6926', 'gene_6940', 'gene_8995',
+                'gene_10548', 'gene_10646', 'gene_10731', 'gene_10921', 'gene_15795', 'gene_18970']
+         strength range 0.664-0.992, gamma 25.7
+         20-seed stability: 0 markers in all 20 panels, mean pair overlap 1.0/12
+fold 4: picked ['gene_628', 'gene_2598', 'gene_2721', 'gene_3663', 'gene_5578', 'gene_5633',
+                'gene_8836', 'gene_9645', 'gene_12290', 'gene_13149', 'gene_17368', 'gene_17801']
+         strength range 0.610-0.996, gamma 25.7
+         20-seed stability: 0 markers in all 20 panels, mean pair overlap 1.0/12
+```
+
+**What was seen, honestly.** The sealed objective selects exactly 12 markers per fold and the panels have AUROC-strength members (all 300 screened candidates score `s` between ~0.61 and ~0.999 — the ANOVA top-300 are uniformly strong). But the **20-seed stability requirement is NOT met**: no marker appears in all 20 panels, and the mean pairwise overlap between seed-panels is 0.8–1.0 of 12. The reason is structural, not a bug: with every candidate nearly equally strong, the objective is near-degenerate — hundreds of *different* 12-marker panels have almost identical energy (verified: annealer energies sit at the floor of 3,000 random panels, spread across seeds < 1 unit). This is a genuine weakness of the sealed objective *on this screened pool*, and it matters: an unstable panel cannot be defended in questioning. Do **not** paper over it by hand-picking a seed. Options to raise with the lead: narrow the candidate pool below 300 before annealing, or weight strength more heavily (both change the sealed protocol — require an unsealing decision, not a code fix).
+
+**Implementation notes (for whoever reads the code later).**
+- `L` (error matrix) is built in-sample per PIPELINE.md stage 5 — that stage prescribes 3-fold CV for the strength `s` only, and says nothing about CV for `L`.
+- `screened.npz` deliberately has no labels (see CONTRACTS.md), so training labels are read from `clean/fold_k/data.npz` (`ytr`). Same patients, same order.
+- `num_sweeps` is not part of the seal (only `num_reads=500` is). We used `num_sweeps=200`, verified to give the same energy as the 1000-sweep default on the real fold-0 QUBO; otherwise the 100 anneal runs would take ~40 minutes. Recorded in `fold_*.json`.
+- QUBO construction was validated against brute-force search on a 15-candidate instance: annealer found the exact optimum (12/12 markers).
+
+---
+
 ## Errors hit, and their fixes
 
 Add every new one. This table is the reason the next person does not lose an hour.
@@ -211,3 +252,5 @@ Add every new one. This table is the reason the next person does not lose an hou
 | `ModuleNotFoundError: No module named 'pkg_resources'` | Python 3.12 no longer ships `setuptools` by default; CodeCarbon still imports it | Pinned `setuptools==70.0.0` |
 | Cross-fold overlap looked like 4 of 300 | Column indices are fold-local; cleaning drops different columns per fold | Compare by feature name; `screened.npz` now also stores `orig_idx` |
 | `ModuleNotFoundError` on any of our packages | System Python used instead of the project one | Prefix every command with `venv/bin/python` |
+| `KeyError: 'ytr is not a file in the archive'` | `screened.npz` holds no labels by design (CONTRACTS.md lists only `idx, Xtr, Xca, Xte`) | Read `ytr` from `clean/fold_k/data.npz` instead |
+| Seal test fails: `assert ... 8735533a... == 0ffc1197...` | Recomputing the deterministic-tar hash on this machine yields a different digest even though `git status` on `commitment/` is clean — a reproducibility issue in `seal.py`, environment/Python-version dependent, present before the QUBO work | Do **not** re-seal. Report to the lead; the team must agree on one interpreter/OS for the seal or the seal test fails on other machines too |
