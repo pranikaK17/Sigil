@@ -49,7 +49,7 @@ from qiskit.circuit import ParameterVector
 from qiskit.quantum_info import Pauli, Statevector
 from sklearn.metrics import roc_auc_score
 
-from common import (CLEAN_DIR, PANELS_DIR, PTBXL_DIR, RESULTS_DIR, SEED,
+from common import (CLEAN_DIR, PANELS_DIR, PARKINSONS_DIR, PTBXL_DIR, RESULTS_DIR, SEED,
                     merge_models_into_metrics, need_file, rel, score, write_json)
 from quantum_kernel import BANDWIDTH, N_QUBITS
 
@@ -130,13 +130,23 @@ def load_fold(arm, k):
         clean = np.load(need_file(CLEAN_DIR / f"fold_{k}" / "data.npz", "clean.py"),
                         allow_pickle=True)
         Xtr, Xca, Xte = d["Xtr"][:, cols], d["Xca"][:, cols], d["Xte"][:, cols]
-    else:
+    elif arm == "B":
+        with open(need_file(PANELS_DIR / f"parkinsons_fold_{k}.json",
+                            "qubo_select_parkinsons.py")) as fh:
+            panel = json.load(fh)
+        cols = panel["selected_screened_idx"]
+        clean = np.load(need_file(PARKINSONS_DIR / f"fold_{k}" / "data.npz",
+                                  "clean_parkinsons.py"), allow_pickle=True)
+        Xtr, Xca, Xte = clean["Xtr"][:, cols], clean["Xca"][:, cols], clean["Xte"][:, cols]
+    elif arm == "C":
         with open(need_file(PANELS_DIR / f"ptbxl_fold_{k}.json", "qubo_select_ptbxl.py")) as fh:
             panel = json.load(fh)
         cols = panel["selected_screened_idx"]
         clean = np.load(need_file(PTBXL_DIR / f"fold_{k}" / "data.npz", "clean_ptbxl.py"),
                         allow_pickle=True)
         Xtr, Xca, Xte = clean["Xtr"][:, cols], clean["Xca"][:, cols], clean["Xte"][:, cols]
+    else:
+        raise SystemExit(f"unknown arm {arm!r}; expected A, B or C")
 
     ytr, yca, yte = clean["ytr"], clean["yca"], clean["yte"]
 
@@ -212,8 +222,11 @@ def run_arm(arm, dataset, metrics_name, prefix, n_folds):
         "n_train_per_fold": int(len(y_all[0]) and TRAIN_CAP),
     })
 
-    manifest_path = ("artifacts/folds/fold_manifest.json" if arm == "A"
-                     else "artifacts/folds/fold_manifest_ptbxl.json")
+    manifest_path = {
+        "A": "artifacts/folds/fold_manifest.json",
+        "B": "artifacts/folds/fold_manifest_parkinsons.json",
+        "C": "artifacts/folds/fold_manifest_ptbxl.json",
+    }[arm]
     with open(manifest_path) as fh:
         manifest = json.load(fh)
 
@@ -232,6 +245,9 @@ def main() -> None:
     arms = []
     if (CLEAN_DIR / "fold_0" / "screened.npz").exists():
         arms.append(run_arm("A", "gene expression (TCGA)", "metrics.json", "", 5))
+    if (PARKINSONS_DIR / "fold_0" / "data.npz").exists():
+        arms.append(run_arm("B", "Parkinson's voice", "metrics_parkinsons.json",
+                            "parkinsons_", 5))
     if (PTBXL_DIR / "fold_0" / "data.npz").exists():
         arms.append(run_arm("C", "PTB-XL ECG", "metrics_ptbxl.json", "ptbxl_", 5))
 

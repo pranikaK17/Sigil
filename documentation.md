@@ -772,6 +772,152 @@ clearly-labelled substitution. Both go on the slide.
 
 ---
 
+## Day 5 · 2026-09-06 — the frontend becomes a platform
+
+The eight screens existed but every number on them was invented:
+`lib/api.ts` shipped with `USE_MOCK = true` and a `lib/mock.ts` of hand-written
+figures. The backend had been serving the real artifacts since Day 4 and
+nothing was reading it. This closes that gap and adds the interactive pieces
+the problem statement's Deliverable 5 asks for.
+
+| Slot | Tier | Person | Task | Status | Output |
+|---|---|---|---|---|---|
+| LEAD | T3 | Pranika | Wire every screen to the live API; delete the mocks | Done | `frontend/lib/{api,useApi,arm,types}.ts` |
+| LEAD | T3 | Pranika | Routes for the artifacts nothing served | Done | `backend/app/main.py` |
+| LEAD | T3 | Pranika | Dataset upload and profiling | Done | `POST /api/ingest/profile` |
+| LEAD | T3 | Pranika | Interactive threshold, cohort explorer, live train | Done | `frontend/app/{threshold,predict,run}/` |
+| LEAD | T3 | Pranika | Score `quantum_svm_trained` on arm C; close the deviation | Done | `artifacts/results/metrics_ptbxl.json` · `docs/verdict.md` |
+
+### What is now real
+
+Every figure on every screen is fetched from `backend/app/`, which reads
+`artifacts/`. There is no fallback data left in the frontend — `lib/mock.ts` is
+deleted, so a screen with no artifact behind it renders the "Not computed yet"
+panel and prints the command that would produce it, rather than a plausible
+number. That is CLAUDE.md rule 5 enforced by construction: there is nothing to
+substitute.
+
+Five artifacts were on disk with no route to reach them — `abstention.json`,
+`bandwidth.json`, `scaling.json`, `vqc.json`, `hardware.json`. All five now
+have one, arm-filtered.
+
+### The interactive parts
+
+- **Threshold** recomputes sensitivity, specificity, precision, F1 and the full
+  confusion matrix in the browser from the pooled held-out predictions, at any
+  cut-off. Verified: at t = 0.500 the `rbf_svm` matrix is 300/0/1/500; at
+  t = 0.020 false positives rise to 14. Nothing is precomputed.
+- **Predict** is a cohort explorer over real held-out patients — filter by
+  class or by misclassification, select one, see its probability, risk tier
+  (from the sealed cuts in `calibration.json`) and the fold's SHAP ranking.
+  It deliberately does **not** score arbitrary input: no model is persisted, so
+  that would mean fitting inside the API, which rule 4 forbids. The screen says
+  so on its face rather than leaving it unexplained.
+- **Run Training** streams `/api/train` over server-sent events — the reduced
+  demo run, with the cached full-pipeline figure shown beside the live one
+  throughout. Verified end to end in a browser: 2 folds, 120 rows, 0.04s.
+- **Bring your own dataset** takes a CSV, stores it under `data/uploads/`
+  (now gitignored) and reports rows, columns, missingness and every binary
+  column as a *candidate* label. It does not guess the target and does not
+  train — it ends with the pipeline command to run next.
+- The **arm switcher** is global: every screen re-fetches against arm A or
+  arm C. Verified that switching to C brings up 21,799 recordings.
+
+### Documentation re-audited against the working tree
+
+`docs/criteria.md`, `PROGRESS.md` and `CLAUDE.md` had all drifted badly — in
+the **pessimistic** direction, which is the more dangerous one for a judge.
+`criteria.md` was last audited 2026-09-04 and still said `backend/` contained
+"no Python at all"; `PROGRESS.md` carried 24 unchecked boxes for work that had
+demonstrably run. A document that understates a finished project reads as
+disorganised, and worse, it contradicts the running app.
+
+All three were rebuilt against the tree under the existing tick rule — every
+`[x]` names a file that was opened during this audit. Counts moved from
+6 of 22 complete to **20 of 22**, with two honest partials.
+
+Each cited JSON artifact was also checked with `git check-ignore`: all are
+committed, so a judge cloning the repository can open every one. The
+`D3 · Parameterized circuits` row was re-pointed from `theta_trained.npz`
+(gitignored, regenerated locally) to `vqc.json`, which is committed and records
+the 48 trainable parameters and the SPSA optimiser.
+
+### The one substantive gap the audit surfaced — and its closure
+
+The audit found `quantum_svm_trained` scored on arm A but **absent from
+`metrics_ptbxl.json`**, the arm that carries the primary comparison, which is
+why `verdict.md` had been reporting the sealed test as not computable there.
+The audit deliberately did not fix it: it changes the headline result, and that
+should be an act of its own rather than a side effect of a docs pass.
+
+It was run afterwards, on its own, later the same day.
+
+**Nothing needed to be written or changed to do it.** All five
+`artifacts/grams/ptbxl_fold_*/theta_trained.npz` were already on disk from the
+trainable-kernel stage, carrying every key `quantum_svm_ptbxl.py` reads
+(`K_tr`, `K_ca_tr`, `K_te_tr`, `ytr_capped`, `c`, `seconds`). The script's
+`trained_kernels_exist()` gate — which requires **all five** folds, never a
+subset — passed on the first attempt and the trained arm scored itself.
+
+`quantum_svm_ptbxl.py`, per fold:
+
+| Fold | fixed | trained | train / test rows |
+|---|---|---|---|
+| 0 | 0.8089 | 0.8090 | 4,000 / 4,356 |
+| 1 | 0.8078 | 0.8079 | 4,000 / 4,366 |
+| 2 | 0.8185 | 0.8185 | 4,000 / 4,347 |
+| 3 | 0.8179 | 0.8180 | 4,000 / 4,349 |
+| 4 | 0.7937 | 0.7937 | 4,000 / 4,381 |
+| **pooled** | **0.8088** | **0.8089** | c = 0.2 throughout |
+
+Kernel construction cost, reported inside the total rather than excluded as
+pre-processing: 139.2 s for the fixed arm across five folds, **1,356.1 s for
+the trained arm** — roughly 10x, and the honest price of SPSA's ~12,700 circuit
+evaluations per fold.
+
+`bootstrap_ci.py` then filled the intervals from 2,000 paired resamples of
+21,799 pooled predictions, seed 42, and `significance.py` applied the sealed
+rule.
+
+**The sealed comparison now returns a result on both arms:**
+
+- Arm A — `quantum_svm_trained` minus `rbf_svm` = **+0.0000 [0.0000, 0.0000]**,
+  includes zero, no significant difference. Unchanged.
+- Arm C — **+0.0030 [0.0022, 0.0037]**, excludes zero. Under the sealed rule
+  this fires.
+
+**It fires, and it is still not a quantum-advantage headline.** The sealed rule
+names exactly one comparator. Against the full board `quantum_svm_trained`
+ranks **3 of 9**, and `pca12_rbf_svm` scores 0.8314 — ahead by +0.0225, about
+7.5x the sealed margin. `significance.py` prints that context itself rather
+than leaving it to whoever reads the number, and `verdict.md` carries it under
+the heading "This is not a quantum-advantage result". Both halves go on the
+slide together.
+
+**The trained kernel buys almost nothing, and that is the finding.** 0.8089
+against 0.8088 is a gain of 1e-4 in AUROC, which tracks the kernel-target
+alignment gain recorded in `ptbxl_trained_kernel_summary.json`: a mean of
+8.94e-05 over 60 SPSA steps. `theta` is initialised to zeros, which by
+construction reproduces the fixed kernel exactly, and 60 steps move it barely
+at all. Do not present the trainable circuit as an improvement; present it as
+the stage the seal required, honestly scored, showing that learned rotation
+angles did not help on this data.
+
+**The declared protocol deviation is closed.** There is no longer a substitution
+on the slide. `commitment/protocol.yaml` was never edited, and `seal.py`
+re-verified the hash unchanged after the run
+(`Already sealed on 2026-09-02 -- hash unchanged`). All 19 tests in
+`ml/tests/` pass, including `test_no_leakage.py`.
+
+### Verified in a browser, not just compiled
+
+All eleven routes were driven headless: real data on every screen, zero console
+errors, zero pages stuck loading, and no screen falling back to
+"Cannot reach the API". Production build passes. The Playwright dependency used
+for that check was removed afterwards so `setup.sh` is unchanged for the team.
+
+---
+
 ## Errors hit, and their fixes
 
 Add every new one. This table is the reason the next person does not lose an hour.
@@ -791,4 +937,6 @@ Add every new one. This table is the reason the next person does not lose an hou
 | Arm A's median-distance heuristic would allocate ~32 GB on arm C | It builds an `n x n x d` tensor; fine at 480 training rows, fatal at 13,077 | `sklearn.metrics.pairwise.euclidean_distances` — same number, no 3-D allocation. Arm C also caps training at 4,000 rows, and **the classical baselines read that same subsample** so the comparison is not measuring training-set size |
 | `.gitignore` did not cover subfolders in `data/raw/` | Pattern was `data/raw/*.csv`; nested path `data/raw/parkinsons/` was untracked | Lead widened `.gitignore` to `data/raw/` (commit `0e8fd9a`) |
 | `python ml/src/fetch_parkinsons.py` file not found | Script planned for lead implementation per `docs/ACQUISITION.md` | Reported to lead; data card & schema verified against dataset specifications |
+| `/api/abstention` returned 500 for every arm | `abstain.py` writes `-inf` as the threshold meaning "answer everything". JSON cannot represent it, so serialisation blew up | `json_safe()` in `artifacts.py` maps non-finite floats to `null` at the read boundary, so every route is covered. `null` reads as "no number here", which is true — a finite stand-in would have been an invented value |
+| Bandwidth sweep bars rendered blank and the page threw `Cannot read properties of undefined` | The sweep is keyed by JSON floats (`"1.0"`), but JS `String(1.0)` produces `"1"`, so the lookup missed | Match keys numerically (`Number(k) === c`), not textually. Watch for this on any artifact whose keys are floats |
 

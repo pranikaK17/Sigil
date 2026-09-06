@@ -50,6 +50,7 @@ N_RELIABILITY_BINS = 10
 
 ARMS = [
     ("metrics.json", "", "A", "gene expression (TCGA)"),
+    ("metrics_parkinsons.json", "parkinsons_", "B", "Parkinson's voice"),
     ("metrics_ptbxl.json", "ptbxl_", "C", "PTB-XL ECG"),
 ]
 

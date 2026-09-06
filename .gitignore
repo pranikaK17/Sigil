@@ -26,3 +26,6 @@ data/processed/
 artifacts/clean/parkinsons/*.csv
 artifacts/clean/parkinsons/*.npy
 artifacts/clean/parkinsons/groups.json
+
+# User uploads via the platform ingest screen
+data/uploads/

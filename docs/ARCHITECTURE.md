@@ -37,9 +37,9 @@ This is what makes "platform" an accurate word rather than an aspiration. Demons
 
 ## Frontend design rules
 
-- Server components fetch by default; `"use client"` only where interactivity is needed
-- `lib/api.ts` exposes `get<T>(path, fallback)` which returns the fallback on any failure
-- A `USE_MOCK` flag lets every screen be built before its backend route exists
+- Screens are client components, because the arm switcher, fold picker and model selector all drive live refetches
+- `lib/api.ts` exposes `fetchApi<T>` returning a `Loaded<T>` union — `ready`, `not-ready` or `error`. There is no fallback value: an unrun stage renders an empty state, never a number
+- `lib/arm.tsx` holds the selected arm globally; `lib/types.ts` mirrors the backend payloads
 - Recharts for charts, Tailwind for styling, no external CSS files
 - **No browser storage.** No localStorage or sessionStorage anywhere.
 - Must run fully offline

@@ -47,6 +47,7 @@ CI_PERCENTILES = (2.5, 97.5)   # a 95% interval
 # (metrics file, prediction-file prefix, human label)
 ARMS = [
     ("metrics.json", "preds_", "arm A (gene expression)"),
+    ("metrics_parkinsons.json", "parkinsons_preds_", "arm B (Parkinson's voice)"),
     ("metrics_ptbxl.json", "ptbxl_preds_", "arm C (PTB-XL ECG)"),
 ]
 

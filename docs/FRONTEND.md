@@ -43,11 +43,11 @@ Every route returns `{"ready": false}` when its artifact is missing.
 
 A configuration panel exposes panel size, qubit count, encoding type, bandwidth, kernel type, and the classical comparator.
 
-## Mock-first development
+## How screens get their data
 
-`lib/mock.ts` holds invented values matching every contract shape. `lib/api.ts` exposes `USE_MOCK` and a `get()` that falls back to mock on any failure.
+Mock-first development is over: `lib/mock.ts` was deleted on 2026-09-06 and there is no `USE_MOCK` flag. Every screen fetches from the backend through `lib/useApi.ts`, and a stage with no artifact renders "Not computed yet" plus the command that would produce it.
 
-This lets all ten screens be built on Day 1, before any real result exists — and means the app degrades gracefully rather than crashing when a route isn't written yet.
+There is no fallback value anywhere in the frontend. A number on screen can always be traced to a file on disk. See [FRONTEND_WIRING.md](FRONTEND_WIRING.md) for the three states and the hooks.
 
 ## Constraints
 

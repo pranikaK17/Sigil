@@ -1,5 +1,10 @@
 # Days 3–7 — assignment sheet
 
+> **Historical record — written 2026-09-03, do not read as current state.**
+> Both dataset arms have since been merged and the pipeline has run to
+> completion, so notes here about unmerged branches are stale. For current
+> state see [PROGRESS.md](../PROGRESS.md) and [criteria.md](criteria.md).
+
 **Who this is for:** the lead, allocating five members across the four build
 days that remain. Members read their own row, not the whole sheet.
 

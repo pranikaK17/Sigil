@@ -34,8 +34,8 @@ import time
 
 import numpy as np
 
-from common import (CLEAN_DIR, PANELS_DIR, PTBXL_DIR, RESULTS_DIR, SEED,
-                    need_file, rel, write_json)
+from common import (CLEAN_DIR, PANELS_DIR, PARKINSONS_DIR, PTBXL_DIR,
+                    RESULTS_DIR, SEED, need_file, rel, write_json)
 from quantum_kernel import (BANDWIDTH, VARIANCE_FLOOR, build_circuit, project,
                             rbf_from_projections, readout_operators)
 
@@ -51,12 +51,21 @@ def load_rows(arm):
         d = np.load(need_file(CLEAN_DIR / "fold_0" / "screened.npz", "screen.py"),
                     allow_pickle=True)
         X = d["Xtr"][:, cols]
-    else:
+    elif arm == "B":
+        with open(need_file(PANELS_DIR / "parkinsons_fold_0.json",
+                            "qubo_select_parkinsons.py")) as fh:
+            cols = json.load(fh)["selected_screened_idx"]
+        clean = np.load(need_file(PARKINSONS_DIR / "fold_0" / "data.npz",
+                                  "clean_parkinsons.py"), allow_pickle=True)
+        X = clean["Xtr"][:, cols]
+    elif arm == "C":
         with open(need_file(PANELS_DIR / "ptbxl_fold_0.json", "qubo_select_ptbxl.py")) as fh:
             cols = json.load(fh)["selected_screened_idx"]
         clean = np.load(need_file(PTBXL_DIR / "fold_0" / "data.npz", "clean_ptbxl.py"),
                         allow_pickle=True)
         X = clean["Xtr"][:, cols]
+    else:
+        raise SystemExit(f"unknown arm {arm!r}; expected A, B or C")
 
     rng = np.random.default_rng(SEED)
     idx = rng.choice(len(X), min(ROWS, len(X)), replace=False)
@@ -132,6 +141,8 @@ def main() -> None:
     arms = []
     if (CLEAN_DIR / "fold_0" / "screened.npz").exists():
         arms.append(run_arm("A", "gene expression (TCGA)"))
+    if (PARKINSONS_DIR / "fold_0" / "data.npz").exists():
+        arms.append(run_arm("B", "Parkinson's voice"))
     if (PTBXL_DIR / "fold_0" / "data.npz").exists():
         arms.append(run_arm("C", "PTB-XL ECG"))
     if not arms:

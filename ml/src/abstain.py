@@ -50,6 +50,7 @@ COVERAGE_SWEEP = [0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.00]
 
 ARMS = [
     ("metrics.json", "", "A", "gene expression (TCGA)"),
+    ("metrics_parkinsons.json", "parkinsons_", "B", "Parkinson's voice"),
     ("metrics_ptbxl.json", "ptbxl_", "C", "PTB-XL ECG"),
 ]
 

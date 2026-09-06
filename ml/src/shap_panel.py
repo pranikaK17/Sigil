@@ -37,7 +37,7 @@ import numpy as np
 import shap
 from sklearn.ensemble import RandomForestClassifier
 
-from common import (CLEAN_DIR, PANELS_DIR, PTBXL_DIR, SEED, SHAP_DIR, need_file,
+from common import (CLEAN_DIR, PANELS_DIR, PARKINSONS_DIR, PTBXL_DIR, SEED, SHAP_DIR, need_file,
                     rel, write_json)
 
 BACKGROUND_ROWS = 100     # training rows forming the reference distribution
@@ -56,7 +56,15 @@ def load_fold(arm, k):
         clean = np.load(need_file(CLEAN_DIR / f"fold_{k}" / "data.npz",
                                   "python ml/src/clean.py"), allow_pickle=True)
         Xtr, Xte = d["Xtr"][:, cols], d["Xte"][:, cols]
-    else:
+    elif arm == "B":
+        panel_path = PANELS_DIR / f"parkinsons_fold_{k}.json"
+        with open(need_file(panel_path, "python ml/src/qubo_select_parkinsons.py")) as fh:
+            panel = json.load(fh)
+        cols = panel["selected_screened_idx"]
+        clean = np.load(need_file(PARKINSONS_DIR / f"fold_{k}" / "data.npz",
+                                  "python ml/src/clean_parkinsons.py"), allow_pickle=True)
+        Xtr, Xte = clean["Xtr"][:, cols], clean["Xte"][:, cols]
+    elif arm == "C":
         panel_path = PANELS_DIR / f"ptbxl_fold_{k}.json"
         with open(need_file(panel_path, "python ml/src/qubo_select_ptbxl.py")) as fh:
             panel = json.load(fh)
@@ -64,6 +72,8 @@ def load_fold(arm, k):
         clean = np.load(need_file(PTBXL_DIR / f"fold_{k}" / "data.npz",
                                   "python ml/src/clean_ptbxl.py"), allow_pickle=True)
         Xtr, Xte = clean["Xtr"][:, cols], clean["Xte"][:, cols]
+    else:
+        raise SystemExit(f"unknown arm {arm!r}; expected A, B or C")
 
     ytr, yte = clean["ytr"], clean["yte"]
 
@@ -156,6 +166,8 @@ def main() -> None:
     if (CLEAN_DIR / "fold_0" / "screened.npz").exists():
         run_arm("A", "gene expression (TCGA)", 5, "")
         ran = True
+    if (PARKINSONS_DIR / "fold_0" / "data.npz").exists():
+        run_arm("B", "Parkinson's voice", 5, "parkinsons_")
     if (PTBXL_DIR / "fold_0" / "data.npz").exists():
         run_arm("C", "PTB-XL ECG", 5, "ptbxl_")
         ran = True
@@ -163,7 +175,7 @@ def main() -> None:
     if not ran:
         raise SystemExit("No arm has cleaned folds on disk. Run the cleaning stages.")
 
-    print(f"\nOK: wrote {rel(SHAP_DIR)}/[ptbxl_]fold_*.json")
+    print(f"\nOK: wrote {rel(SHAP_DIR)}/[parkinsons_|ptbxl_]fold_*.json")
     print("The /api/shap/{fold} route serves these to the explanation screen.")
 
 

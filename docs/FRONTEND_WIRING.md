@@ -1,122 +1,67 @@
-# Wiring the screens to real data
+# Frontend ↔ backend wiring
 
-For whoever takes the frontend task. Written 2026-09-05, after the backend
-landed.
+**Status: done (2026-09-06).** This file described the task of moving the
+screens off mock data. That work has landed, so it now describes how the wiring
+actually works. There is no `USE_MOCK` flag and no `lib/mock.ts` — both were
+deleted.
 
-## Start the backend first
+## Start both halves
 
 ```
 cd backend && ../venv/bin/python -m uvicorn app.main:app --reload --port 8000
 curl localhost:8000/api/health     # {"status":"ok"}
-curl localhost:8000/api/arms       # which arms have results
+curl localhost:8000/api/arms       # which arms have results on disk
+
+cd frontend && npm run dev         # http://localhost:3000
 ```
 
-## Flipping `USE_MOCK` is NOT enough
+The frontend reads `NEXT_PUBLIC_API`, defaulting to `http://localhost:8000`.
+If the API is down, every screen says so plainly and prints the uvicorn
+command — it does not fall back to anything.
 
-`lib/api.ts` has a `USE_MOCK` flag and a `get()` helper, but **the screens do
-not use them**. Every page imports the mock object directly:
+## The three states every screen handles
+
+`lib/api.ts` returns a `Loaded<T>` union, and `components/State.tsx` renders
+it. This is the mechanism behind CLAUDE.md rule 5:
+
+| State | When | What the user sees |
+|---|---|---|
+| `ready` | route returned data | the real numbers |
+| `not-ready` | route returned `{"ready": false}` | "Not computed yet" plus the command that would produce it |
+| `error` | API unreachable or non-2xx | the failure and how to fix it |
+
+There is no fourth state and no fallback value. A stage that has not run
+cannot render a number, because there is no number in the process to render.
+
+Use `<Resolve call={...}>{(data) => ...}</Resolve>` rather than unwrapping by
+hand, so a new screen cannot accidentally skip the empty state.
+
+## Fetching
+
+`lib/useApi.ts` wraps `fetchApi` in a hook that refetches whenever its params
+change and aborts the in-flight request when they do. Every screen is a client
+component for this reason: the arm switcher, fold picker and model selector all
+drive live refetches.
 
 ```tsx
-import { mockMetrics } from "@/lib/mock";
-const m = mockMetrics;              // <- never touches get()
+const { arm } = useArm();                       // global arm switcher
+const metrics = useApi<Metrics>("/results", { arm });
 ```
 
-So setting `USE_MOCK = false` changes nothing. Each screen has to be moved
-onto `get()` one at a time. That is the actual task.
+`lib/arm.tsx` holds the selected arm and follows the backend's `default` rather
+than assuming arm A exists on disk. `lib/types.ts` mirrors the payloads in
+`backend/app/main.py` — if you change a route's shape, change the type in the
+same commit.
 
-## The shapes already match
+## Gotchas found while wiring it
 
-`/api/results` returns a strict superset of `mockMetrics` for every field the
-scoreboard reads (`task`, `n_folds`, `models[].name/family/auroc/auroc_lo/
-auroc_hi`, `primary_comparison`). The swap is mechanical, not a redesign.
-
-## Two invented models must go
-
-`lib/mock.ts` lists `quantum_svm_trained` (0.991) and `vqc` (0.958). **Neither
-exists.** Both stages were cut. The mock also shows AUROCs around 0.98 where
-the real arm A numbers are exactly 1.000.
-
-Numbers that look plausible are worse than blank panels, because nobody
-catches them. Delete both rows rather than leaving them to be noticed on
-stage.
-
-## Which screens have real data now
-
-| Screen | Route | State |
-|---|---|---|
-| scoreboard | `/api/results?arm=A\|C` | real |
-| markers | `/api/panel/{fold}?arm=A\|C` | real |
-| quantum | `/api/quantum/{fold}?arm=A\|C` | real |
-| dataset | `/api/dataset?arm=A\|C` | real |
-| envelope | `/api/seal`, `/api/protocol` | real |
-| threshold | `/api/predictions?arm=&model=` | real |
-| predict | needs `calibration.json` | **empty state** |
-| robustness | needs `robustness.json` | **empty state** |
-
-Every route answers `{"ready": false, "needs": "<what to run>"}` when its
-artifact is missing, so an empty state is a `ready === false` check, not a
-try/catch.
-
-## The arm switcher
-
-`/api/arms` lists the arms that actually have results. Most routes take
-`?arm=A` or `?arm=C`. Build the switcher off that list rather than hardcoding
-two buttons — if an arm has not been scored it should not appear.
-
-## One thing the seal screen must show honestly
-
-`/api/seal` returns `published: false` while `seal.json` has an empty `url`.
-The hash is real and reproducible, but it has not been posted anywhere public.
-Show that state as "sealed, not yet published" — do not render it as a
-published commitment until somebody fills the URL in.
-
----
-
-# Screens 9 and 10 — now buildable
-
-Both were optional while their artifacts did not exist. Nothing is cut any
-more, and the stages that back them are built, so here is what each reads.
-
-## Screen 9 — `/trial`
-
-The pre-registered-endpoint story: what we committed to before seeing results,
-then what we got, in the committed order.
-
-| Panel | Route | Field |
-|---|---|---|
-| The sealed protocol, verbatim | `/api/protocol` | `text` |
-| Hash, date, published state | `/api/seal` | `hash`, `published` |
-| Primary endpoint result | `/api/verdict?arm=` | `primary_comparison` |
-| Secondary, clearly marked | `/api/verdict?arm=` | `substitute_comparison` |
-| The ranking caveat | `/api/verdict?arm=` | `best_classical_context` |
-
-The order matters and is the whole point of the screen: protocol first, result
-second. If `primary_comparison.computed` is `false`, say so plainly on the
-screen — that is a declared deviation, not an error state to hide.
-
-`best_classical_context.beats_quantum` being `true` must be rendered. It is the
-honest reading and a judge will ask.
-
-## Screen 10 — `/sensitivity`
-
-Four buttons, each re-displaying the primary endpoint under a stress condition.
-All four read `/api/robustness`.
-
-| Button | Field | What it shows |
-|---|---|---|
-| Shuffle the labels | `label_permutation` | AUROC must collapse to ~0.5 |
-| Add noise | `noise_stress.curve` | retention at 5 / 10 / 20% |
-| Change prevalence | `prevalence_sweep.sweep` | PPV falling as prevalence drops |
-| Drop a marker | `marker_dropout.per_marker` | which markers carry the panel |
-
-The permutation panel is the most valuable thing on either screen. Render
-`collapsed_to_chance` as a pass/fail badge, not a number in a table.
-
-## Two more routes now live
-
-- `/api/calibration` — reliability curves and the sealed risk tiers, for the
-  predict screen. Read `ece_before` and `ece_after` per model.
-- `/api/train?arm=` — **server-sent events**, not JSON. Consume with
-  `EventSource`, not `fetch`. Every event carries `demo: true`, and the final
-  event carries `live_auroc` beside `cached_auroc`. Render both. A reduced demo
-  run must never be presented as the reported figure.
+- **Artifact keys are JSON floats.** `bandwidth.json` is keyed `"1.0"`, and
+  JS `String(1.0)` produces `"1"`, so a direct lookup silently misses. Match
+  numerically. This bit the bandwidth sweep and would bite any similar table.
+- **Non-finite floats break serialisation.** `abstain.py` writes `-inf`;
+  `artifacts.py` now maps non-finite floats to `null` at the read boundary.
+  `null` renders as a dash, which is true — do not substitute a number.
+- **Arm-scoped artifacts.** `robustness.json`, `abstention.json`,
+  `scaling.json` and `vqc.json` store a list of arms. The routes slice out the
+  requested arm and return `ready: false` if that arm was not run, rather than
+  showing another arm's numbers under the wrong label.

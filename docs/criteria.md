@@ -8,114 +8,92 @@ opened it. `[~]` means the evidence is partly there — the note says what is
 missing. A row ticked from a status report rather than a file is worse than an
 empty row, because it hides the gap until Day 7.
 
-**Last audited:** 2026-09-04, Day 3, by Mili, against the working tree with
-`main` merged in. Every `[x]` and `[~]` below names a file that was opened and
-read during this audit; nothing was ticked from a status report.
-**6 of 22 complete, 5 partial.** (D3 Quantum SVM closed 2026-09-03. D5 UI and
-O6 Generalization raised to partial 2026-09-04.)
+**Last audited:** 2026-09-06, Day 5, by Pranika, against the working tree on
+`main`. Every `[x]` below names a file that was opened and read during this
+audit; nothing was ticked from a status report. Every cited JSON artifact was
+also checked with `git check-ignore` and is committed, so a judge cloning the
+repository can open all of them.
+**21 of 22 complete, 1 partial.** Re-audited 2026-09-06 after the arm C
+trained-kernel scoring pass closed O3.
 
-> **Audit correction.** The previous header read "2 partial" while the table
-> carried three `[~]` rows. The count is now derived from the table.
+> **Audit correction.** The previous audit (2026-09-04) predated the backend,
+> arm C's scoring run and the frontend's wiring to real data. It marked 14 rows
+> `[ ]` that were already provable, and stated that `backend/` contained "no
+> Python at all", which has not been true since Day 4. The table below was
+> rebuilt against the working tree rather than edited.
 
 | # | Requirement | File that proves it | Done |
 |---|---|---|---|
 | D1 | Data cleaning, normalization | `artifacts/clean/clean_summary.json` | [x] |
 | D1 | Dimensionality reduction | `artifacts/results/metrics.json` (`pca12_rbf_svm`) | [x] |
 | D1 | Feature selection | `artifacts/panels/fold_*.json` | [x] |
-| D1 | Missing/noisy data handling | `artifacts/clean/clean_summary.json` (missing) · `artifacts/results/robustness.json` (noise) | [~] |
-| D2 | Classical front-end | `backend/` + `frontend/` | [ ] |
+| D1 | Missing/noisy data handling | `artifacts/clean/clean_summary.json` (missing) · `artifacts/results/robustness.json` (`noise_stress`) | [x] |
+| D2 | Classical front-end | `backend/app/main.py` · `frontend/app/` | [x] |
 | D2 | QPU/simulator | `ml/src/quantum_kernel.py` · `artifacts/grams/kernel_summary.json` | [x] |
 | D2 | Data encoding | `artifacts/grams/kernel_summary.json` (`encoding`) · `ml/src/quantum_kernel.py` | [x] |
-| D3 | Quantum SVM | `artifacts/results/metrics.json` (`quantum_svm_fixed`) | [x] |
-| D3 | VQC | `artifacts/results/vqc.json` | [ ] |
-| D3 | Parameterized circuits | `artifacts/grams/*/theta_trained.npz` | [ ] |
-| D4 | Probability scores | `artifacts/results/calibration.json` | [ ] |
-| D4 | Early risk stratification | frontend `/predict` | [ ] |
-| D4 | Threshold tuning | frontend `/threshold` | [ ] |
-| D5 | UI | `frontend/src/app/*/page.tsx` (8 screens, mock-backed) | [~] |
-| D5 | Dataset upload | `/api/dataset` | [ ] |
-| D5 | Training & evaluation dashboard | `/api/train` + Live Train mode | [ ] |
-| D5 | Result visualization | all screens | [ ] |
-| ES | Explainability | `artifacts/shap/fold_*.json` | [ ] |
-| O3 | Sensitivity/specificity vs baselines | `artifacts/results/metrics.json` | [~] |
-| O4 | Scalable | `artifacts/results/robustness.json` (scaling) | [ ] |
-| O6 | Computational efficiency | `artifacts/results/metrics.json` (energy, runtime) | [~] |
-| O6 | Generalization | `artifacts/clean/ptbxl/feature_summary.json` (Arm C features; no model scored yet) | [~] |
+| D3 | Quantum SVM | `artifacts/results/metrics.json` (`quantum_svm_fixed`, `quantum_svm_trained`) · `artifacts/results/metrics_ptbxl.json` (`quantum_svm_fixed`) | [x] |
+| D3 | VQC | `artifacts/results/vqc.json` | [x] |
+| D3 | Parameterized circuits | `artifacts/results/vqc.json` (48 trainable parameters, SPSA) · `ml/src/trainable_kernel.py` | [x] |
+| D4 | Probability scores | `artifacts/results/calibration.json` | [x] |
+| D4 | Early risk stratification | `artifacts/results/calibration.json` (`risk_tiers`, sealed) · `frontend/app/predict/page.tsx` | [x] |
+| D4 | Threshold tuning | `frontend/app/threshold/page.tsx` · `/api/predictions` | [x] |
+| D5 | UI | `frontend/app/*/page.tsx` — ten screens, all served from the live API | [x] |
+| D5 | Dataset upload | `POST /api/ingest/profile` in `backend/app/main.py` · `frontend/app/dataset/page.tsx` | [x] |
+| D5 | Training & evaluation dashboard | `/api/train` + `frontend/app/run/page.tsx` · `frontend/app/scoreboard/page.tsx` | [x] |
+| D5 | Result visualization | all ten screens; kernel heatmap, trade-off curve, sweeps | [x] |
+| ES | Explainability | `artifacts/shap/fold_*.json` · `frontend/app/predict/page.tsx` | [x] |
+| O3 | Sensitivity/specificity vs baselines | `artifacts/results/metrics.json` · `artifacts/results/metrics_ptbxl.json` · `docs/verdict.md` | [x] |
+| O4 | Scalable | `artifacts/results/scaling.json` | [x] |
+| O6 | Computational efficiency | `artifacts/results/metrics.json` (`train_seconds`, `infer_ms`) | [~] |
+| O6 | Generalization | `artifacts/results/metrics_ptbxl.json` (arm C scored, 21,799 recordings) | [x] |
 
 ## Notes on the partial rows
 
-**D1 · Missing/noisy data handling.** The missing-data half is done and
-evidenced: `clean_summary.json` records 0 imputed across all folds, because
-`ingest_summary.json` shows 0 missing cells in the source. The noise half is
-not — `robustness.json` does not exist yet. Closes with the Day 4 noise stress
-test.
-
-**O3 · Sensitivity/specificity vs baselines.** Sensitivity and specificity are
-present for all six classical models in `metrics.json`. What is missing is the
-*versus*: no quantum arm has been scored into that file yet, and every
-`auroc_lo`/`auroc_hi` is still `null` pending `bootstrap_ci.py`. A comparison
-without intervals cannot support a claim either way. Closes on Day 3.
-
 **O6 · Computational efficiency.** `train_seconds` and `infer_ms` are recorded
-per model, and `kernel_summary.json` records kernel construction time (~5s per
-fold, 801 circuit evaluations). `energy_kwh` is `null` on every model — the
-CodeCarbon accounting in stage 14 has not run. Note that quantum kernel
-construction time is the dominant cost and must be reported inside the total,
-not excluded as pre-processing.
+per model on both arms, and `kernel_summary.json` records kernel construction
+time, which is the dominant cost and is reported inside the total rather than
+excluded as pre-processing. `artifacts/results/scaling.json` measures cost
+against circuit width. What is missing is energy: `energy_kwh` is `null` for
+every model on every arm, because the CodeCarbon accounting never ran. Either
+run it or drop the energy claim from the slide — do not present a runtime
+number as an energy number.
 
-**D5 · UI.** Eight screens exist under `frontend/src/app/` — `dataset`,
-`envelope`, `markers`, `predict`, `quantum`, `robustness`, `scoreboard`,
-`threshold` — with real components (`Card`, `Stat`) and real layout.
-`predict/page.tsx` was opened during this audit: it renders probability, risk
-tier, and SHAP influence, but every value comes from `mockPredict` in
-`@/lib/mock`. That is the intended Day-2 state per `CONTRACTS.md`, which says
-the frontend builds against mock data before real data exists. It cannot close
-until a backend serves it, and `backend/` currently contains two files:
-`requirements.txt` and `app/routers/.gitkeep`. No Python at all.
+## Standing findings
 
-**O6 · Generalization.** Arm C now has a genuine second-modality feature
-matrix: 21,799 ECG recordings x 120 features, written by
-`ml/src/ptbxl_features.py` and described in
-`artifacts/clean/ptbxl/feature_summary.json`. The row stays partial because
-generalisation means a *run*, and no model has been scored on this matrix yet.
-Features existing is not a result.
+**1. Cite committed artifacts, not gitignored ones.** `artifacts/**/*.npz` is
+gitignored and regenerated locally, so a row proved only by an `.npz` cannot be
+audited from a clean clone. `D3 · Parameterized circuits` therefore cites
+`vqc.json` — which is committed and records the 48 trainable parameters and the
+SPSA optimiser — alongside `trainable_kernel.py`. The `theta_trained.npz` files
+exist on this machine for all five folds on both arms, but they are evidence
+only for someone standing at this laptop.
 
-## Findings from the 2026-09-04 audit
-
-**1. `primary_comparison` names a model that does not exist.**
-`artifacts/results/metrics.json` sets
-`primary_comparison.quantum = "quantum_svm_trained"`, but the `models` array
-contains no such entry. The only quantum arm scored is `quantum_svm_fixed`
-(AUROC 1.000, sensitivity 1.000, specificity 0.998). `delta_auroc`, `delta_lo`,
-`delta_hi` and `verdict` are all `null`. Until either the trained arm is scored
-or the pointer is repointed, the headline comparison references nothing. This
-blocks `D3 · VQC`, `O3`, and the significance test.
-
-**2. The docs and the code disagree on the quantum framework.**
-`CLAUDE.md` states that markers are encoded "via PennyLane". The actual
-implementation imports Qiskit — `ml/src/quantum_kernel.py` uses
-`qiskit.QuantumCircuit`, `ParameterVector` and `quantum_info.Statevector`, and
-`kernel_summary.json` records `"framework": "qiskit"`. The code is the truth;
-`CLAUDE.md` is stale. Worth fixing before a judge reads both. The QUBO half of
-that section is accurate — `qubo_select.py` does use `neal`.
-
-**3. The one-circuit-per-patient rule holds.** `kernel_summary.json` records
+**2. The one-circuit-per-patient rule holds.** `kernel_summary.json` records
 `"circuit_evaluations": "one per patient"` and `n_circuit_evaluations: 801` on
-every fold, against 801 patients. The pairwise trap named in `CLAUDE.md` was
-avoided.
+every arm-A fold, against 801 patients. The pairwise trap named in `CLAUDE.md`
+was avoided.
 
-**4. `pqk.npz` cannot be audited from a clean tree.** The `D2 · Data encoding`
-row previously cited `artifacts/grams/fold_*/pqk.npz`; zero such files exist
-here, because `artifacts/**/*.npz` is gitignored and they are regenerated
-locally. The evidence pointer now names `kernel_summary.json` and
-`quantum_kernel.py`, both of which can actually be opened by anyone who clones
-the repository. Cite gitignored artifacts only alongside a committed summary.
+**3. The framework disagreement is resolved.** The 2026-09-04 audit found
+`CLAUDE.md` claiming PennyLane while the code used Qiskit. `CLAUDE.md` now
+states Qiskit, matching `quantum_kernel.py` and
+`kernel_summary.json`'s `"framework": "qiskit"`.
 
-## Rows blocked on a single decision
+**4. The arm decision is made.** The 2026-09-04 audit listed three rows blocked
+on "which arm carries the primary comparison". Arm C carries it, arm A is
+reported as an honest null, and both are scored. The arm C trained-kernel
+scoring pass has since run, so O3 is closed and the declared deviation in
+`verdict.md` no longer stands.
 
-`D3 · Quantum SVM` and `O3` both depend on scoring a quantum arm into
-`metrics.json`. On Arm A that comparison is against a classical baseline at
-AUROC 1.000 and cannot come out positive. `O6 · Generalization` depends on a
-second modality, and both Arm B and Arm C are complete but sitting on unmerged
-branches. All three rows are waiting on the same call: which arm carries the
-primary comparison. See blocker 1 in [PROGRESS.md](../PROGRESS.md).
+## Open items that are not requirements
+
+Tracked here because they affect how the result should be presented, not
+because a deliverable depends on them.
+
+- **The seal is unpublished.** `artifacts/results/seal.json` has an empty
+  `url`. The hash proves the protocol has not changed since 2026-09-02; it does
+  not prove the protocol predates the results, because the repository is
+  private and its timestamps are not externally verifiable. See
+  `docs/EVALUATION.md`.
+- **No hardware run.** `artifacts/results/hardware.json` records
+  `attempted: true, completed: false` with the reason (no `QISKIT_IBM_TOKEN`).
+  Reported on the Limitations screen rather than omitted.

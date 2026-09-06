@@ -1,0 +1,68 @@
+{
+  "arm": "B",
+  "dataset": "Parkinson's voice recordings",
+  "n_layers": 2,
+  "n_qubits": 12,
+  "n_parameters": 48,
+  "optimiser": "SPSA, 60 steps",
+  "objective": "kernel-target alignment",
+  "align_rows": 160,
+  "fitted_on": "training rows only; no cap on this arm",
+  "theta_init": "zeros -- reproduces the fixed kernel exactly",
+  "n_circuit_evaluations_note": "counts the FINAL kernel rebuild only, not SPSA's search",
+  "bandwidth_c": 0.2,
+  "seed": 42,
+  "mean_alignment_gain": 0.003344523632689428,
+  "folds": [
+    {
+      "fold": 0,
+      "alignment_before": 0.300983963905647,
+      "alignment_after": 0.30492146420649496,
+      "alignment_gain": 0.00393750030084794,
+      "gamma": 1.822911565548231,
+      "seconds": 211.65950966699165,
+      "n_circuit_evaluations": 756,
+      "active_projection_dims": 36
+    },
+    {
+      "fold": 1,
+      "alignment_before": 0.21269862044652837,
+      "alignment_after": 0.21445751740520777,
+      "alignment_gain": 0.0017588969586793957,
+      "gamma": 1.6840400088079965,
+      "seconds": 187.19668666701182,
+      "n_circuit_evaluations": 756,
+      "active_projection_dims": 36
+    },
+    {
+      "fold": 2,
+      "alignment_before": 0.3213517386082216,
+      "alignment_after": 0.32658202344312465,
+      "alignment_gain": 0.005230284834903065,
+      "gamma": 1.701259488452799,
+      "seconds": 180.39518241601763,
+      "n_circuit_evaluations": 756,
+      "active_projection_dims": 36
+    },
+    {
+      "fold": 3,
+      "alignment_before": 0.4319074121943207,
+      "alignment_after": 0.4353682926816653,
+      "alignment_gain": 0.0034608804873446086,
+      "gamma": 2.093355338108469,
+      "seconds": 174.7695411670138,
+      "n_circuit_evaluations": 756,
+      "active_projection_dims": 36
+    },
+    {
+      "fold": 4,
+      "alignment_before": 0.2846192648334676,
+      "alignment_after": 0.28695432041513974,
+      "alignment_gain": 0.0023350555816721297,
+      "gamma": 1.776877032369492,
+      "seconds": 215.22650820901617,
+      "n_circuit_evaluations": 756,
+      "active_projection_dims": 36
+    }
+  ]
+}

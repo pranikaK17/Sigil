@@ -47,6 +47,7 @@ from bootstrap_ci import CI_PERCENTILES, N_BOOTSTRAP, paired_indices
 
 ARMS = [
     ("metrics.json", "preds_", "A", "gene expression (TCGA)"),
+    ("metrics_parkinsons.json", "parkinsons_preds_", "B", "Parkinson's voice"),
     ("metrics_ptbxl.json", "ptbxl_preds_", "C", "PTB-XL ECG"),
 ]
 

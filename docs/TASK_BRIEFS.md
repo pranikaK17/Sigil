@@ -1,5 +1,13 @@
 # Day 3 task briefs
 
+> **Historical record — written 2026-09-03, do not read as current state.**
+> These briefs describe the repository as it stood on Day 3. Since then the
+> backend was built, both dataset arms were merged, and the frontend was wired
+> to real data — so statements here like "the backend does not exist" and
+> "everything runs on mock data" are no longer true. For current state see
+> [PROGRESS.md](../PROGRESS.md) and [criteria.md](criteria.md). Kept because it
+> records what each member was actually asked to do.
+
 **How to use this.** Find your name. Copy the fenced block into your AI
 assistant, in a session opened **inside the repository**. The block is written
 to be self-contained — it names the files, the rules and the traps, so the
@@ -398,13 +406,15 @@ Two of these were blocking people. Both are done as of 2026-09-03.
 Still with the lead: `bootstrap_ci.py` (every CI in `metrics.json` is `null`)
 and the backend application.
 
-**One consequence everybody should know.** The sealed `primary_comparison`
-names `quantum_svm_trained`, which needs a trainable circuit nobody has
-written. `quantum_svm.py` deliberately refuses to score the fixed arm under
-the trained name. So if the trainable circuit stays cut, we cannot compute our
-own pre-registered comparison, and that is a **declared deviation** to be
-stated in `docs/verdict.md` and on the slide — never hidden by renaming a row.
-`commitment/protocol.yaml` is not edited either way.
+**One consequence everybody should know — since resolved, but the principle
+stands.** The sealed `primary_comparison` names `quantum_svm_trained`, which
+needs a trainable circuit. While that circuit was cut, `quantum_svm.py`
+deliberately refused to score the fixed arm under the trained name: a
+pre-registered comparison we cannot compute is a **declared deviation** to be
+stated in `docs/verdict.md` and on the slide, never hidden by renaming a row.
+The circuit was later written and both arms are scored under their own names
+(2026-09-06), so no deviation is outstanding. `commitment/protocol.yaml` was
+not edited at any point, and would not have been either way.
 
 ---
 

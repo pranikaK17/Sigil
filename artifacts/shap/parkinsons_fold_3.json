@@ -1,0 +1,848 @@
+{
+  "arm": "B",
+  "fold": 3,
+  "model": "random_forest",
+  "explainer": "shap.TreeExplainer (interventional)",
+  "background": "100 TRAINING rows, seed 45",
+  "n_markers": 12,
+  "markers": [
+    "ppq5Jitter",
+    "mean_MFCC_2nd_coef",
+    "std_delta_log_energy",
+    "std_6th_delta_delta",
+    "app_entropy_shannon_1_coef",
+    "app_det_TKEO_mean_1_coef",
+    "tqwt_energy_dec_7",
+    "tqwt_energy_dec_11",
+    "tqwt_entropy_shannon_dec_11",
+    "tqwt_TKEO_mean_dec_12",
+    "tqwt_TKEO_std_dec_6",
+    "tqwt_TKEO_std_dec_12"
+  ],
+  "ranking": [
+    {
+      "marker": "tqwt_entropy_shannon_dec_11",
+      "mean_abs_shap": 0.04915698276336981,
+      "mean_signed_shap": -0.0020946468791062196
+    },
+    {
+      "marker": "app_entropy_shannon_1_coef",
+      "mean_abs_shap": 0.038487993789472964,
+      "mean_signed_shap": -0.006510084210299735
+    },
+    {
+      "marker": "mean_MFCC_2nd_coef",
+      "mean_abs_shap": 0.034206161141135685,
+      "mean_signed_shap": -0.015040657228201554
+    },
+    {
+      "marker": "std_delta_log_energy",
+      "mean_abs_shap": 0.031049102316598687,
+      "mean_signed_shap": -0.009653320043682015
+    },
+    {
+      "marker": "std_6th_delta_delta",
+      "mean_abs_shap": 0.02900998481710963,
+      "mean_signed_shap": 0.0005221355660285102
+    },
+    {
+      "marker": "tqwt_energy_dec_11",
+      "mean_abs_shap": 0.02854566847361025,
+      "mean_signed_shap": 0.0009798760159640102
+    },
+    {
+      "marker": "tqwt_TKEO_std_dec_12",
+      "mean_abs_shap": 0.027365556336868845,
+      "mean_signed_shap": 0.0005775092881203814
+    },
+    {
+      "marker": "app_det_TKEO_mean_1_coef",
+      "mean_abs_shap": 0.022685932157798565,
+      "mean_signed_shap": 0.0006252331403884461
+    },
+    {
+      "marker": "tqwt_TKEO_mean_dec_12",
+      "mean_abs_shap": 0.022337934855205962,
+      "mean_signed_shap": -0.0010624269754709985
+    },
+    {
+      "marker": "ppq5Jitter",
+      "mean_abs_shap": 0.017310141631227675,
+      "mean_signed_shap": -0.0032484144237535017
+    },
+    {
+      "marker": "tqwt_energy_dec_7",
+      "mean_abs_shap": 0.0139161620677628,
+      "mean_signed_shap": 0.0024530546193404913
+    },
+    {
+      "marker": "tqwt_TKEO_std_dec_6",
+      "mean_abs_shap": 0.012383103501711162,
+      "mean_signed_shap": 0.00820174029973498
+    }
+  ],
+  "patients": [
+    {
+      "test_row": 102,
+      "label": 1,
+      "predicted": 0.9833333333333333,
+      "contributions": {
+        "ppq5Jitter": 0.018076257067659755,
+        "mean_MFCC_2nd_coef": 0.012173056045594422,
+        "std_delta_log_energy": 0.02250537087241355,
+        "std_6th_delta_delta": 0.04520559622835208,
+        "app_entropy_shannon_1_coef": 0.0014492858126322972,
+        "app_det_TKEO_mean_1_coef": -0.0011082143088060547,
+        "tqwt_energy_dec_7": 0.004106732924610696,
+        "tqwt_energy_dec_11": 0.020870992729815043,
+        "tqwt_entropy_shannon_dec_11": 0.03732437925904378,
+        "tqwt_TKEO_mean_dec_12": 0.0019228970297717751,
+        "tqwt_TKEO_std_dec_6": 0.013196878662256495,
+        "tqwt_TKEO_std_dec_12": 0.018110106426029234
+      }
+    },
+    {
+      "test_row": 19,
+      "label": 0,
+      "predicted": 0.63,
+      "contributions": {
+        "ppq5Jitter": -0.03584182624665118,
+        "mean_MFCC_2nd_coef": 0.008001164350989711,
+        "std_delta_log_energy": -0.11113308493275326,
+        "std_6th_delta_delta": -0.006996481524583942,
+        "app_entropy_shannon_1_coef": -0.02784720959216429,
+        "app_det_TKEO_mean_1_coef": -0.061180940609729076,
+        "tqwt_energy_dec_7": 0.018819921108106426,
+        "tqwt_energy_dec_11": -0.03161330763940896,
+        "tqwt_entropy_shannon_dec_11": 0.04601497468593152,
+        "tqwt_TKEO_mean_dec_12": 0.00873408762553936,
+        "tqwt_TKEO_std_dec_6": 0.019811825893953028,
+        "tqwt_TKEO_std_dec_12": 0.013730873443632845
+      }
+    },
+    {
+      "test_row": 26,
+      "label": 0,
+      "predicted": 0.77,
+      "contributions": {
+        "ppq5Jitter": 0.007896098107257785,
+        "mean_MFCC_2nd_coef": -0.006039748712228174,
+        "std_delta_log_energy": -0.15665333746304896,
+        "std_6th_delta_delta": -0.006154947135200928,
+        "app_entropy_shannon_1_coef": 0.01633095285629679,
+        "app_det_TKEO_mean_1_coef": 0.003016243528609266,
+        "tqwt_energy_dec_7": 0.0028209524863905245,
+        "tqwt_energy_dec_11": 0.027228095964755995,
+        "tqwt_entropy_shannon_dec_11": 0.034098770664622864,
+        "tqwt_TKEO_mean_dec_12": 0.026005027148003138,
+        "tqwt_TKEO_std_dec_6": 0.01740587347908786,
+        "tqwt_TKEO_std_dec_12": 0.014546018914943488
+      }
+    },
+    {
+      "test_row": 17,
+      "label": 1,
+      "predicted": 0.5966666666666667,
+      "contributions": {
+        "ppq5Jitter": -0.01738845273026527,
+        "mean_MFCC_2nd_coef": 0.026594564162278404,
+        "std_delta_log_energy": -0.011209246241951404,
+        "std_6th_delta_delta": -0.011944047789620526,
+        "app_entropy_shannon_1_coef": -0.17589194930680604,
+        "app_det_TKEO_mean_1_coef": -0.04368492196232182,
+        "tqwt_energy_dec_7": 0.02929472292147693,
+        "tqwt_energy_dec_11": 0.01555015912811541,
+        "tqwt_entropy_shannon_dec_11": -0.03937150893247235,
+        "tqwt_TKEO_mean_dec_12": 0.01584162736333383,
+        "tqwt_TKEO_std_dec_6": 0.005379563649239571,
+        "tqwt_TKEO_std_dec_12": 0.013996151208466472
+      }
+    },
+    {
+      "test_row": 73,
+      "label": 0,
+      "predicted": 0.03,
+      "contributions": {
+        "ppq5Jitter": -0.027447011516333077,
+        "mean_MFCC_2nd_coef": -0.08938794015786698,
+        "std_delta_log_energy": -0.006335780435838387,
+        "std_6th_delta_delta": -0.03146743441601757,
+        "app_entropy_shannon_1_coef": -0.0879935478162497,
+        "app_det_TKEO_mean_1_coef": -0.04838975030561414,
+        "tqwt_energy_dec_7": -0.032039101402287995,
+        "tqwt_energy_dec_11": -0.09465559860012945,
+        "tqwt_entropy_shannon_dec_11": -0.15776185631016232,
+        "tqwt_TKEO_mean_dec_12": -0.07842099432025862,
+        "tqwt_TKEO_std_dec_6": -0.017327302113044424,
+        "tqwt_TKEO_std_dec_12": -0.08827370648321448
+      }
+    },
+    {
+      "test_row": 46,
+      "label": 1,
+      "predicted": 0.9166666666666666,
+      "contributions": {
+        "ppq5Jitter": 0.010994656363909599,
+        "mean_MFCC_2nd_coef": 0.026734140938160636,
+        "std_delta_log_energy": 0.02742804299040472,
+        "std_6th_delta_delta": -0.005865052883700627,
+        "app_entropy_shannon_1_coef": 0.024091283742764064,
+        "app_det_TKEO_mean_1_coef": 0.01785505339820702,
+        "tqwt_energy_dec_7": -0.010906971141712346,
+        "tqwt_energy_dec_11": 0.01900695825825096,
+        "tqwt_entropy_shannon_dec_11": -0.008103584784403211,
+        "tqwt_TKEO_mean_dec_12": 0.025348082697264546,
+        "tqwt_TKEO_std_dec_6": -0.022319537621824564,
+        "tqwt_TKEO_std_dec_12": 0.022903598517732462
+      }
+    },
+    {
+      "test_row": 14,
+      "label": 1,
+      "predicted": 0.97,
+      "contributions": {
+        "ppq5Jitter": -0.008576521350914846,
+        "mean_MFCC_2nd_coef": 0.0161856750449806,
+        "std_delta_log_energy": 0.008836190691263256,
+        "std_6th_delta_delta": -0.0027051058040615315,
+        "app_entropy_shannon_1_coef": 0.03719042421676932,
+        "app_det_TKEO_mean_1_coef": 0.026232527088268398,
+        "tqwt_energy_dec_7": -0.00792370390015094,
+        "tqwt_energy_dec_11": 0.032743373903904284,
+        "tqwt_entropy_shannon_dec_11": 0.04390448525660759,
+        "tqwt_TKEO_mean_dec_12": 0.00957920664978701,
+        "tqwt_TKEO_std_dec_6": 0.006020820255598664,
+        "tqwt_TKEO_std_dec_12": 0.01901263284545166
+      }
+    },
+    {
+      "test_row": 29,
+      "label": 0,
+      "predicted": 0.36666666666666664,
+      "contributions": {
+        "ppq5Jitter": -0.008329021339159226,
+        "mean_MFCC_2nd_coef": -0.09983435522030959,
+        "std_delta_log_energy": -0.0032019179889357474,
+        "std_6th_delta_delta": 0.0018223544709690032,
+        "app_entropy_shannon_1_coef": 0.01141472248984428,
+        "app_det_TKEO_mean_1_coef": 0.01623291043093559,
+        "tqwt_energy_dec_7": -0.028473995519498203,
+        "tqwt_energy_dec_11": -0.03429292422031722,
+        "tqwt_entropy_shannon_dec_11": -0.08803161597124927,
+        "tqwt_TKEO_mean_dec_12": -0.0910455451357484,
+        "tqwt_TKEO_std_dec_6": 0.01520062203244379,
+        "tqwt_TKEO_std_dec_12": -0.1142945798535402
+      }
+    },
+    {
+      "test_row": 126,
+      "label": 1,
+      "predicted": 0.33666666666666667,
+      "contributions": {
+        "ppq5Jitter": 0.011198055876984653,
+        "mean_MFCC_2nd_coef": -0.1055456118697657,
+        "std_delta_log_energy": 0.018480106261204127,
+        "std_6th_delta_delta": -0.026363624875466486,
+        "app_entropy_shannon_1_coef": 0.008521627130876367,
+        "app_det_TKEO_mean_1_coef": 0.01267586011739695,
+        "tqwt_energy_dec_7": -0.029306680692143344,
+        "tqwt_energy_dec_11": -0.03250541092684216,
+        "tqwt_entropy_shannon_dec_11": -0.0835999360112146,
+        "tqwt_TKEO_mean_dec_12": -0.09655267472189735,
+        "tqwt_TKEO_std_dec_6": -0.00731900816095731,
+        "tqwt_TKEO_std_dec_12": -0.12251604832095836
+      }
+    },
+    {
+      "test_row": 36,
+      "label": 1,
+      "predicted": 0.9433333333333334,
+      "contributions": {
+        "ppq5Jitter": -0.004356322782805364,
+        "mean_MFCC_2nd_coef": 0.020717923860311203,
+        "std_delta_log_energy": 0.011548823064485987,
+        "std_6th_delta_delta": 0.006313452614858761,
+        "app_entropy_shannon_1_coef": -0.006289365307402477,
+        "app_det_TKEO_mean_1_coef": 0.01771384969815699,
+        "tqwt_energy_dec_7": 0.026217685851943315,
+        "tqwt_energy_dec_11": 0.005535106000534143,
+        "tqwt_entropy_shannon_dec_11": 0.038721429564138814,
+        "tqwt_TKEO_mean_dec_12": 0.011332407768668418,
+        "tqwt_TKEO_std_dec_6": 0.015623333748035293,
+        "tqwt_TKEO_std_dec_12": 0.01075501354993321
+      }
+    },
+    {
+      "test_row": 108,
+      "label": 1,
+      "predicted": 0.97,
+      "contributions": {
+        "ppq5Jitter": 0.018492315316416354,
+        "mean_MFCC_2nd_coef": 0.013730291449192009,
+        "std_delta_log_energy": 0.012789656438017119,
+        "std_6th_delta_delta": 0.0023766271492604574,
+        "app_entropy_shannon_1_coef": -0.00011447077553384588,
+        "app_det_TKEO_mean_1_coef": 0.007951243660972978,
+        "tqwt_energy_dec_7": 0.006415198582926678,
+        "tqwt_energy_dec_11": 0.030451164847372637,
+        "tqwt_entropy_shannon_dec_11": 0.05461017335346696,
+        "tqwt_TKEO_mean_dec_12": 0.00779310878770957,
+        "tqwt_TKEO_std_dec_6": 0.0006638624726292619,
+        "tqwt_TKEO_std_dec_12": 0.025340834085127426
+      }
+    },
+    {
+      "test_row": 138,
+      "label": 1,
+      "predicted": 0.88,
+      "contributions": {
+        "ppq5Jitter": -0.002064312143402276,
+        "mean_MFCC_2nd_coef": 0.024257183226100095,
+        "std_delta_log_energy": -0.018969008341291557,
+        "std_6th_delta_delta": -0.04272258051515564,
+        "app_entropy_shannon_1_coef": 0.02294042397566045,
+        "app_det_TKEO_mean_1_coef": 0.0033526191819419184,
+        "tqwt_energy_dec_7": 0.02180395555868927,
+        "tqwt_energy_dec_11": -0.021254206894500385,
+        "tqwt_entropy_shannon_dec_11": 0.047825040869383884,
+        "tqwt_TKEO_mean_dec_12": 0.014504577221532599,
+        "tqwt_TKEO_std_dec_6": 0.021847447643262966,
+        "tqwt_TKEO_std_dec_12": 0.018978862993153597
+      }
+    },
+    {
+      "test_row": 70,
+      "label": 1,
+      "predicted": 0.9433333333333334,
+      "contributions": {
+        "ppq5Jitter": 0.00570126997301486,
+        "mean_MFCC_2nd_coef": 0.016681865632799598,
+        "std_delta_log_energy": 0.009949762223404832,
+        "std_6th_delta_delta": -0.0008880157435032743,
+        "app_entropy_shannon_1_coef": 0.03515888978861767,
+        "app_det_TKEO_mean_1_coef": 0.02978658808293403,
+        "tqwt_energy_dec_7": 0.015669325756716715,
+        "tqwt_energy_dec_11": 0.02458174678266005,
+        "tqwt_entropy_shannon_dec_11": -0.039675715300400045,
+        "tqwt_TKEO_mean_dec_12": 0.029082659387077003,
+        "tqwt_TKEO_std_dec_6": 0.017230436995569108,
+        "tqwt_TKEO_std_dec_12": 0.010554524068656973
+      }
+    },
+    {
+      "test_row": 28,
+      "label": 0,
+      "predicted": 0.9366666666666666,
+      "contributions": {
+        "ppq5Jitter": 0.020308413263901457,
+        "mean_MFCC_2nd_coef": -0.006428333388394094,
+        "std_delta_log_energy": 0.003569444621571165,
+        "std_6th_delta_delta": 0.026846032136636496,
+        "app_entropy_shannon_1_coef": 0.0337885722822648,
+        "app_det_TKEO_mean_1_coef": 0.01907214336657489,
+        "tqwt_energy_dec_7": 0.002996111262209524,
+        "tqwt_energy_dec_11": 0.021563810135448877,
+        "tqwt_entropy_shannon_dec_11": -0.020771984564489684,
+        "tqwt_TKEO_mean_dec_12": 0.01858500038395505,
+        "tqwt_TKEO_std_dec_6": 0.020336190996422376,
+        "tqwt_TKEO_std_dec_12": 0.007301270026073325
+      }
+    },
+    {
+      "test_row": 66,
+      "label": 1,
+      "predicted": 0.9433333333333334,
+      "contributions": {
+        "ppq5Jitter": -0.012563531973792124,
+        "mean_MFCC_2nd_coef": -0.011491190597062086,
+        "std_delta_log_energy": 0.02102884971371168,
+        "std_6th_delta_delta": 0.047869445448241094,
+        "app_entropy_shannon_1_coef": -0.02962055629795941,
+        "app_det_TKEO_mean_1_coef": 0.0074725399288035985,
+        "tqwt_energy_dec_7": 0.0291419054582002,
+        "tqwt_energy_dec_11": 0.010670873344415667,
+        "tqwt_entropy_shannon_dec_11": 0.04346575503735039,
+        "tqwt_TKEO_mean_dec_12": 0.014591190842311334,
+        "tqwt_TKEO_std_dec_6": 0.013436309915232415,
+        "tqwt_TKEO_std_dec_12": 0.01983174660063014
+      }
+    },
+    {
+      "test_row": 0,
+      "label": 1,
+      "predicted": 0.9633333333333334,
+      "contributions": {
+        "ppq5Jitter": 0.02059576770847343,
+        "mean_MFCC_2nd_coef": 0.02229199801609866,
+        "std_delta_log_energy": 0.020869061314560896,
+        "std_6th_delta_delta": 0.005354762155157004,
+        "app_entropy_shannon_1_coef": 0.02052616458309785,
+        "app_det_TKEO_mean_1_coef": -0.011787169776880546,
+        "tqwt_energy_dec_7": 0.016573809927931508,
+        "tqwt_energy_dec_11": -0.011461098136696818,
+        "tqwt_entropy_shannon_dec_11": 0.04435299057481643,
+        "tqwt_TKEO_mean_dec_12": 0.01254485498363465,
+        "tqwt_TKEO_std_dec_6": 0.011538823081064038,
+        "tqwt_TKEO_std_dec_12": 0.022433373683379613
+      }
+    },
+    {
+      "test_row": 134,
+      "label": 1,
+      "predicted": 0.9533333333333334,
+      "contributions": {
+        "ppq5Jitter": 0.01669452414036641,
+        "mean_MFCC_2nd_coef": 0.011114167163559613,
+        "std_delta_log_energy": 0.017780595765088947,
+        "std_6th_delta_delta": 0.04875980259315838,
+        "app_entropy_shannon_1_coef": 0.02598646891487988,
+        "app_det_TKEO_mean_1_coef": -0.006453690593743886,
+        "tqwt_energy_dec_7": 0.0027100266051456857,
+        "tqwt_energy_dec_11": 0.012136151230988617,
+        "tqwt_entropy_shannon_dec_11": 0.004146600826788927,
+        "tqwt_TKEO_mean_dec_12": 0.004089841478516974,
+        "tqwt_TKEO_std_dec_6": 0.014324061244969925,
+        "tqwt_TKEO_std_dec_12": 0.012544788857958337
+      }
+    },
+    {
+      "test_row": 56,
+      "label": 1,
+      "predicted": 0.87,
+      "contributions": {
+        "ppq5Jitter": 0.00638452397477522,
+        "mean_MFCC_2nd_coef": 0.02733674675999282,
+        "std_delta_log_energy": -0.013356389218424738,
+        "std_6th_delta_delta": -0.0021586904439027423,
+        "app_entropy_shannon_1_coef": 0.026203254683769047,
+        "app_det_TKEO_mean_1_coef": 0.01824654808628111,
+        "tqwt_energy_dec_7": -0.005881389001006028,
+        "tqwt_energy_dec_11": 0.010912539988239586,
+        "tqwt_entropy_shannon_dec_11": -0.026478889520585653,
+        "tqwt_TKEO_mean_dec_12": 0.02467246094111033,
+        "tqwt_TKEO_std_dec_6": -0.0056933334548830315,
+        "tqwt_TKEO_std_dec_12": 0.020312619604683276
+      }
+    },
+    {
+      "test_row": 51,
+      "label": 1,
+      "predicted": 0.97,
+      "contributions": {
+        "ppq5Jitter": 0.015387487033103752,
+        "mean_MFCC_2nd_coef": 0.012253981983985796,
+        "std_delta_log_energy": 0.026451733576950572,
+        "std_6th_delta_delta": 0.0386819585581361,
+        "app_entropy_shannon_1_coef": 0.0033057937777812183,
+        "app_det_TKEO_mean_1_coef": 0.001183068906166227,
+        "tqwt_energy_dec_7": 0.009646442048042445,
+        "tqwt_energy_dec_11": 0.02354104571390053,
+        "tqwt_entropy_shannon_dec_11": 0.013400609090076614,
+        "tqwt_TKEO_mean_dec_12": 0.0018926325003849342,
+        "tqwt_TKEO_std_dec_6": 0.019683492603744527,
+        "tqwt_TKEO_std_dec_12": 0.015071759798884159
+      }
+    },
+    {
+      "test_row": 106,
+      "label": 0,
+      "predicted": 0.2833333333333333,
+      "contributions": {
+        "ppq5Jitter": -0.007587685283715473,
+        "mean_MFCC_2nd_coef": -0.11415026806826972,
+        "std_delta_log_energy": -0.06969177438733823,
+        "std_6th_delta_delta": -0.02355279139663253,
+        "app_entropy_shannon_1_coef": 0.020737183047231156,
+        "app_det_TKEO_mean_1_coef": 0.013913783411653639,
+        "tqwt_energy_dec_7": -0.007313069104520764,
+        "tqwt_energy_dec_11": -0.09516812451478472,
+        "tqwt_entropy_shannon_dec_11": -0.13170262275001732,
+        "tqwt_TKEO_mean_dec_12": -0.009713254215685084,
+        "tqwt_TKEO_std_dec_6": -0.005558478998145802,
+        "tqwt_TKEO_std_dec_12": -0.0763795790457334
+      }
+    },
+    {
+      "test_row": 148,
+      "label": 0,
+      "predicted": 0.9733333333333334,
+      "contributions": {
+        "ppq5Jitter": 0.0387638899304693,
+        "mean_MFCC_2nd_coef": 0.013617685650287967,
+        "std_delta_log_energy": 0.020127037427992035,
+        "std_6th_delta_delta": -0.0010426189503959904,
+        "app_entropy_shannon_1_coef": -0.0019255024796348153,
+        "app_det_TKEO_mean_1_coef": -0.01962531786578438,
+        "tqwt_energy_dec_7": 0.010081323030162822,
+        "tqwt_energy_dec_11": 0.023361945097567515,
+        "tqwt_entropy_shannon_dec_11": 0.048592699643231756,
+        "tqwt_TKEO_mean_dec_12": 0.007790952714785817,
+        "tqwt_TKEO_std_dec_6": 0.01937690526699953,
+        "tqwt_TKEO_std_dec_12": 0.024714339374158952
+      }
+    },
+    {
+      "test_row": 119,
+      "label": 1,
+      "predicted": 0.9866666666666667,
+      "contributions": {
+        "ppq5Jitter": -9.58988384809345e-06,
+        "mean_MFCC_2nd_coef": -0.013788717241022824,
+        "std_delta_log_energy": 0.025824974085771828,
+        "std_6th_delta_delta": 0.03822969656369423,
+        "app_entropy_shannon_1_coef": 0.022614167329056727,
+        "app_det_TKEO_mean_1_coef": 0.014072513583287219,
+        "tqwt_energy_dec_7": 0.010665278011465489,
+        "tqwt_energy_dec_11": 0.013737315217385913,
+        "tqwt_entropy_shannon_dec_11": 0.03869390308222137,
+        "tqwt_TKEO_mean_dec_12": 0.008923505538914469,
+        "tqwt_TKEO_std_dec_6": 0.017102579801658066,
+        "tqwt_TKEO_std_dec_12": 0.021101045538516702
+      }
+    },
+    {
+      "test_row": 117,
+      "label": 1,
+      "predicted": 0.9866666666666667,
+      "contributions": {
+        "ppq5Jitter": 0.0009959524682926712,
+        "mean_MFCC_2nd_coef": -0.014588611447543372,
+        "std_delta_log_energy": 0.011157976474059979,
+        "std_6th_delta_delta": 0.028038730717435102,
+        "app_entropy_shannon_1_coef": 0.027377064255233563,
+        "app_det_TKEO_mean_1_coef": 0.018159921091864817,
+        "tqwt_energy_dec_7": 0.011277381234513086,
+        "tqwt_energy_dec_11": 0.017198095695948722,
+        "tqwt_entropy_shannon_dec_11": 0.044777580450900134,
+        "tqwt_TKEO_mean_dec_12": 0.010983174837583647,
+        "tqwt_TKEO_std_dec_6": 0.017685992526776318,
+        "tqwt_TKEO_std_dec_12": 0.0241034133348694
+      }
+    },
+    {
+      "test_row": 22,
+      "label": 1,
+      "predicted": 0.7166666666666667,
+      "contributions": {
+        "ppq5Jitter": 0.0031315080585955003,
+        "mean_MFCC_2nd_coef": -0.10699242400227377,
+        "std_delta_log_energy": 0.035502818295117325,
+        "std_6th_delta_delta": -0.014789484397042543,
+        "app_entropy_shannon_1_coef": 0.0361367469266952,
+        "app_det_TKEO_mean_1_coef": 0.02484511968278639,
+        "tqwt_energy_dec_7": -0.01890535760947387,
+        "tqwt_energy_dec_11": -0.012005992326285195,
+        "tqwt_entropy_shannon_dec_11": -0.0495978980664222,
+        "tqwt_TKEO_mean_dec_12": 0.013593174933957926,
+        "tqwt_TKEO_std_dec_6": 0.006889047790282348,
+        "tqwt_TKEO_std_dec_12": 0.009359405030390917
+      }
+    },
+    {
+      "test_row": 141,
+      "label": 1,
+      "predicted": 0.8333333333333334,
+      "contributions": {
+        "ppq5Jitter": 0.012612791179763008,
+        "mean_MFCC_2nd_coef": 0.01848624398604443,
+        "std_delta_log_energy": -0.011444352106791485,
+        "std_6th_delta_delta": -0.09654768812370093,
+        "app_entropy_shannon_1_coef": 0.04107041111336912,
+        "app_det_TKEO_mean_1_coef": 0.035556826281936085,
+        "tqwt_energy_dec_7": -0.010983161616959478,
+        "tqwt_energy_dec_11": 0.02713707743242594,
+        "tqwt_entropy_shannon_dec_11": -0.007331217134014878,
+        "tqwt_TKEO_mean_dec_12": 0.01143794992963194,
+        "tqwt_TKEO_std_dec_6": 0.014004166996883213,
+        "tqwt_TKEO_std_dec_12": 0.00983428595631267
+      }
+    },
+    {
+      "test_row": 10,
+      "label": 1,
+      "predicted": 0.96,
+      "contributions": {
+        "ppq5Jitter": -0.007201190446776309,
+        "mean_MFCC_2nd_coef": 0.021638069617383734,
+        "std_delta_log_energy": 0.009308148463051112,
+        "std_6th_delta_delta": 0.047663612133719654,
+        "app_entropy_shannon_1_coef": 0.03516514653053491,
+        "app_det_TKEO_mean_1_coef": 0.026891468997173432,
+        "tqwt_energy_dec_7": 0.01763888934429815,
+        "tqwt_energy_dec_11": -0.00961613771822158,
+        "tqwt_entropy_shannon_dec_11": 0.012045251976305736,
+        "tqwt_TKEO_mean_dec_12": 0.0030462435554272816,
+        "tqwt_TKEO_std_dec_6": 0.015635463439393787,
+        "tqwt_TKEO_std_dec_12": -0.0017149601861819975
+      }
+    },
+    {
+      "test_row": 122,
+      "label": 1,
+      "predicted": 0.9966666666666667,
+      "contributions": {
+        "ppq5Jitter": -0.008836944565828161,
+        "mean_MFCC_2nd_coef": 0.016163214752596106,
+        "std_delta_log_energy": 0.018881428934046197,
+        "std_6th_delta_delta": 0.002625039857302909,
+        "app_entropy_shannon_1_coef": 0.02736273874348626,
+        "app_det_TKEO_mean_1_coef": 0.02138349258443668,
+        "tqwt_energy_dec_7": 0.00544236790134164,
+        "tqwt_energy_dec_11": 0.030381191263404616,
+        "tqwt_entropy_shannon_dec_11": 0.039394617379512054,
+        "tqwt_TKEO_mean_dec_12": 0.017702976653863514,
+        "tqwt_TKEO_std_dec_6": 0.013219061185172904,
+        "tqwt_TKEO_std_dec_12": 0.02344748740160867
+      }
+    },
+    {
+      "test_row": 78,
+      "label": 1,
+      "predicted": 0.99,
+      "contributions": {
+        "ppq5Jitter": 0.04617488219725601,
+        "mean_MFCC_2nd_coef": 0.014792262424725778,
+        "std_delta_log_energy": 0.008150502969974695,
+        "std_6th_delta_delta": 0.003886944688438234,
+        "app_entropy_shannon_1_coef": 0.002006666931874861,
+        "app_det_TKEO_mean_1_coef": -0.03281698487304311,
+        "tqwt_energy_dec_7": 0.013728214669836234,
+        "tqwt_energy_dec_11": 0.023512355194152405,
+        "tqwt_entropy_shannon_dec_11": 0.05708803069210262,
+        "tqwt_TKEO_mean_dec_12": 0.010150569211177754,
+        "tqwt_TKEO_std_dec_6": 0.02722240811263873,
+        "tqwt_TKEO_std_dec_12": 0.0266041542105404
+      }
+    },
+    {
+      "test_row": 32,
+      "label": 1,
+      "predicted": 0.8566666666666667,
+      "contributions": {
+        "ppq5Jitter": -0.05422714438593175,
+        "mean_MFCC_2nd_coef": 0.017296071941309492,
+        "std_delta_log_energy": -0.08492563719360988,
+        "std_6th_delta_delta": 0.023801111512220814,
+        "app_entropy_shannon_1_coef": 0.02849186576424472,
+        "app_det_TKEO_mean_1_coef": 0.0225802783380459,
+        "tqwt_energy_dec_7": -0.0007564285830630979,
+        "tqwt_energy_dec_11": 0.02801075473844321,
+        "tqwt_entropy_shannon_dec_11": 0.032317540432486566,
+        "tqwt_TKEO_mean_dec_12": 0.022225238680020992,
+        "tqwt_TKEO_std_dec_6": 0.010607897132740619,
+        "tqwt_TKEO_std_dec_12": 0.02174511962562974
+      }
+    },
+    {
+      "test_row": 107,
+      "label": 0,
+      "predicted": 0.4033333333333333,
+      "contributions": {
+        "ppq5Jitter": -0.008883611257115263,
+        "mean_MFCC_2nd_coef": -0.11772089007490649,
+        "std_delta_log_energy": -0.014018545235630881,
+        "std_6th_delta_delta": -0.013344061107400194,
+        "app_entropy_shannon_1_coef": 0.02291202436522326,
+        "app_det_TKEO_mean_1_coef": 0.020862844453558863,
+        "tqwt_energy_dec_7": -0.01733545028426306,
+        "tqwt_energy_dec_11": -0.10297509571344562,
+        "tqwt_entropy_shannon_dec_11": -0.13187696130215046,
+        "tqwt_TKEO_mean_dec_12": 0.002028637544317462,
+        "tqwt_TKEO_std_dec_6": -0.010526270137634129,
+        "tqwt_TKEO_std_dec_12": -0.015289299315254539
+      }
+    },
+    {
+      "test_row": 131,
+      "label": 0,
+      "predicted": 0.7366666666666667,
+      "contributions": {
+        "ppq5Jitter": -0.05854042473969457,
+        "mean_MFCC_2nd_coef": 0.01349171996136647,
+        "std_delta_log_energy": 0.008420053101726808,
+        "std_6th_delta_delta": -0.08847713190605645,
+        "app_entropy_shannon_1_coef": -0.04881764681154891,
+        "app_det_TKEO_mean_1_coef": -0.004548373100678873,
+        "tqwt_energy_dec_7": 0.014658809866923549,
+        "tqwt_energy_dec_11": 0.032028426789329385,
+        "tqwt_entropy_shannon_dec_11": 0.03712977611596216,
+        "tqwt_TKEO_mean_dec_12": 0.01629552954778774,
+        "tqwt_TKEO_std_dec_6": 0.0049735715905080725,
+        "tqwt_TKEO_std_dec_12": 0.02055235515032109
+      }
+    },
+    {
+      "test_row": 60,
+      "label": 1,
+      "predicted": 0.9933333333333333,
+      "contributions": {
+        "ppq5Jitter": 0.006641362660902814,
+        "mean_MFCC_2nd_coef": -0.009420343906949711,
+        "std_delta_log_energy": 0.028436865737094193,
+        "std_6th_delta_delta": 0.03927070188909056,
+        "app_entropy_shannon_1_coef": 0.020912526996789894,
+        "app_det_TKEO_mean_1_coef": 0.010576468529106932,
+        "tqwt_energy_dec_7": 0.0035182011583583515,
+        "tqwt_energy_dec_11": 0.021496746672282824,
+        "tqwt_entropy_shannon_dec_11": 0.03980510677795792,
+        "tqwt_TKEO_mean_dec_12": 0.006513730320275499,
+        "tqwt_TKEO_std_dec_6": 0.015237989810630096,
+        "tqwt_TKEO_std_dec_12": 0.02084398207332015
+      }
+    },
+    {
+      "test_row": 88,
+      "label": 1,
+      "predicted": 0.6166666666666667,
+      "contributions": {
+        "ppq5Jitter": -0.007456362502098273,
+        "mean_MFCC_2nd_coef": 0.008775344253317599,
+        "std_delta_log_energy": 0.01616951092198178,
+        "std_6th_delta_delta": 0.0524196308853152,
+        "app_entropy_shannon_1_coef": -0.1721567638054148,
+        "app_det_TKEO_mean_1_coef": -0.06096053070779817,
+        "tqwt_energy_dec_7": 0.016524907779376007,
+        "tqwt_energy_dec_11": -0.0020238095350396178,
+        "tqwt_entropy_shannon_dec_11": -0.041150437590358704,
+        "tqwt_TKEO_mean_dec_12": 0.007969947236688313,
+        "tqwt_TKEO_std_dec_6": -0.0013358333258656784,
+        "tqwt_TKEO_std_dec_12": 0.01039105852623834
+      }
+    },
+    {
+      "test_row": 24,
+      "label": 0,
+      "predicted": 0.85,
+      "contributions": {
+        "ppq5Jitter": 0.013242791261927778,
+        "mean_MFCC_2nd_coef": -0.015210741003747898,
+        "std_delta_log_energy": -0.05903816297677622,
+        "std_6th_delta_delta": 0.0022873546682058076,
+        "app_entropy_shannon_1_coef": -0.010195952656640656,
+        "app_det_TKEO_mean_1_coef": 0.004115317601208517,
+        "tqwt_energy_dec_7": 0.0024392461533170717,
+        "tqwt_energy_dec_11": 0.013171362809453057,
+        "tqwt_entropy_shannon_dec_11": 0.04314759359054733,
+        "tqwt_TKEO_mean_dec_12": 0.022120648705476923,
+        "tqwt_TKEO_std_dec_6": 0.013361362798095798,
+        "tqwt_TKEO_std_dec_12": 0.031059180719967116
+      }
+    },
+    {
+      "test_row": 42,
+      "label": 0,
+      "predicted": 0.33666666666666667,
+      "contributions": {
+        "ppq5Jitter": -0.04399090077622532,
+        "mean_MFCC_2nd_coef": -0.01539998743189244,
+        "std_delta_log_energy": -0.07885133815814697,
+        "std_6th_delta_delta": -0.1276130062849097,
+        "app_entropy_shannon_1_coef": -0.17121892049816778,
+        "app_det_TKEO_mean_1_coef": -0.0657504250803322,
+        "tqwt_energy_dec_7": -0.025504709678089058,
+        "tqwt_energy_dec_11": 0.04098762010829887,
+        "tqwt_entropy_shannon_dec_11": 0.04886670757568936,
+        "tqwt_TKEO_mean_dec_12": -0.008311931421321788,
+        "tqwt_TKEO_std_dec_6": -0.008334008107158297,
+        "tqwt_TKEO_std_dec_12": 0.0022875530010242075
+      }
+    },
+    {
+      "test_row": 6,
+      "label": 1,
+      "predicted": 0.9966666666666667,
+      "contributions": {
+        "ppq5Jitter": -0.0050892460789145845,
+        "mean_MFCC_2nd_coef": 0.010547341695710201,
+        "std_delta_log_energy": 0.010312235724331913,
+        "std_6th_delta_delta": 0.002776018678669061,
+        "app_entropy_shannon_1_coef": 0.030680013997771313,
+        "app_det_TKEO_mean_1_coef": 0.02292857199199716,
+        "tqwt_energy_dec_7": 0.015673439506263095,
+        "tqwt_energy_dec_11": 0.026798135669650947,
+        "tqwt_entropy_shannon_dec_11": 0.04405591379967518,
+        "tqwt_TKEO_mean_dec_12": 0.011129286029199648,
+        "tqwt_TKEO_std_dec_6": 0.017842037498094213,
+        "tqwt_TKEO_std_dec_12": 0.019512923805759783
+      }
+    },
+    {
+      "test_row": 21,
+      "label": 1,
+      "predicted": 0.5566666666666666,
+      "contributions": {
+        "ppq5Jitter": 0.0072167065882422325,
+        "mean_MFCC_2nd_coef": -0.1176148977950561,
+        "std_delta_log_energy": -0.05056144301521272,
+        "std_6th_delta_delta": -0.021675132651926107,
+        "app_entropy_shannon_1_coef": 0.03578944529812361,
+        "app_det_TKEO_mean_1_coef": 0.03048070179282149,
+        "tqwt_energy_dec_7": -0.0028497354984574484,
+        "tqwt_energy_dec_11": 0.009083082342149282,
+        "tqwt_entropy_shannon_dec_11": -0.054615530477894934,
+        "tqwt_TKEO_mean_dec_12": -0.06349997563598662,
+        "tqwt_TKEO_std_dec_6": -0.0007631349384246278,
+        "tqwt_TKEO_std_dec_12": -0.003823425989958196
+      }
+    },
+    {
+      "test_row": 94,
+      "label": 1,
+      "predicted": 0.59,
+      "contributions": {
+        "ppq5Jitter": 0.0007252909781709604,
+        "mean_MFCC_2nd_coef": -0.047490914364270796,
+        "std_delta_log_energy": 0.034386455790108815,
+        "std_6th_delta_delta": 0.11929543921756704,
+        "app_entropy_shannon_1_coef": 0.02139432602857596,
+        "app_det_TKEO_mean_1_coef": 0.01496841310943637,
+        "tqwt_energy_dec_7": -0.017059180320893576,
+        "tqwt_energy_dec_11": -0.08529528024174397,
+        "tqwt_entropy_shannon_dec_11": -0.08239174784295755,
+        "tqwt_TKEO_mean_dec_12": -0.07092230398512583,
+        "tqwt_TKEO_std_dec_6": -0.0007006084692147851,
+        "tqwt_TKEO_std_dec_12": -0.08640989636719495
+      }
+    },
+    {
+      "test_row": 145,
+      "label": 1,
+      "predicted": 0.12666666666666668,
+      "contributions": {
+        "ppq5Jitter": -0.04710090083569412,
+        "mean_MFCC_2nd_coef": -0.09383139210518493,
+        "std_delta_log_energy": -0.08016699971696653,
+        "std_6th_delta_delta": -0.04544908907234458,
+        "app_entropy_shannon_1_coef": -0.1359843958237343,
+        "app_det_TKEO_mean_1_coef": -0.08490766116347004,
+        "tqwt_energy_dec_7": -0.014023214615926918,
+        "tqwt_energy_dec_11": -0.018448862685509083,
+        "tqwt_entropy_shannon_dec_11": -0.06257108629072718,
+        "tqwt_TKEO_mean_dec_12": -0.04954055717751544,
+        "tqwt_TKEO_std_dec_6": -0.0037497487123710014,
+        "tqwt_TKEO_std_dec_12": -0.0270594454129332
+      }
+    },
+    {
+      "test_row": 129,
+      "label": 0,
+      "predicted": 0.8466666666666667,
+      "contributions": {
+        "ppq5Jitter": -0.045680120260458354,
+        "mean_MFCC_2nd_coef": 0.01042936534189721,
+        "std_delta_log_energy": -0.04449142979289718,
+        "std_6th_delta_delta": 0.007118095496334718,
+        "app_entropy_shannon_1_coef": -0.03190527882419701,
+        "app_det_TKEO_mean_1_coef": 0.004096389039177666,
+        "tqwt_energy_dec_7": 0.01951948459382038,
+        "tqwt_energy_dec_11": 0.02881476273259068,
+        "tqwt_entropy_shannon_dec_11": 0.04746678698645155,
+        "tqwt_TKEO_mean_dec_12": 0.027078929346989754,
+        "tqwt_TKEO_std_dec_6": 0.006838849405539804,
+        "tqwt_TKEO_std_dec_12": 0.027880834126390256
+      }
+    }
+  ],
+  "note": "The panel is what makes this readable: 12 named markers instead of thousands of raw features.",
+  "seed": 42
+}

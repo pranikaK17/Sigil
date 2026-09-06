@@ -44,8 +44,8 @@ import numpy as np
 from sklearn.metrics import roc_auc_score
 from sklearn.svm import SVC
 
-from common import (CLEAN_DIR, PANELS_DIR, PTBXL_DIR, RESULTS_DIR, SEED,
-                    at_fixed_rate, need_file, rel, write_json)
+from common import (CLEAN_DIR, PANELS_DIR, PARKINSONS_DIR, PTBXL_DIR,
+                    RESULTS_DIR, SEED, at_fixed_rate, need_file, rel, write_json)
 
 NOISE_LEVELS = [0.05, 0.10, 0.20]
 PREVALENCES = [0.001, 0.01, 0.05, 0.20]     # sealed in protocol.yaml
@@ -53,16 +53,31 @@ MODEL = "rbf_svm"                            # the sealed classical comparator
 
 
 def arm_paths(arm):
-    """Where this arm's panel and fold data live."""
+    """Where this arm's panel and fold data live.
+
+    Every arm is named explicitly. An earlier version returned arm C's paths
+    for anything that was not "A", which silently pointed a third arm at arm
+    C's files -- a wrong number that looks entirely plausible.
+
+    The third element is the screened matrix, or None when the arm screens in
+    place and its data.npz already holds the candidates.
+    """
     if arm == "A":
         return (lambda k: PANELS_DIR / f"fold_{k}.json",
                 lambda k: CLEAN_DIR / f"fold_{k}" / "data.npz",
                 lambda k: CLEAN_DIR / f"fold_{k}" / "screened.npz",
                 "artifacts/folds/fold_manifest.json")
-    return (lambda k: PANELS_DIR / f"ptbxl_fold_{k}.json",
-            lambda k: PTBXL_DIR / f"fold_{k}" / "data.npz",
-            None,
-            "artifacts/folds/fold_manifest_ptbxl.json")
+    if arm == "B":
+        return (lambda k: PANELS_DIR / f"parkinsons_fold_{k}.json",
+                lambda k: PARKINSONS_DIR / f"fold_{k}" / "data.npz",
+                None,
+                "artifacts/folds/fold_manifest_parkinsons.json")
+    if arm == "C":
+        return (lambda k: PANELS_DIR / f"ptbxl_fold_{k}.json",
+                lambda k: PTBXL_DIR / f"fold_{k}" / "data.npz",
+                None,
+                "artifacts/folds/fold_manifest_ptbxl.json")
+    raise SystemExit(f"unknown arm {arm!r}; expected A, B or C")
 
 
 def load_panel_fold(arm, k, cap=None):
@@ -73,7 +88,7 @@ def load_panel_fold(arm, k, cap=None):
     cols = panel["selected_screened_idx"]
 
     clean = np.load(need_file(data_p(k), "the cleaning stage"), allow_pickle=True)
-    if arm == "A":
+    if screened_p is not None:
         d = np.load(need_file(screened_p(k), "python ml/src/screen.py"), allow_pickle=True)
         Xtr, Xte = d["Xtr"][:, cols], d["Xte"][:, cols]
     else:
@@ -273,6 +288,8 @@ def main() -> None:
 
     if (CLEAN_DIR / "fold_0" / "data.npz").exists():
         arms.append(run_arm("A", "gene expression (TCGA)", 5, None))
+    if (PARKINSONS_DIR / "fold_0" / "data.npz").exists():
+        arms.append(run_arm("B", "Parkinson's voice", 5, None))
     if (PTBXL_DIR / "fold_0" / "data.npz").exists():
         arms.append(run_arm("C", "PTB-XL ECG", 5, 4000))
 

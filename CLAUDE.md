@@ -96,7 +96,10 @@ These exist because breaking them invalidates the project.
 
 ## Quantum components
 
-Only two stages are quantum. Everything else is ordinary Python.
+Only two stages are quantum. Everything else is ordinary Python. Both run on
+**all three arms** — the encoding, bandwidth, readout operators and gamma
+heuristic are imported from `quantum_kernel.py` by every arm's script, so the
+three arms cannot silently drift apart.
 
 - **Marker selection** — a QUBO (choose 12 from 300, rewarding strength and penalising shared errors), solved with `neal` simulated annealing. The same formulation runs on real annealing hardware unmodified.
 - **Patient similarity** — 12 markers encoded as rotations on 12 qubits via **Qiskit**, producing a projected quantum kernel. **One circuit evaluation per patient, never per pair.** The pairwise variant is ~400× slower and is a known trap.
@@ -117,10 +120,18 @@ the quantum kernel, the classical baselines and the quantum SVM have all run
 across five folds. The kernel was ported from PennyLane to Qiskit and verified
 exact (worst element difference 2.287e-14).
 
-**Day 4 in progress (2026-09-05).** Arm C (PTB-XL ECG) was promoted to carry
+**Day 5 complete (2026-09-06).** The frontend is no longer a mockup. Every
+screen reads the live API, the mock data file is deleted, and the platform now
+has the three interactive pieces Deliverable 5 asks for: a threshold tool that
+recomputes the confusion matrix live from held-out predictions, a cohort
+explorer over real patients, and a streamed training run. CSV upload profiles a
+user's dataset without training on it.
+
+**Day 4 complete (2026-09-05).** Arm C (PTB-XL ECG) was promoted to carry
 the primary comparison. Its fold manifest, cleaning, QUBO selection, quantum
 kernel and scoring stages are built; `bootstrap_ci.py` and `significance.py`
-now exist and have run on arm A; the backend serves the artifacts.
+now exist and have run on **both** arms; the backend serves the artifacts.
+`docs/verdict.md` carries the outcome for arm A and arm C.
 
 **The arm decision is made: arm C carries the primary comparison.** Arm A's
 intervals settle it. `bootstrap_ci.py` ran the sealed
@@ -137,11 +148,28 @@ recordings per fold, 27x arm A's 160**. Its folds are the dataset authors' own
 span two official folds, so the split is patient-disjoint without us having to
 defend a split of our own, and the arm needs no seed.
 
-**Declared protocol deviation.** The seal names `quantum_svm_trained`, which
-was never built. `significance.py` refuses to score `quantum_svm_fixed` under
-that name; it records the sealed test as not computable and reports the fixed
-arm separately as a labelled substitution. Both go on the slide.
-`commitment/protocol.yaml` is unedited.
+**The protocol deviation is closed (2026-09-06).** `quantum_svm_ptbxl.py` →
+`bootstrap_ci.py` → `significance.py` were re-run once all five
+`artifacts/grams/ptbxl_fold_*/theta_trained.npz` existed.
+`quantum_svm_trained` is now scored on arm C at **0.8089 [0.8033, 0.8146]**,
+so the sealed comparison has a real result on the arm that carries it. There
+is no longer a substitution on the slide. `commitment/protocol.yaml` was never
+edited and the seal re-verified unchanged.
+
+**The sealed test passes on arm C, and the headline is still not "quantum
+advantage."** `quantum_svm_trained` minus `rbf_svm` is **+0.0030
+[0.0022, 0.0037]**, which excludes zero, so the sealed rule fires. But the
+sealed rule names one comparator. Against the full board the quantum arm ranks
+**3 of 9**, and `pca12_rbf_svm` at 0.8314 beats it by +0.0225 — 7.5x the
+sealed margin. `significance.py` prints that context itself and
+`docs/verdict.md` carries it under the heading "This is not a quantum-advantage
+result". Report the sealed outcome and the ranking together; reporting the
+first without the second would not survive questioning.
+
+The trained kernel barely moves the fixed one (0.8089 vs 0.8088) because
+kernel-target alignment gained only ~1e-4 over 60 SPSA steps from a
+zero-initialised theta, which by construction reproduces the fixed kernel.
+That is a finding, not a bug: the learned angles buy essentially nothing here.
 
 - [x] Fold manifest generated — 801 patients, 5 folds, 480/161/160, seed 42
 - [~] Protocol sealed — hash committed and reproducible, re-verified intact
@@ -152,11 +180,19 @@ arm separately as a labelled substitution. Both go on the slide.
 - [x] Arm A data card — complete. No `TBD` fields. Licence and the required
       citation both quoted verbatim and re-verified against the live UCI page
       on 2026-09-03
-- [~] Arm B (Parkinson's) verified — complete but **unmerged**, on
-      `origin/dataset-acquisition`; that branch also commits 5.3 MB of CSV
-- [ ] Arm B grouped fold manifest — group key is `id`; blocks the whole arm.
-      The grouped code path exists and is fixture-tested, but has never run on
-      real data because the data is unmerged
+- [x] Arm B (Parkinson's) — **fully scored 2026-09-06.** Cleaned,
+      grouped-split, panel-selected, kernelled and scored:
+      `metrics_parkinsons.json` holds the same model line-up as arms A and C.
+      Unlike arm A it does **not** saturate — `random_forest` 0.8094,
+      `logistic_regression` 0.8028, `rbf_svm` 0.7671, `dummy` 0.4659 — so it
+      discriminates between models on ~150 test rows per fold.
+      New scripts: `quantum_kernel_parkinsons.py`,
+      `trainable_kernel_parkinsons.py`, `baselines_parkinsons.py`,
+      `quantum_svm_parkinsons.py`
+- [x] Arm B grouped fold manifest — `fold_manifest_parkinsons.json`, group key
+      `id`, 252 groups over 756 rows, 5 folds, seed 42. Verified on real data.
+      The grouped code path was fixture-tested first and has now run on real
+      data for both arm B and arm C
 - [x] Classical baselines — six models, all five folds; **all at AUROC 1.000
       except `dummy` at 0.487.** CIs now filled: every model except `dummy`
       has a zero-width interval of [1.0000, 1.0000]
@@ -166,43 +202,69 @@ arm separately as a labelled substitution. Both go on the slide.
       all three objectives are reported side by side
 - [x] Quantum kernel — 801 circuit evaluations per fold in ~5s (O(n) path
       verified); no concentration; 24 of 36 projection dims active
-- [x] Quantum SVM scored — `quantum_svm_fixed` on the cached kernel, all five
-      folds, **AUROC 1.000 like every classical arm.** Confirms the saturation
-      is a property of the task, not of the classical models.
-      `quantum_svm_trained` is NOT scored: it needs the trainable circuit, and
-      the sealed `primary_comparison` names it, so cutting that stage is a
-      declared protocol deviation
+- [x] Quantum SVM scored — both `quantum_svm_fixed` and `quantum_svm_trained`,
+      all five folds, on **both** arms. Arm A: 1.000 like every classical arm,
+      confirming the saturation is a property of the task rather than of the
+      classical models. Arm C: 0.8088 and 0.8089. No stage is cut and there is
+      no outstanding protocol deviation
 - [x] Grouped fold support — `make_folds.py` writes arm B's manifest with a
       subject-level split; arm A's manifest is guarded against drift
 - [x] Arm C (PTB-XL) merged and running — 21,799 recordings / 18,869 patients,
       120 ECG features, official patient-stratified folds, 0 patients spanning
       a fold. QUBO stability 20/20 seeds and panel agreement 8-12 of 12,
       both far better than arm A
-- [ ] Bandwidth swept
-- [ ] Trainable circuit
-- [ ] VQC arm
-- [ ] Calibration and risk tiers
-- [ ] Abstention with coverage validation
-- [ ] SHAP
+- [x] Bandwidth swept — `bandwidth.json`, 3-fold CV inside training rows. CV
+      prefers c = 0.05, results use c = 0.2; the curve is flat and the
+      disagreement is shown rather than silently corrected
+- [x] Trainable circuit — `theta_trained.npz` for all five folds on both arms.
+      A bug leaving the parameters dead (rotations outside the entanglers) was
+      found and fixed in `e0b1119`
+- [x] VQC arm — `vqc.json`, 12 qubits, 48 parameters, SPSA. 0.9469 on arm A,
+      0.5555 on arm C; reported including where it is the weakest arm
+- [x] Calibration and risk tiers — `calibration.json`, tiers sealed at
+      0.20 / 0.60, fitted on the calibration split only
+- [x] Abstention with coverage validation — `abstention.json`, sealed target
+      0.90, confidence `|2p - 1|`, coverage gaps recorded not smoothed
+- [x] SHAP — `artifacts/shap/fold_*.json`, TreeExplainer on `random_forest`,
+      background 100 training rows, seed 42
 - [x] Significance testing — `significance.py` applies the sealed rule and
-      writes `docs/verdict.md`; run on arm A, arm C pending its scoring
-- [ ] Robustness suite
+      writes `docs/verdict.md`; run on both arms and **both now return a
+      result**. Arm A: +0.0000 [0.0000, 0.0000], no significant difference.
+      Arm C: +0.0030 [0.0022, 0.0037], the sealed rule fires — read with the
+      ranking context above, never on its own
+- [x] Robustness suite — `robustness.json`: label permutation (collapses to
+      0.523, no leakage), noise stress, prevalence sweep, marker dropout
 - [x] Backend routes — FastAPI over the artifacts: health, arms, dataset,
-      seal, protocol, results, panel, quantum, predictions, verdict, plus
-      honest `ready:false` for the stages that were cut. Imports nothing from
-      `ml/src`; trains nothing
-- [x] Frontend screens — eight screens built on `main`, with `Card`/`Stat`/`Nav`
-      components and Tailwind wired
-- [ ] Frontend wired to real data — `lib/api.ts` has `USE_MOCK = true`; every
-      number on every screen is invented until a backend route serves the
-      artifacts that already exist
-- [ ] Live Train mode
-- [ ] Hardware validation run
-- [~] Criteria traceability — 6 of 22 rows in `docs/criteria.md` complete,
-      2 partial, 14 empty
+      seal, protocol, results, panel, quantum, predictions, verdict,
+      calibration, robustness, abstention, bandwidth, scaling, vqc, hardware,
+      plus honest `ready:false` for the stages that were cut. Imports nothing
+      from `ml/src`; trains nothing
+- [x] Frontend screens — ten screens on `main`, grouped Pipeline / Use it /
+      Evidence, with a global arm switcher and per-fold and per-model controls
+- [x] Frontend wired to real data — `lib/mock.ts` is **deleted** and there is
+      no `USE_MOCK` flag. Every number is fetched from the backend; a stage
+      with no artifact renders "Not computed yet" and the command that would
+      produce it. Verified in a browser across all eleven routes: real data,
+      zero console errors
+- [x] Dataset upload — `POST /api/ingest/profile` stores a CSV under
+      `data/uploads/` and reports rows, columns, missingness and candidate
+      label columns. Profiles only; it does not train and does not guess the
+      target
+- [x] Live Train mode — `/run` streams `/api/train` over SSE and shows the
+      cached full-pipeline figure beside the live reduced one throughout
+- [x] Scaling measured — `scaling.json`, widths 4–12 qubits, wall clock and
+      ms/patient. The simulator's exponential cost is labelled as such
+- [ ] Hardware validation run — `hardware.json` records `attempted: true,
+      completed: false`, reason: no `QISKIT_IBM_TOKEN`. Stated on the
+      Limitations screen rather than omitted
+- [ ] Energy accounting — `energy_kwh` is `null` on every model on every arm.
+      State the efficiency claim as runtime, never as energy
+- [x] Criteria traceability — re-audited 2026-09-06 after the arm C scoring
+      pass: 21 of 22 rows in `docs/criteria.md` complete, 1 partial
+      (O6, pending energy), 0 empty
 - [~] Statistical power — arm A is proven unable to resolve any difference
-      (zero-width intervals). Arm C's 4,356 test recordings per fold is the
-      answer to it; state the minimum detectable difference once arm C scores
+      (zero-width intervals). Arm C's ~4,356 test recordings per fold is the
+      answer to it; the minimum detectable difference is still not computed
 
 ## When writing code for this repo
 

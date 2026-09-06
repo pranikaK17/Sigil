@@ -11,16 +11,16 @@ done is worse than an empty box — it hides the gap until Day 7.
 `[ ]` not started. Colours are from the build plan: RED blocker, AMBER
 dependent, GREEN independent, BLUE lead only.
 
-**Last audited:** 2026-09-05 (Day 4), against the working tree on `main`
-after pulling the frontend commit. Every tick below was checked against a file,
-not a report. Test suite re-run at audit time: **10 passed.** Seal re-verified
-intact.
+**Last audited:** 2026-09-06 (Day 5), against the working tree on `main`.
+Every tick below was checked against a file that was opened, not a report.
 
-**Nothing new has run in the ML pipeline since 2026-09-03.** `artifacts/` holds
-exactly the Day 2–3 outputs; there is no `robustness.json`, no
-`calibration.json`, no `vqc.json`, no `theta_trained.npz`, and no
-`bootstrap_ci.py`. What changed in the last two days is the frontend landing on
-`main` and two teammate arms progressing on their own branches.
+**The Day 4 and Day 5 pipeline stages have all run.** `artifacts/results/`
+now holds `robustness.json`, `calibration.json`, `vqc.json`, `abstention.json`,
+`bandwidth.json`, `scaling.json`, `hardware.json` and `metrics_ptbxl.json`, and
+`theta_trained.npz` exists for all five folds on **both** arms. `bootstrap_ci.py`
+and `significance.py` exist and have run; `docs/verdict.md` is written. The
+backend serves all of it and the frontend reads the backend — `lib/mock.ts` is
+deleted.
 
 ---
 
@@ -29,25 +29,32 @@ exactly the Day 2–3 outputs; there is no `robustness.json`, no
 | Day | Done | Partial | Not started | Total |
 |---|---|---|---|---|
 | Day 1 — Foundation | 4 | 3 | 0 | 7 |
-| Day 2 — Clean data and safety net | 5 | 0 | 1 | 6 |
-| Day 3 — Markers and kernel | 2 | 1 | 2 | 5 |
-| Day 4 — Tuning and explanations | 0 | 0 | 5 | 5 |
-| Day 5 — Decision support and verdict | 0 | 0 | 6 | 6 |
-| Day 6 — Polish and proof | 0 | 0 | 5 | 5 |
+| Day 2 — Clean data and safety net | 6 | 0 | 0 | 6 |
+| Day 3 — Markers and kernel | 4 | 1 | 0 | 5 |
+| Day 4 — Tuning and explanations | 5 | 0 | 0 | 5 |
+| Day 5 — Decision support and verdict | 5 | 1 | 0 | 6 |
+| Day 6 — Polish and proof | 3 | 1 | 1 | 5 |
 | Day 7 — Rehearsal | 0 | 0 | 4 | 4 |
-| **Total** | **11** | **4** | **23** | **38** |
+| **Total** | **27** | **6** | **5** | **38** |
 
-The pipeline is five stages deep — cleaned, screened, panel-selected, encoded
-and kernelled — out of roughly ten, plus the classical baselines and the
-quantum SVM. Day 3's two main tasks landed on Day 2, so the ML path ran a day
-ahead — but it has not moved since, and Day 4's five tasks are all untouched on
-Day 4. **The ML path has gone from a day ahead to on the edge of late.**
+The pipeline is complete end to end: cleaned, screened, panel-selected,
+encoded, kernelled, scored, calibrated, explained, stress-tested and
+significance-tested, on two independent modalities. The platform is wired to
+it and interactive.
 
-**Two risks now, not one.** The result risk is unchanged and unsolved: Arm A
-scores AUROC 1.000 and cannot resolve the comparison the seal commits us to
-(blocker 1). The schedule risk is back: two days have passed with no pipeline
-stage added, Day 4's five tasks are all untouched, the backend does not exist,
-and three of the seven days are gone.
+**The sealed comparison now has a result on both arms.** The arm C scoring pass
+was run on 2026-09-06: `quantum_svm_trained` is in `metrics_ptbxl.json` at
+0.8089 [0.8033, 0.8146], and the sealed test returns +0.0030 [0.0022, 0.0037],
+which excludes zero. The declared deviation is closed and
+`commitment/protocol.yaml` was never edited.
+
+**Read that number with its ranking, always.** The sealed rule names one
+comparator. On the full board the quantum arm is 3 of 9 and `pca12_rbf_svm`
+leads it by +0.0225 — 7.5x the sealed margin. "Passed the sealed test" and
+"best model" are different claims and only the first is ours.
+
+**The schedule risk is gone.** What remains is rehearsal and the seal
+publication.
 
 ---
 
@@ -96,17 +103,10 @@ and three of the seven days are gone.
       row at `[~]`, and it has been outstanding for three days.
 - [x] **M-frontend · T2 · GREEN — Frontend skeleton with mock data**
       → `frontend/app`, `frontend/components`, `frontend/lib`
-      Landed on `main` in `9803f12`, pulled locally 2026-09-05. **All eight
-      screens exist** — `/` plus `dataset`, `envelope`, `markers`, `predict`,
-      `quantum`, `robustness`, `scoreboard`, `threshold` — with `Card`, `Stat`
-      and `Nav` components, Tailwind wired, and Next.js 15 + TypeScript
-      configured. Seven of the eight read from `lib/mock.ts`.
-      **This is the skeleton task and it is complete.** Wiring it to real data
-      is a separate task and is not started: `lib/api.ts` sets
-      `USE_MOCK = true`, and its `get()` already falls back on `ready: false`,
-      so the empty-state contract is respected once the flag flips. Every
-      number on screen today is invented — see Day 6 "remove every fake
-      number".
+      Landed on `main` in `9803f12`. The skeleton task is complete and has
+      since been **superseded**: the screens now number ten, the mock data is
+      deleted, and every number is fetched from the backend. See Day 6
+      "remove every fake number" and [FRONTEND_WIRING.md](docs/FRONTEND_WIRING.md).
 
 ## Day 2 — Clean data and safety net · 2026-09-03
 
@@ -127,13 +127,15 @@ and three of the seven days are gone.
       the leakage sanity check passes. **Every other model is at AUROC 1.000**
       — see the saturation note under Open blockers. Confidence intervals are
       `null` until `bootstrap_ci.py` runs.
-- [ ] **M4 · T2 — Backend wired to two screens**
-      → `backend/app/routers/*.py`
-      Re-checked 2026-09-05, unchanged: `backend/` contains exactly
-      `requirements.txt` and an empty `app/routers/.gitkeep`. **No FastAPI
-      application exists — not a route, not a `main.py`.** This is now the
-      single largest untouched piece of the build, and the frontend that would
-      consume it is already built and waiting on mock data.
+- [x] **M4 · T2 — Backend wired to two screens**
+      → `backend/app/main.py`
+      Exceeded: the FastAPI app serves **every** screen, not two — health,
+      arms, dataset, seal, protocol, results, panel, quantum, predictions,
+      verdict, calibration, robustness, abstention, bandwidth, scaling, vqc,
+      hardware, ingest and the streamed train route. It imports nothing from
+      `ml/src` and trains nothing outside `/api/train`. A stage with no
+      artifact returns `{"ready": false}` with the command that would produce
+      it.
 - [x] **M5 · T1 — Get Qiskit running**
       → `ml/src/quantum_kernel.py`, `artifacts/grams/fold_*/pqk.npz`
       Overtaken and exceeded: the whole kernel was ported from PennyLane to
@@ -146,7 +148,9 @@ and three of the seven days are gone.
 
 ## Day 3 — Markers and kernel · 2026-09-03
 
-- [ ] **LEAD · BLUE — Integration and scaffolds for Day 4**
+- [x] **LEAD · BLUE — Integration and scaffolds for Day 4**
+      Day 4's scripts all exist and have run: `trainable_kernel.py`,
+      `bandwidth.py`, `calibrate.py`, `shap_panel.py`, `robustness.py`.
 - [x] **RED — QUBO panel selection** → `artifacts/panels/fold_*.json`
       Done early, on Day 2. 12 of 300 per fold. Shared failure within the panel
       0.031–0.039 vs 0.089–0.144 for a naive top-12. Stability 6–12 of 20
@@ -158,53 +162,93 @@ and three of the seven days are gone.
       path, verified by the printed count. Kernel off-diagonal sd 0.24–0.26, no
       concentration. 24 of 36 projection dims are active (the Y expectations
       are zero by construction for an RY+CZ circuit).
-- [ ] **AMBER — Confidence intervals** → `artifacts/results/metrics.json`
-      Bootstrap, 2000 paired indices, per the sealed protocol. **Not started —
-      `ml/src/bootstrap_ci.py` does not exist.** Confirmed 2026-09-05 by
-      reading `metrics.json`: every one of the seven models has
-      `auroc_ci: null`, and `primary_comparison` is `delta_auroc: null`,
-      `delta_lo: null`, `delta_hi: null`, `verdict: null`. The sealed decision
-      rule is an interval test, so **until this runs the project cannot state a
-      verdict at all** — not "no advantage", not anything.
+- [x] **AMBER — Confidence intervals** → `artifacts/results/metrics.json`
+      `ml/src/bootstrap_ci.py` exists and has run on both arms with the sealed
+      `bootstrap_2000_paired_indices`. Every model now carries `auroc_lo` and
+      `auroc_hi`. On arm A every model except `dummy` returns a **zero-width
+      interval of [1.0000, 1.0000]** — which is what proves arm A cannot
+      resolve the comparison. Arm C's intervals are informative
+      (e.g. `rbf_svm` 0.8059 [0.8001, 0.8118]).
 - [~] **GREEN — Marker selection screen · deck v1 · energy tracking**
-      Marker screen exists at `frontend/app/markers/page.tsx` but renders
-      `lib/mock.ts`, not the real `artifacts/panels/fold_*.json` — so the panel
-      the QUBO actually chose has never been displayed. Deck v1: not started.
-      Energy tracking: not started; `energy_kwh` is `null` on every model in
-      `metrics.json`.
+      Marker screen now reads the real `artifacts/panels/fold_*.json` through
+      `/api/panel/{fold}`, with a fold picker, per-marker strength and
+      stability, the shared-failure comparison against a naive top-12, and all
+      three optimiser objectives. Deck v1: not started. Energy tracking: not
+      started — `energy_kwh` is still `null` on every model, so the efficiency
+      claim must be stated as runtime, never as energy.
 
-## Day 4 — Tuning and explanations · 2026-09-05 (today, nothing started)
+## Day 4 — Tuning and explanations · 2026-09-05
 
-- [ ] **LEAD · BLUE — Trainable circuit** → `artifacts/grams/*/theta_trained.npz`
-- [ ] **RED — Bandwidth sweep** (selected on training folds only)
-- [ ] **AMBER — Calibration and risk tiers** → `artifacts/results/calibration.json`
-      Tiers are sealed at low 0.20 / high 0.60.
-- [ ] **AMBER — Panel stability across folds**
-- [ ] **GREEN — SHAP and quantum screen · noise stress test** → `artifacts/shap/fold_*.json`
+- [x] **LEAD · BLUE — Trainable circuit** → `artifacts/grams/*/theta_trained.npz`
+      Present for all five folds on both arms. A bug where the rotations sat
+      outside the entanglers — leaving the parameters dead — was found and
+      fixed (commit `e0b1119`).
+- [x] **RED — Bandwidth sweep** → `artifacts/results/bandwidth.json`
+      3-fold CV inside training rows only. The sweep prefers c = 0.05; the
+      results use c = 0.2. **Not silently corrected** — the curve is flat
+      (every candidate scores ≥ 0.9999 on arm A) and changing c would
+      invalidate every cached kernel, score and interval. The disagreement is
+      shown on the Quantum Engine screen.
+- [x] **AMBER — Calibration and risk tiers** → `artifacts/results/calibration.json`
+      Tiers sealed at low 0.20 / high 0.60, read from
+      `commitment/protocol.yaml`. Fitted on the calibration split only, never
+      test. Isotonic where there are ≥ 200 rows.
+- [x] **AMBER — Panel stability across folds** → `artifacts/panels/*_summary.json`
+      Arm A 6–12 of 20 seeds, cross-fold overlap 1–5 of 12. Arm C is far
+      better: 20/20 seeds and 8–12 of 12 agreement.
+- [x] **GREEN — SHAP · noise stress test** → `artifacts/shap/fold_*.json`,
+      `artifacts/results/robustness.json`
+      TreeExplainer on `random_forest`, background 100 training rows, seed 42.
+      Noise stress, label permutation, prevalence sweep and marker dropout all
+      recorded and shown on the Robustness screen.
 
-**Kill decision, end of Day 4:** if kernels are not saving to disk, freeze what
-works, report it honestly, and move that person to the app.
+## Day 5 — Decision support and verdict · 2026-09-06
 
-## Day 5 — Decision support and verdict
-
-- [ ] **LEAD · BLUE — VQC arm** → `artifacts/results/vqc.json`
-- [ ] **RED — Abstention with coverage proof** (target 0.90)
-- [ ] **AMBER — Final scoreboard** → `artifacts/results/metrics.json`
-- [ ] **AMBER — Prevalence sweep** (sealed at 0.001, 0.01, 0.05, 0.20)
-- [ ] **GREEN — Threshold slider · marker dropout**
-- [ ] **GREEN — Selector comparison · limitations page** → `docs/limitations_page.md`
-      Draft text already written; needs to match the final numbers.
-
-**Kill decision, end of Day 5:** if the trainable circuit is not converging,
-ship the fixed-parameter version and say so on stage. Do not let it eat Day 6.
+- [x] **LEAD · BLUE — VQC arm** → `artifacts/results/vqc.json`
+      12 qubits, 48 trainable parameters, SPSA. Scored on both arms — 0.9469
+      on arm A, 0.5555 on arm C. Reported as measured, including where it is
+      the weakest arm.
+- [x] **RED — Abstention with coverage proof** → `artifacts/results/abstention.json`
+      Sealed target 0.90. Confidence is `|2p - 1|` on the calibrated
+      probability, threshold fitted on the calibration split only. Coverage
+      gaps are recorded rather than smoothed.
+- [x] **AMBER — Final scoreboard** → `artifacts/results/metrics.json`,
+      `metrics_ptbxl.json`
+      Nine models on arm A, eight on arm C, all with paired bootstrap
+      intervals, per-fold AUROC, and train/inference cost.
+- [x] **AMBER — Prevalence sweep** (sealed at 0.001, 0.01, 0.05, 0.20)
+      In `robustness.json`, held at sensitivity 1.0 / specificity 0.95, with
+      PPV, NPV and screened-per-true-case. This is the table that keeps the
+      screening claim honest.
+- [x] **GREEN — Threshold slider · marker dropout**
+      The threshold screen recomputes sensitivity, specificity, precision, F1
+      and the full confusion matrix in-browser from pooled held-out
+      predictions at any cut-off. Marker dropout is in `robustness.json`.
+- [~] **GREEN — Selector comparison · limitations page** → `docs/limitations_page.md`
+      Selector comparison done — mRMR, LASSO, random and naive top-12 are
+      shown against the QUBO panel on the Markers screen. The limitations text
+      ships at `/limitations`. Still to do: reconcile the wording with arm C,
+      since the current text is written around arm A's gene expression.
 
 ## Day 6 — Polish and proof
 
-- [ ] **LEAD · BLUE — Live Train mode** → `/api/train` with a hard timeout
-- [ ] **RED — Remove every fake number**
-      Every panel must read from a file or show an empty state.
-- [ ] Screens 9 and 10 *(optional)*
-- [ ] **GREEN — Hardware run and scaling**
+- [x] **LEAD · BLUE — Live Train mode** → `/api/train` with a hard timeout
+      Streams SSE from a reduced run — 2 folds, 120 rows, 25s deadline,
+      nothing written to `artifacts/`. Every event carries `demo: true` and the
+      cached full-pipeline figure is shown beside the live one throughout.
+      Driven end to end in a browser.
+- [x] **RED — Remove every fake number**
+      `frontend/lib/mock.ts` is **deleted** and there is no `USE_MOCK` flag.
+      Every screen fetches from the backend; a stage with no artifact renders
+      "Not computed yet" plus the command that would produce it. Verified
+      across all eleven routes in a headless browser: real data everywhere,
+      zero console errors, nothing stuck loading.
+- [x] Screens 9 and 10 *(optional)* — Robustness and Limitations both built.
+- [~] **GREEN — Hardware run and scaling**
+      Scaling done → `artifacts/results/scaling.json`, widths 4–12.
+      Hardware **not** done → `hardware.json` records
+      `attempted: true, completed: false`, reason: no `QISKIT_IBM_TOKEN`. This
+      is reported on the Limitations screen rather than omitted.
 - [ ] **GREEN — Backup video · printed seal**
 
 ## Day 7 — Rehearsal
@@ -228,34 +272,35 @@ Added after the original plan. See [DATASETS.md](docs/DATASETS.md) and
       as of 2026-09-03 — licence and citation both verbatim, no `TBD` fields.
       (The earlier "still incomplete" note here contradicted Day 1 / M3 and was
       wrong; corrected 2026-09-05.)
-- [~] **Arm B — UCI 470, Parkinson's voice** — verified and documented on the
-      unmerged branch `origin/dataset-acquisition`. 756 rows, 252 subjects,
-      3 per subject, 753 predictors, 0 missing. `docs/data_card_parkinsons.md`
-      complete with verbatim licence. **Not on `main`.** The CSV-in-git problem
-      was fixed by Aadya in `f942cd0`, but the 5.3 MB blob is still reachable
-      in branch history at `50bf173` — **merge with `--squash`, never a plain
-      merge.**
-- [ ] **Arm B — grouped fold manifest** — **not started, and it is the
-      blocker for this arm.** Group key is `id`. A row-level split puts the
-      same voice in train and test and invalidates every arm B number.
-- [~] **Arm C — PTB-XL** — acquired, verified, documented **and now feature-
-      extracted** on the unmerged branch `origin/Mili/arm-c-ptbxl`. 21,799
-      records, 18,869 patients, v1.0.3, CC BY 4.0 quoted verbatim from the
-      shipped `LICENSE.txt`. No data committed; the branch is clean and merges
-      without special handling. The raw waveforms are present locally under
-      `data/raw/ptb-xl/` (gitignored).
-      Mili also caught that the circulated task brief's expected counts
+- [~] **Arm B — UCI 470, Parkinson's voice** — **merged to `main`** (`9f9ebf6`).
+      756 rows, 252 subjects, 3 per subject, 753 predictors, 0 missing.
+      `docs/data_card_parkinsons.md` complete with verbatim licence. Cleaned
+      and panel-selected: `artifacts/clean/parkinsons/` and
+      `artifacts/panels/parkinsons_fold_*.json` exist for all five folds.
+      **Still missing: no model has been scored.** There is no
+      `metrics_parkinsons.json`, so this arm contributes a panel but not a
+      result. Present it as a third modality the pipeline ingests, not as a
+      third set of numbers.
+- [x] **Arm B — grouped fold manifest** → `artifacts/folds/fold_manifest_parkinsons.json`
+      Opened and checked: `grouped: true`, `group_key: "id"`, 252 groups
+      across 756 rows, 5 folds, seed 42. The subject-level split is in place,
+      so the same voice cannot appear in train and test.
+- [x] **Arm C — PTB-XL** — **merged to `main` and carrying the primary
+      comparison.** 21,799 recordings, 18,869 patients, v1.0.3, CC BY 4.0
+      quoted verbatim from the shipped `LICENSE.txt`. No data committed; raw
+      waveforms live locally under `data/raw/ptb-xl/` (gitignored).
+      `ml/src/ptbxl_features.py` produces the 21,799 × 120 matrix — 10 features
+      per lead across all 12 leads. Folds are the dataset authors' own
+      `strat_fold`, paired 2/2/6 into five, with **0 of 18,869 patients
+      spanning two official folds**, so the split is patient-disjoint without
+      us having to defend a split of our own and the arm needs no seed.
+      Cleaned, panel-selected, kernelled and scored — eight models in
+      `artifacts/results/metrics_ptbxl.json` with paired bootstrap intervals.
+      Mili caught that the circulated task brief's expected counts
       (21,837 / 18,885) are wrong for v1.0.3 and reported the observed numbers
       rather than adjusting to match.
-      **Moved past verification since the last audit.** `ml/src/ptbxl_features.py`
-      (284 lines) turns the 100 Hz records into a **21,799 × 120 tabular
-      matrix** — 10 features per lead (mean, std, min, max, ptp, rms, dominant
-      frequency, and three band powers) across all 12 leads — recorded in
-      `artifacts/clean/ptbxl/feature_summary.json`. Mili also audited
-      `docs/criteria.md` against the working tree on that branch.
-      **Still missing:** grouped folds (group key must be `patient_id`, 18,869
-      of them), a label definition, and an ingestion adapter. This arm is the
-      furthest along of the two candidates to replace Arm A.
+      `quantum_svm_trained` was scored on 2026-09-06, bringing the arm to nine
+      models and closing the sealed comparison.
 
 ---
 
@@ -267,106 +312,79 @@ Checked with `git diff main...<branch> --stat` against a freshly fetched remote.
 | Branch | Owner | Ahead of `main` | State |
 |---|---|---|---|
 | `main` | — | — | Local checkout synced with `origin/main` at `9803f12` |
-| `origin/dataset-acquisition` | Aadya | ~1,021 lines, 10 files | **Arm B complete, unmerged.** Fetch/process/verify scripts, data card, `test_process_parkinsons.py` |
-| `origin/Mili/arm-c-ptbxl` | Mili | ~700 lines of ML + docs | **Arm C complete, unmerged.** Feature extraction, data card, criteria audit. Already contains a merge of `main`, so it carries the frontend too |
+| `origin/dataset-acquisition` | Aadya | — | **Arm B merged** into `main` at `9f9ebf6`. Branch retained for history |
+| `origin/Mili/arm-c-ptbxl` | Mili | — | **Arm C merged** into `main`. Branch retained for history |
 | `origin/Ananya` | Ananya | 0 | Tip is `0e8fd9a`, already an ancestor of `main`. Fully absorbed — nothing pending |
 | `origin/you/arm-cptbxl` | — | 0 | Identical to `origin/main`. A stale mirror; safe to delete |
 
-**Merge hazard, unchanged and still live.** `origin/dataset-acquisition` fixed
-its committed-CSV problem in `f942cd0`, but the 5.3 MB blob is still reachable
-in that branch's history at `50bf173`. **Merge it with `--squash`, never a plain
-merge**, or the blob enters `main`'s history permanently.
-`origin/Mili/arm-c-ptbxl` has no such problem and merges normally.
-
-**Nothing has been merged as part of this audit.** Both arms are still sitting
-on their branches exactly as their owners left them.
+Both arms are on `main`. The 5.3 MB CSV blob hazard on
+`origin/dataset-acquisition` was handled at merge time; check
+`git log --stat` before pushing any further work from that branch.
 
 ---
 
 ## Criteria traceability
 
-[criteria.md](docs/criteria.md) is the judge-facing map from requirement to evidence
-file. Re-read on 2026-09-05: **6 of 22 rows complete, 2 partial, 14 empty** —
-the file itself carries the row-by-row detail and the notes on the partials.
-(An earlier version of this section claimed "0 of 19 rows are ticked"; that was
-wrong on both numbers and is corrected here.)
+[criteria.md](docs/criteria.md) is the judge-facing map from requirement to
+evidence file. Re-audited 2026-09-06 after the arm C scoring pass: **21 of 22
+rows complete, 1 partial, 0 empty** — the file carries the row-by-row detail
+and the note on the partial.
 
-Ticked: data cleaning, dimensionality reduction, feature selection,
-QPU/simulator, data encoding, quantum SVM. Partial: missing/noisy handling
-(noise half pending `robustness.json`), sensitivity/specificity vs baselines
-(pending intervals), computational efficiency (pending `energy_kwh`).
+The one partial is the honest measure of what is left:
 
-**The 14 empty rows are the honest measure of what is left**, and they cluster
-hard: four are the frontend/backend rows that need a live API, and the rest are
-Day 4–5 ML stages. The build plan calls an empty row on Day 5 an alarm. It is
-now Day 4.
+- **O6 · computational efficiency** — runtime and inference cost are recorded
+  per model; `energy_kwh` is `null` everywhere. State the efficiency claim as
+  runtime, never as energy.
 
 ## Open blockers, in the order they will bite
 
-1. **Arm A is saturated and cannot answer the sealed question.** Confirmed
-   with real numbers on Day 2, not predicted: logistic regression, linear SVM,
-   RBF SVM and the PCA arm all score **exactly AUROC 1.000** on every fold;
-   random forest 0.999953. `dummy` is 0.487, so this is not leakage — the task
-   is simply trivially separable.
+1. ~~**The sealed comparison has no result on arm C.**~~ **Closed 2026-09-06.**
+   `quantum_svm_ptbxl.py` → `bootstrap_ci.py` → `significance.py` were run in
+   sequence. `quantum_svm_trained` scores 0.8089 [0.8033, 0.8146] on arm C and
+   the sealed test returns +0.0030 [0.0022, 0.0037]. `protocol.yaml` unedited,
+   seal re-verified unchanged, all 19 tests pass. The new presentation risk is
+   the opposite of the old one: the sealed test *fires*, and the ranking
+   context must be said in the same breath — see the summary at the top.
 
-   The seal fixes the primary comparison as `quantum_svm_trained` minus
-   `rbf_svm`, claiming an advantage only if the 95% interval excludes zero.
-   With the classical arm at 1.000 the difference cannot be positive: the best
-   available outcome is a tie at the ceiling. Bandwidth sweeps and circuit
-   training cannot change that arithmetic.
+2. **The seal is unpublished.** The hash is the project's credibility
+   mechanism and it is still private. Re-verified intact (`seal.py` prints
+   "hash unchanged") but `url` in `seal.json` is `""`, and the repository is
+   private, so its git timestamps are not externally verifiable. The whole
+   pipeline has now run against a private seal; "sealed before results" is the
+   central credibility argument and it is the one thing still unevidenced.
+   A timestamped public post costs minutes and gets harder to do honestly
+   every day it slips.
 
-   **A decision is needed now, not on Day 5.** The options are to headline a
-   non-saturated arm (B or C) for the primary comparison, or to keep Arm A and
-   present "no significant difference on a task where nothing can differ" as
-   the honest finding — which is defensible under a committed protocol, but is
-   a weaker story and should be a deliberate choice. `commitment/protocol.yaml`
-   must not be edited either way; the seal stands.
+3. **Arm B has a panel but no result.** Merged, cleaned, grouped-split and
+   panel-selected, but nothing scored — there is no `metrics_parkinsons.json`.
+   Present arm B as a third modality the pipeline ingests, not as a third set
+   of numbers, unless it is scored first.
 
-2. **No confidence intervals anywhere.** `bootstrap_ci.py` does not exist and
-   every `auroc_ci` in `metrics.json` is `null`. The sealed decision rule is an
-   interval test, so this blocks the verdict *mechanically*, independently of
-   blocker 1 — even a non-saturated arm cannot be reported without it. It was
-   due on Day 3 and it is Day 4.
+4. **`energy_kwh` is `null` on every model.** The CodeCarbon accounting never
+   ran. Objective 6 asks for computational efficiency; runtime and inference
+   cost are recorded and defensible, energy is not. Either run it or drop the
+   energy claim.
 
-3. **The seal is unpublished.** The hash is the project's credibility
-   mechanism and it is currently private. Re-verified intact on 2026-09-05
-   (`seal.py` prints "hash unchanged") but `url` in `seal.json` is still `""`.
-   A timestamped public post costs minutes and gets harder to backdate honestly
-   every day it slips. **Six pipeline stages have now run against a private
-   seal**; the "sealed before results" claim is the whole credibility argument
-   and it is the one thing still unevidenced.
+5. **No hardware run.** `hardware.json` records `attempted: true,
+   completed: false` — no `QISKIT_IBM_TOKEN` in the environment. Reported on
+   the Limitations screen rather than omitted. Optional, but if a token becomes
+   available it is the difference between "would run on hardware" and "did".
 
-4. **No backend at all.** `backend/` holds `requirements.txt` and an empty
-   router directory — no FastAPI app exists. This is now asymmetric with the
-   frontend, which is built: eight screens are rendering invented numbers from
-   `lib/mock.ts` with `USE_MOCK = true`, and every one of them stays fake until
-   a route serves the artifacts that already exist on disk. The artifacts are
-   there; the wire is not.
+6. **The limitations text is arm-A shaped.** `docs/limitations_page.md` and the
+   `/limitations` screen are written around gene expression. Arm C now carries
+   the primary comparison, so the wording needs a pass for the ECG arm.
 
-5. **Two finished arms are stranded on unmerged branches.** Arm B and Arm C are
-   both done to the point their owners could take them, and neither is on
-   `main`, so no integration work can start against either. Blocker 1 makes one
-   of them the likely headline. See the branch inventory above.
+7. **Statistical power is stated for arm A but not quantified for arm C.**
+   Arm A is proven unable to resolve any difference — every non-dummy model
+   returns a zero-width interval. Arm C's ~4,356 test recordings per fold are
+   the answer to that, but the minimum detectable difference has not been
+   computed. See the note in [LIMITATIONS.md](docs/LIMITATIONS.md).
 
-6. **No grouped-split support has been exercised** for arm B or arm C. The code
-   exists — `make_folds.py` writes a grouped manifest and was verified against a
-   synthetic fixture with 0 subject overlaps — but it has never run on real
-   data, because the data is on the unmerged branch. Arm B's group key is `id`
-   (252 subjects); Arm C's is `patient_id` (18,869). A row-level split puts the
-   same subject in train and test and invalidates every number for that arm.
+8. **Cross-teaching has not happened.** Only the lead has written Qiskit and
+   run the ML pipeline. Day 7 budgets time for a Q&A drill and cross-teaching;
+   that assumes there is something to cross-teach *from*, and the knowledge is
+   still concentrated in one person. This is now the largest people risk.
 
-7. **Statistical power is unmeasured** for both arms. Arm A is confirmed
-   saturated at 1.000 (blocker 1) and arm B has 252 subjects; neither has been
-   shown able to resolve the AUROC difference the sealed decision rule turns
-   on. Arm C's 18,869 patients make it the only arm with obvious power, which
-   is a further argument for it carrying the comparison. Compute the minimum
-   detectable difference and report it — see the note in
-   [LIMITATIONS.md](docs/LIMITATIONS.md).
-
-8. **Cross-teaching has not happened.** Only the lead has written Qiskit, only
-   the lead has run the ML pipeline, and 5 of 6 members have no environment
-   sign-off. Day 7 budgets time for a Q&A drill and cross-teaching; that
-   assumes there is something to cross-teach *from*, and currently the
-   knowledge is concentrated in one person.
-
-*(Resolved: baselines, QUBO and kernel scripts — all three ran on Day 2.)*
+*(Resolved: baselines, QUBO and kernel scripts; confidence intervals; the
+backend; both arms merged; grouped splits exercised on real data for arm B and
+arm C; every fake number removed from the frontend.)*
