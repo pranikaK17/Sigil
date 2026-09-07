@@ -22,32 +22,50 @@ trained-kernel scoring pass closed O3.
 > Python at all", which has not been true since Day 4. The table below was
 > rebuilt against the working tree rather than edited.
 
-| # | Requirement | File that proves it | Done |
-|---|---|---|---|
-| D1 | Data cleaning, normalization | `artifacts/clean/clean_summary.json` | [x] |
-| D1 | Dimensionality reduction | `artifacts/results/metrics.json` (`pca12_rbf_svm`) | [x] |
-| D1 | Feature selection | `artifacts/panels/fold_*.json` | [x] |
-| D1 | Missing/noisy data handling | `artifacts/clean/clean_summary.json` (missing) · `artifacts/results/robustness.json` (`noise_stress`) | [x] |
-| D2 | Classical front-end | `backend/app/main.py` · `frontend/app/` | [x] |
-| D2 | QPU/simulator | `ml/src/quantum_kernel.py` · `artifacts/grams/kernel_summary.json` | [x] |
-| D2 | Data encoding | `artifacts/grams/kernel_summary.json` (`encoding`) · `ml/src/quantum_kernel.py` | [x] |
-| D3 | Quantum SVM | `artifacts/results/metrics.json` (`quantum_svm_fixed`, `quantum_svm_trained`) · `artifacts/results/metrics_ptbxl.json` (`quantum_svm_fixed`) | [x] |
-| D3 | VQC | `artifacts/results/vqc.json` | [x] |
-| D3 | Parameterized circuits | `artifacts/results/vqc.json` (48 trainable parameters, SPSA) · `ml/src/trainable_kernel.py` | [x] |
-| D4 | Probability scores | `artifacts/results/calibration.json` | [x] |
-| D4 | Early risk stratification | `artifacts/results/calibration.json` (`risk_tiers`, sealed) · `frontend/app/predict/page.tsx` | [x] |
-| D4 | Threshold tuning | `frontend/app/threshold/page.tsx` · `/api/predictions` | [x] |
-| D5 | UI | `frontend/app/*/page.tsx` — ten screens, all served from the live API | [x] |
-| D5 | Dataset upload | `POST /api/ingest/profile` in `backend/app/main.py` · `frontend/app/dataset/page.tsx` | [x] |
-| D5 | Training & evaluation dashboard | `/api/train` + `frontend/app/run/page.tsx` · `frontend/app/scoreboard/page.tsx` | [x] |
-| D5 | Result visualization | all ten screens; kernel heatmap, trade-off curve, sweeps | [x] |
-| ES | Explainability | `artifacts/shap/fold_*.json` · `frontend/app/predict/page.tsx` | [x] |
-| O3 | Sensitivity/specificity vs baselines | `artifacts/results/metrics.json` · `artifacts/results/metrics_ptbxl.json` · `docs/verdict.md` | [x] |
-| O4 | Scalable | `artifacts/results/scaling.json` | [x] |
-| O6 | Computational efficiency | `artifacts/results/metrics.json` (`train_seconds`, `infer_ms`) | [~] |
-| O6 | Generalization | `artifacts/results/metrics_ptbxl.json` (arm C scored, 21,799 recordings) | [x] |
+**The `L` column** is the link in the five-link chain (`docs/PITCH.md`) that
+each requirement serves. It is here so a judge asking "which of your five
+claims does deliverable 3 support?" gets an answer from this table rather than
+from whoever is holding the microphone. The same mapping, read from the
+objectives' side, is in `docs/PROBLEM_STATEMENT.md`.
+
+| # | L | Requirement | File that proves it | Done |
+|---|---|---|---|---|
+| D1 | 1 | Data cleaning, normalization | `artifacts/clean/clean_summary.json` | [x] |
+| D1 | 1 | Dimensionality reduction | `artifacts/results/metrics.json` (`pca12_rbf_svm`) | [x] |
+| D1 | 2 | Feature selection | `artifacts/panels/fold_*.json` | [x] |
+| D1 | 1 | Missing/noisy data handling | `artifacts/clean/clean_summary.json` (missing) · `artifacts/results/robustness.json` (`noise_stress`) | [x] |
+| D2 | 3 | Classical front-end | `backend/app/main.py` · `frontend/app/` | [x] |
+| D2 | 3 | QPU/simulator | `ml/src/quantum_kernel.py` · `artifacts/grams/kernel_summary.json` | [x] |
+| D2 | 3 | Data encoding | `artifacts/grams/kernel_summary.json` (`encoding`) · `ml/src/quantum_kernel.py` | [x] |
+| D3 | 3 | Quantum SVM | `artifacts/results/metrics.json` (`quantum_svm_fixed`, `quantum_svm_trained`) · `artifacts/results/metrics_ptbxl.json` (`quantum_svm_fixed`) | [x] |
+| D3 | 3 | VQC | `artifacts/results/vqc.json` | [x] |
+| D3 | 3 | Parameterized circuits | `artifacts/results/vqc.json` (48 trainable parameters, SPSA) · `ml/src/trainable_kernel.py` | [x] |
+| D4 | 4 | Probability scores | `artifacts/results/calibration.json` | [x] |
+| D4 | 4 | Early risk stratification | `artifacts/results/calibration.json` (`risk_tiers`, sealed) · `artifacts/cohort/ptbxl_screening.json` · `frontend/app/predict/page.tsx` · `frontend/app/screening/page.tsx` | [x] |
+| D4 | 4 | Refusal to answer | `artifacts/results/abstention.json` (sealed 0.90 target) · `frontend/app/clinic/page.tsx` | [x] |
+| D4 | 2 | Detecting *earlier*, tested | `artifacts/results/early_detection.json` · `docs/EARLY_DETECTION.md` · `frontend/app/early/page.tsx` | [~] |
+| D4 | 4 | Threshold tuning | `frontend/app/threshold/page.tsx` · `/api/predictions` | [x] |
+| D5 | 4 | UI | `frontend/app/*/page.tsx` — fourteen routes in three modes, all served from the live API | [x] |
+| D5 | 1 | Dataset upload | `POST /api/ingest/profile` in `backend/app/main.py` · `frontend/app/dataset/page.tsx` | [x] |
+| D5 | 3 | Training & evaluation dashboard | `/api/train` + `frontend/app/run/page.tsx` · `frontend/app/scoreboard/page.tsx` | [x] |
+| D5 | 4 | Result visualization | all fourteen routes; kernel heatmap, trade-off curve, sweeps, the screening worklist and the live ECG trace | [x] |
+| ES | 4 | Explainability | `artifacts/shap/fold_*.json` · `frontend/app/predict/page.tsx` | [x] |
+| O3 | 5 | Sensitivity/specificity vs baselines | `artifacts/results/metrics.json` · `artifacts/results/metrics_ptbxl.json` · `docs/verdict.md` | [x] |
+| O4 | 3 | Scalable | `artifacts/results/scaling.json` | [x] |
+| O6 | 3 | Computational efficiency | `artifacts/results/metrics.json` (`train_seconds`, `infer_ms`) | [~] |
+| O6 | 5 | Generalization | `artifacts/results/metrics_ptbxl.json` (arm C scored, 21,799 recordings) | [x] |
 
 ## Notes on the partial rows
+
+**D4 · Detecting earlier, tested.** Two analyses, and only one is positive.
+Among patients with a recorded infarction we separate recent from chronic, with
+an age-only control at chance. The longitudinal lead-time analysis is a **null**
+— age alone beats the model and the model's coefficient over age includes zero
+— and it ships beside the positive one, because the null is the proof that a
+result like the first needs an age control before it means anything. Marked
+`[~]` rather than `[x]` for one reason: **neither analysis is sealed.** They
+were run after `commitment/protocol.yaml` and are not in the addendum either.
+Numbers in PITCH.md's registry.
 
 **O6 · Computational efficiency.** `train_seconds` and `infer_ms` are recorded
 per model on both arms, and `kernel_summary.json` records kernel construction

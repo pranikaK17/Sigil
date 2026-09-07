@@ -86,17 +86,32 @@ export function FoldPicker({
   );
 }
 
-/** Page header with the controls that drive the screen. */
+/**
+ * Page header with the controls that drive the screen.
+ *
+ * `arms={false}` for a screen whose data is fixed to one arm. Showing a
+ * switcher over a single-arm artifact invites the judge to change the arm and
+ * see the same numbers, which reads as a bug or, worse, as a claim that those
+ * numbers hold everywhere. Such a screen must name its own arm in `strapline`.
+ */
 export function PageHead({
   title,
   subtitle,
   children,
+  arms = true,
+  strapline,
 }: {
   title: string;
   subtitle?: string;
   children?: React.ReactNode;
+  arms?: boolean;
+  strapline?: string;
 }) {
   const { current } = useArm();
+  const line = arms
+    ? current &&
+      `Arm ${current.arm} · ${current.task} · ${current.n_folds} folds · ${current.n_models} models`
+    : strapline;
   return (
     <div className="mb-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -104,14 +119,9 @@ export function PageHead({
           <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
           {subtitle && <p className="mt-1 text-sm text-slate-600">{subtitle}</p>}
         </div>
-        <ArmSwitcher />
+        {arms && <ArmSwitcher />}
       </div>
-      {current && (
-        <p className="mt-2 text-xs text-slate-400">
-          Arm {current.arm} · {current.task} · {current.n_folds} folds ·{" "}
-          {current.n_models} models
-        </p>
-      )}
+      {line && <p className="mt-2 text-xs text-slate-400">{line}</p>}
       {children && <div className="mt-4 flex flex-wrap items-center gap-4">{children}</div>}
     </div>
   );

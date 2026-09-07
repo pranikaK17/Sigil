@@ -1,0 +1,18 @@
+{
+  "hash": "4341cf0a032c810b4a8be37c4b05f4f6e8f79ed07d3fee8b4d506db93642f98d",
+  "recorded_on": "2026-09-06",
+  "algorithm": "sha256_of_deterministic_tar_of_commitment_addendum_dir",
+  "files": [
+    "commitment_addendum/protocol_addendum_arms.yaml"
+  ],
+  "status": "post_hoc_record",
+  "predates_results": false,
+  "pre_registered": false,
+  "covers": [
+    "arm B (uci_470)",
+    "arm C (ptbxl_1.0.3)"
+  ],
+  "parent_seal": "artifacts/results/seal.json",
+  "note": "This hash proves the arms B/C protocol record has not been edited since it was written on 2026-09-06. It does NOT prove the record predates its results -- it does not. Only commitment/protocol.yaml (sealed 2026-09-02, arm A) is a genuine pre-registration.",
+  "url": ""
+}

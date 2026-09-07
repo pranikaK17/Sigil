@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Card from "@/components/Card";
 import Stat from "@/components/Stat";
+import LinkBadge from "@/components/LinkBadge";
 import { PageHead, FoldPicker } from "@/components/Controls";
 import { Resolve } from "@/components/State";
 import { useApi } from "@/lib/useApi";
@@ -47,6 +48,7 @@ export default function QuantumPage() {
       >
         <FoldPicker fold={fold} setFold={setFold} nFolds={nFolds} />
       </PageHead>
+      <LinkBadge n={3} />
 
       <Resolve call={quantum}>
         {(q) => (
@@ -76,8 +78,9 @@ export default function QuantumPage() {
               <p className="mt-4 rounded-md bg-slate-100 p-3 text-xs leading-relaxed text-slate-600">
                 The cost of this stage is linear in patients because each patient is
                 encoded once and compared in projection space. The pairwise variant —
-                one circuit per <em>pair</em> — is roughly 400× slower and is the standard
-                trap in quantum kernel work.
+                one circuit per <em>pair</em> — needs 480× more circuit evaluations on the
+                gene-expression arm (801 vs 384,480) and 4,000× more on the ECG arm
+                (12,722 vs 50,888,000). It is the standard trap in quantum kernel work.
               </p>
             </Card>
 

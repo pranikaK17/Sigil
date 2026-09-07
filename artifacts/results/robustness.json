@@ -56,6 +56,9 @@
       },
       "prevalence_sweep": {
         "observed_test_prevalence": 0.37453183520599254,
+        "scored_class": "disease",
+        "positive_class_is_healthy": false,
+        "orientation_note": "This arm's positive class is the disease class; no inversion was needed.",
         "operating_point": {
           "sensitivity": 1.0,
           "specificity": 0.95
@@ -158,6 +161,152 @@
       }
     },
     {
+      "arm": "B",
+      "dataset": "Parkinson's voice",
+      "model": "rbf_svm",
+      "label_permutation": {
+        "real_auroc": 0.767121010638298,
+        "permuted_auroc": 0.42600288120567376,
+        "collapsed_to_chance": true,
+        "band": [
+          0.4,
+          0.6
+        ],
+        "interpretation": "labels destroyed, score collapsed to chance -- no leakage detected"
+      },
+      "noise_stress": {
+        "baseline_auroc": 0.767121010638298,
+        "curve": [
+          {
+            "noise_fraction": 0.0,
+            "auroc": 0.767121010638298,
+            "retention": 1.0
+          },
+          {
+            "noise_fraction": 0.05,
+            "auroc": 0.7622081855791961,
+            "retention": 0.9935957626098468
+          },
+          {
+            "noise_fraction": 0.1,
+            "auroc": 0.7611000295508275,
+            "retention": 0.9921511977850005
+          },
+          {
+            "noise_fraction": 0.2,
+            "auroc": 0.7579694887706856,
+            "retention": 0.9880703021548091
+          }
+        ],
+        "noise_applied_to": "test values only, at the training scale"
+      },
+      "prevalence_sweep": {
+        "observed_test_prevalence": 0.746031746031746,
+        "scored_class": "disease",
+        "positive_class_is_healthy": false,
+        "orientation_note": "This arm's positive class is the disease class; no inversion was needed.",
+        "operating_point": {
+          "sensitivity": 0.1702127659574468,
+          "specificity": 0.95
+        },
+        "sweep": [
+          {
+            "prevalence": 0.001,
+            "ppv": 0.0033960902510984203,
+            "npv": 0.9991264292122071,
+            "screened_per_true_case": 294.45625000000024
+          },
+          {
+            "prevalence": 0.01,
+            "ppv": 0.03324329939746517,
+            "npv": 0.9912543307881193,
+            "screened_per_true_case": 30.081250000000026
+          },
+          {
+            "prevalence": 0.05,
+            "ppv": 0.15194681861348516,
+            "npv": 0.9560489096748745,
+            "screened_per_true_case": 6.581250000000005
+          },
+          {
+            "prevalence": 0.2,
+            "ppv": 0.45977011494252856,
+            "npv": 0.8207720588235294,
+            "screened_per_true_case": 2.1750000000000007
+          }
+        ],
+        "note": "Sensitivity and specificity are unchanged by prevalence; PPV is not. At screening prevalence most positives are false, and that is arithmetic rather than a defect in the model."
+      },
+      "marker_dropout": {
+        "full_panel_auroc": 0.767121010638298,
+        "n_markers": 12,
+        "replacement": "training-set mean",
+        "per_marker": [
+          {
+            "marker": "std_7th_delta_delta",
+            "auroc_without": 0.7423629580378251,
+            "auroc_drop": 0.024758052600472813
+          },
+          {
+            "marker": "std_delta_delta_log_energy",
+            "auroc_without": 0.747229609929078,
+            "auroc_drop": 0.01989140070921991
+          },
+          {
+            "marker": "std_delta_log_energy",
+            "auroc_without": 0.7510435135933807,
+            "auroc_drop": 0.016077497044917233
+          },
+          {
+            "marker": "std_Log_energy",
+            "auroc_without": 0.753019725177305,
+            "auroc_drop": 0.014101285460992985
+          },
+          {
+            "marker": "mean_MFCC_5th_coef",
+            "auroc_without": 0.753407579787234,
+            "auroc_drop": 0.013713430851063912
+          },
+          {
+            "marker": "tqwt_TKEO_std_dec_12",
+            "auroc_without": 0.7556238918439717,
+            "auroc_drop": 0.011497118794326244
+          },
+          {
+            "marker": "app_LT_TKEO_std_2_coef",
+            "auroc_without": 0.7604259013002364,
+            "auroc_drop": 0.006695109338061611
+          },
+          {
+            "marker": "tqwt_kurtosisValue_dec_13",
+            "auroc_without": 0.7642998300827424,
+            "auroc_drop": 0.0028211805555555802
+          },
+          {
+            "marker": "tqwt_energy_dec_12",
+            "auroc_without": 0.7672410608747045,
+            "auroc_drop": -0.00012005023640648815
+          },
+          {
+            "marker": "ppq5Jitter",
+            "auroc_without": 0.7678690159574468,
+            "auroc_drop": -0.00074800531914887
+          },
+          {
+            "marker": "tqwt_TKEO_mean_dec_12",
+            "auroc_without": 0.7709903221040189,
+            "auroc_drop": -0.0038693114657208927
+          },
+          {
+            "marker": "DFA",
+            "auroc_without": 0.7755799349881797,
+            "auroc_drop": -0.008458924349881713
+          }
+        ],
+        "most_load_bearing": "std_7th_delta_delta"
+      }
+    },
+    {
       "arm": "C",
       "dataset": "PTB-XL ECG",
       "model": "rbf_svm",
@@ -198,35 +347,38 @@
         "noise_applied_to": "test values only, at the training scale"
       },
       "prevalence_sweep": {
-        "observed_test_prevalence": 0.4160282581769806,
+        "observed_test_prevalence": 0.5839717418230194,
+        "scored_class": "disease",
+        "positive_class_is_healthy": true,
+        "orientation_note": "Probabilities were inverted before scoring because this arm's positive class is the healthy one; sensitivity and PPV below describe detecting DISEASE.",
         "operating_point": {
-          "sensitivity": 0.28514720476348,
+          "sensitivity": 0.3686567164179104,
           "specificity": 0.95
         },
         "sweep": [
           {
             "prevalence": 0.001,
-            "ppv": 0.00567624901348833,
-            "npv": 0.9992473370717682,
-            "screened_per_true_case": 176.1726798143853
+            "ppv": 0.00732644192979073,
+            "npv": 0.9993352051316506,
+            "screened_per_true_case": 136.49190283400821
           },
           {
             "prevalence": 0.01,
-            "ppv": 0.054467848488390785,
-            "npv": 0.9924565619620479,
-            "screened_per_true_case": 18.359454756380526
+            "ppv": 0.0693138768065104,
+            "npv": 0.9933319145917572,
+            "screened_per_true_case": 14.427125506072887
           },
           {
             "prevalence": 0.05,
-            "ppv": 0.2308609076422458,
-            "npv": 0.9619046947483656,
-            "screened_per_true_case": 4.331612529002323
+            "ppv": 0.2795698924731181,
+            "npv": 0.9662046099149123,
+            "screened_per_true_case": 3.5769230769230793
           },
           {
             "prevalence": 0.2,
-            "ppv": 0.5877539888176734,
-            "npv": 0.8416664224377949,
-            "screened_per_true_case": 1.7013921113689099
+            "ppv": 0.648293963254593,
+            "npv": 0.857527787133715,
+            "screened_per_true_case": 1.5425101214574903
           }
         ],
         "note": "Sensitivity and specificity are unchanged by prevalence; PPV is not. At screening prevalence most positives are false, and that is arithmetic rather than a defect in the model."
@@ -298,6 +450,152 @@
           }
         ],
         "most_load_bearing": "II_max"
+      }
+    },
+    {
+      "arm": "D",
+      "dataset": "breast cancer subtype (TCGA)",
+      "model": "rbf_svm",
+      "label_permutation": {
+        "real_auroc": 0.8215929334916864,
+        "permuted_auroc": 0.4957937450514648,
+        "collapsed_to_chance": true,
+        "band": [
+          0.4,
+          0.6
+        ],
+        "interpretation": "labels destroyed, score collapsed to chance -- no leakage detected"
+      },
+      "noise_stress": {
+        "baseline_auroc": 0.8215929334916864,
+        "curve": [
+          {
+            "noise_fraction": 0.0,
+            "auroc": 0.8215929334916864,
+            "retention": 1.0
+          },
+          {
+            "noise_fraction": 0.05,
+            "auroc": 0.8043967735550277,
+            "retention": 0.9790697324238455
+          },
+          {
+            "noise_fraction": 0.1,
+            "auroc": 0.7938316508313539,
+            "retention": 0.9662104169489995
+          },
+          {
+            "noise_fraction": 0.2,
+            "auroc": 0.7704127078384798,
+            "retention": 0.9377061029046394
+          }
+        ],
+        "noise_applied_to": "test values only, at the training scale"
+      },
+      "prevalence_sweep": {
+        "observed_test_prevalence": 0.3132137030995106,
+        "scored_class": "disease",
+        "positive_class_is_healthy": false,
+        "orientation_note": "This arm's positive class is the disease class; no inversion was needed.",
+        "operating_point": {
+          "sensitivity": 0.2864583333333333,
+          "specificity": 0.95
+        },
+        "sweep": [
+          {
+            "prevalence": 0.001,
+            "ppv": 0.0057022000124411585,
+            "npv": 0.9992487165116756,
+            "screened_per_true_case": 175.37090909090924
+          },
+          {
+            "prevalence": 0.01,
+            "ppv": 0.054704595185995575,
+            "npv": 0.9924702933837513,
+            "screened_per_true_case": 18.280000000000015
+          },
+          {
+            "prevalence": 0.05,
+            "ppv": 0.23167649536646992,
+            "npv": 0.9619719091767057,
+            "screened_per_true_case": 4.31636363636364
+          },
+          {
+            "prevalence": 0.2,
+            "ppv": 0.5888650963597428,
+            "npv": 0.8419109162243249,
+            "screened_per_true_case": 1.698181818181819
+          }
+        ],
+        "note": "Sensitivity and specificity are unchanged by prevalence; PPV is not. At screening prevalence most positives are false, and that is arithmetic rather than a defect in the model."
+      },
+      "marker_dropout": {
+        "full_panel_auroc": 0.8215929334916864,
+        "n_markers": 12,
+        "replacement": "training-set mean",
+        "per_marker": [
+          {
+            "marker": "WLS",
+            "auroc_without": 0.7775757125890737,
+            "auroc_drop": 0.04401722090261273
+          },
+          {
+            "marker": "C2orf40",
+            "auroc_without": 0.7962316904196358,
+            "auroc_drop": 0.025361243072050565
+          },
+          {
+            "marker": "MTERFD1",
+            "auroc_without": 0.8056833927157562,
+            "auroc_drop": 0.01590954077593021
+          },
+          {
+            "marker": "CDC6",
+            "auroc_without": 0.8062215459224069,
+            "auroc_drop": 0.015371387569279471
+          },
+          {
+            "marker": "CEP55",
+            "auroc_without": 0.8083184877276327,
+            "auroc_drop": 0.013274445764053677
+          },
+          {
+            "marker": "PHYHD1",
+            "auroc_without": 0.8105453285827395,
+            "auroc_drop": 0.011047604908946851
+          },
+          {
+            "marker": "AURKA",
+            "auroc_without": 0.8130814528899446,
+            "auroc_drop": 0.008511480601741783
+          },
+          {
+            "marker": "PARP2",
+            "auroc_without": 0.8167681116389549,
+            "auroc_drop": 0.004824821852731476
+          },
+          {
+            "marker": "UBE2T",
+            "auroc_without": 0.8178815320665084,
+            "auroc_drop": 0.003711401425178007
+          },
+          {
+            "marker": "SFRP1",
+            "auroc_without": 0.8199351741884403,
+            "auroc_drop": 0.0016577593032460758
+          },
+          {
+            "marker": "NUF2",
+            "auroc_without": 0.8214568487727633,
+            "auroc_drop": 0.00013608471892312402
+          },
+          {
+            "marker": "GAS2L3",
+            "auroc_without": 0.8251558788598574,
+            "auroc_drop": -0.0035629453681710332
+          }
+        ],
+        "most_load_bearing": "WLS"
       }
     }
   ]

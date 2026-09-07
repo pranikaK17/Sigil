@@ -17,16 +17,21 @@ Check it is working:
 """
 
 import io
+import json
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from fastapi import FastAPI, File, Query, UploadFile
+from fastapi import Body, FastAPI, File, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
 from .artifacts import (ARMS, ARTIFACTS, COMMITMENT, ROOT, arm_config,
-                        available_arms, read_json, read_npz, results)
+                        available_arms, class_orientation, cohort, read_json,
+                        read_npz, results)
+import threading
+
+from . import clinical, live
 from .train import stream as train_stream
 from .train import upload_stream
 
@@ -35,11 +40,14 @@ MAX_UPLOAD_BYTES = 200_000_000
 
 app = FastAPI(title="Egreen Quanta API", version="1.0")
 
-# The frontend runs on 3000 in development. Kept explicit rather than "*" so
-# the demo machine is not serving this to anything on the network.
+# Two front ends in development: the research dashboard on 3000 and the
+# clinical workup app on 3001. Both talk to this one API. Kept explicit
+# rather than "*" so the demo machine is not serving this to anything on the
+# network.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000",
+                   "http://localhost:3001", "http://127.0.0.1:3001"],
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
@@ -137,6 +145,9 @@ def get_results(arm: str = Query("A")):
     metrics["ready"] = True
     metrics["arm"] = arm.upper()
     metrics["label"] = cfg["label"]
+    # Without this, a screen cannot tell whether a high p means a sick patient
+    # or a healthy one -- and on arm C it means healthy.
+    metrics["orientation"] = class_orientation(arm)
     return metrics
 
 
@@ -197,6 +208,10 @@ def predictions(arm: str = Query("A"), model: str = Query("rbf_svm")):
         "y": d["y"].astype(int).tolist(),
         "p": np.round(d["p"], 6).tolist(),
         "fold": d["fold"].astype(int).tolist(),
+        # p is P(positive_class). On arm C positive_class is NORM, so p is
+        # P(healthy) and the clinical number is 1 - p. Shipping the array
+        # without this is how the tier inversion reached the screen.
+        "orientation": class_orientation(arm),
     }
 
 
@@ -264,6 +279,48 @@ def abstention(arm: str = Query("A")):
     return {"ready": True, "arm": arm.upper(),
             "settings": {k: v for k, v in payload.items() if k != "arms"},
             "result": entry}
+
+
+@app.get("/api/early")
+def early():
+    """The two early-detection analyses. Arm C only, and NOT sealed.
+
+    Both are secondary: neither appears in commitment/protocol.yaml nor in
+    commitment_addendum/. The payload says so itself, and the screen must
+    repeat it -- a positive result presented at the same weight as a
+    pre-registered one is the mistake this project exists to avoid.
+    """
+    payload = results("early_detection.json")
+    if not payload:
+        return not_ready("python ml/src/early_detection.py")
+    return {"ready": True, **payload}
+
+
+@app.get("/api/screening/cohort")
+def screening_cohort(traces: bool = Query(True)):
+    """The frozen screening worklist. Arm C only, and it says so.
+
+    No compute, no model, no network -- every field was written by
+    ml/src/export_cohort.py from stored predictions. This is the route the
+    demo runs on, so it must never do work that can fail on stage.
+
+    `traces=false` drops the 250-point waveforms, which are ~95% of the
+    payload. The worklist and the Reveal do not need them; the patient card
+    does.
+    """
+    payload = cohort("ptbxl_screening.json")
+    if not payload:
+        return not_ready("python ml/src/export_cohort.py")
+
+    if not traces:
+        payload = dict(payload)
+        payload["patients"] = [
+            {k: v for k, v in row.items() if k != "trace_mv"}
+            for row in payload["patients"]
+        ]
+        payload["trace"] = dict(payload["trace"], omitted=True)
+
+    return {"ready": True, **payload}
 
 
 @app.get("/api/bandwidth")
@@ -356,7 +413,8 @@ def calibration(arm: str = Query("A")):
     # they are global and the Predict screen reads them there. `result` adds
     # the per-arm slice this route previously failed to filter to.
     settings = {k: v for k, v in payload.items() if k != "arms"}
-    return {"ready": True, "arm": arm.upper(), **settings, "result": entry}
+    return {"ready": True, "arm": arm.upper(), **settings, "result": entry,
+            "orientation": class_orientation(arm)}
 
 
 @app.post("/api/ingest/profile")
@@ -474,3 +532,177 @@ def ingest_train(file: str = Query(...), label: str = Query(...)):
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
+
+
+# ---------------------------------------------------------------------------
+# Live single-ECG inference (arm C).
+#
+# The first routes in this app that answer a question about ONE patient rather
+# than reporting a cohort statistic. They still obey rule 4 -- nothing here
+# fits anything. The fitted models were produced offline by
+# ml/src/export_inference.py, and only the ml/src subprocess ever opens them;
+# see backend/app/live.py for why this crosses a process boundary rather than
+# importing ml/src (rule 3).
+# ---------------------------------------------------------------------------
+
+@app.on_event("startup")
+def _prewarm_inference():
+    """Load the inference bundle at boot, in a thread, so the first click is fast.
+
+    In a thread because a cold start imports qiskit and unpickles five folds of
+    models -- doing that inline would make `uvicorn` look hung for two minutes
+    on a machine that is about to be demoed. Failure is fine and silent: every
+    live call falls back to the cold path on its own.
+    """
+    threading.Thread(target=live.prewarm, daemon=True).start()
+
+
+@app.post("/api/live/reset")
+def live_reset():
+    """Drop the warm worker; the next prediction starts a fresh one.
+
+    You will demo more than once, and after a run that went strangely the
+    honest move is to restart the thing rather than explain it.
+    """
+    return live.reset()
+
+
+@app.get("/api/live/status")
+def live_status():
+    """Is the inference bundle built, and what does it contain?"""
+    return live.status()
+
+
+@app.get("/api/live/records")
+def live_records(fold: int = Query(None), limit: int = Query(50),
+                 q: str = Query(None)):
+    """Held-out recordings a demo can pick, each with the fold that held it out."""
+    return live.records(fold=fold, limit=limit, query=q)
+
+
+# ---------------------------------------------------------------------------
+# The clinical workup app (clinical/, port 3001).
+#
+# One patient at a time, rather than a cohort statistic. These routes read
+# artifacts and delegate scoring to the same ml/src subprocess as /api/live --
+# nothing here trains (rule 4) and nothing here imports ml/src (rule 3).
+# ---------------------------------------------------------------------------
+
+@app.get("/api/clinical/conditions")
+def clinical_conditions():
+    """The five condition heads, with their AUROCs, intervals and caveats.
+
+    Four of the five are NOT sealed, and the payload says so in three places,
+    because a gauge screenshotted on its own has to carry its own caveat.
+    """
+    return clinical.conditions()
+
+
+@app.get("/api/clinical/escalation")
+def clinical_escalation():
+    """The measured escalation ladder, including the null it volunteers."""
+    return clinical.escalation()
+
+
+@app.post("/api/clinical/workup")
+def clinical_workup(ecg_id: int = Query(...), explain: bool = Query(True),
+                    intake: dict | None = Body(None)):
+    """One patient, one recording, the whole workup in one call.
+
+    Returns the live prediction, the five condition probabilities, which rung
+    of the escalation ladder resolved this recording, and the intake echoed
+    back with a server-side scored:false tag on every field.
+    """
+    return clinical.workup(ecg_id=ecg_id, intake=intake, explain=explain)
+
+
+@app.post("/api/clinical/workup/upload")
+async def clinical_workup_upload(hea: UploadFile = File(...),
+                                 dat: UploadFile = File(...),
+                                 explain: bool = Query(True)):
+    """The same workup, for a recording this project has never seen.
+
+    Identical shape to /api/clinical/workup so the clinical app has one
+    renderer and cannot drift into showing an upload differently from a
+    held-out record. Intake is not accepted here: a multipart form and a JSON
+    body do not mix cleanly, and the intake is echoed with scored:false either
+    way, so nothing is lost but a round trip.
+    """
+    payload = live.predict_upload(hea.filename, await hea.read(),
+                                  dat.filename, await dat.read(),
+                                  explain=explain)
+    return clinical.finish(payload)
+
+
+@app.get("/api/clinical/stream")
+def clinical_stream(ecg_id: int = Query(...), intake: str = Query(None)):
+    """The same workup, streamed, with MEASURED stage timings.
+
+    GET rather than POST, matching /api/train: EventSource cannot POST. The
+    milliseconds are measured inside the inference process; nothing here
+    animates a bar it cannot time.
+    """
+    # EventSource can only issue a GET, so the intake travels as a JSON string
+    # in the query. It is echoed back with scored:false on every field exactly
+    # as the POST path does -- the flag is applied server-side either way, so
+    # the transport cannot change what the payload admits to.
+    fields = None
+    if intake:
+        try:
+            fields = json.loads(intake)
+        except ValueError:
+            fields = None
+    if not isinstance(fields, dict):
+        fields = None
+
+    return StreamingResponse(clinical.stream(ecg_id=ecg_id, intake=fields),
+                             media_type="text/event-stream")
+
+
+@app.post("/api/clinical/batch")
+def clinical_batch(ecg_ids: list[int] = Body(...),
+                   explain: bool = Query(False)):
+    """A short worklist, scored one recording at a time behind the warm worker."""
+    return clinical.batch(ecg_ids, explain=explain)
+
+
+@app.post("/api/live/predict/upload")
+async def live_predict_upload(hea: UploadFile = File(...),
+                              dat: UploadFile = File(...),
+                              explain: bool = Query(True)):
+    """Score an ECG recording this project has never seen.
+
+    Takes the WFDB pair a recorder actually produces: the .hea header and the
+    .dat signal. The pair is written to data/uploads/live/ and handed to the
+    same ml/src/infer_ptbxl.py subprocess that scores a held-out record, so an
+    upload and a known record travel the identical path.
+
+    An uploaded recording is in NO fold, so all five models score it and the
+    response carries fold_spread. That spread is the honest part: the five
+    QUBO panels agree on only 8-12 of their 12 markers, so how much the answer
+    moves between folds is information, not noise to average away.
+
+    A recording we will not score comes back as
+    {"ready": false, "refused": "<reason>"} with HTTP 200 -- a refusal is an
+    answer, not a server error. The reasons are the inference code's own: wrong
+    sample rate, wrong sample count, wrong lead count or lead ORDER, or a dead
+    lead. None of them is re-implemented here.
+    """
+    hea_bytes = await hea.read()
+    dat_bytes = await dat.read()
+    return live.predict_upload(hea.filename, hea_bytes,
+                               dat.filename, dat_bytes, explain=explain)
+
+
+@app.post("/api/live/predict")
+def live_predict(ecg_id: int = Query(...), explain: bool = Query(True)):
+    """Score one held-out PTB-XL recording, end to end from its waveform.
+
+    Routing is not a choice: the recording is scored by the single fold that
+    held it out. The other four folds trained on it, so any other answer would
+    be reporting memorisation as prediction.
+
+    The response reports P(abnormal) as the clinical number. The raw model
+    output is P(NORM) -- the positive class on this arm is the HEALTHY one.
+    """
+    return live.predict_by_id(ecg_id, explain=explain)

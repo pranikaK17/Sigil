@@ -1,0 +1,68 @@
+{
+  "arm": "D",
+  "dataset": "TCGA breast cancer, PAM50 Luminal B vs Luminal A",
+  "n_layers": 2,
+  "n_qubits": 12,
+  "n_parameters": 48,
+  "optimiser": "SPSA, 60 steps",
+  "objective": "kernel-target alignment",
+  "align_rows": 160,
+  "fitted_on": "training rows only; no cap on this arm",
+  "theta_init": "zeros -- reproduces the fixed kernel exactly",
+  "n_circuit_evaluations_note": "counts the FINAL kernel rebuild only, not SPSA's search",
+  "bandwidth_c": 0.2,
+  "seed": 42,
+  "mean_alignment_gain": 0.006259764802597256,
+  "folds": [
+    {
+      "fold": 0,
+      "alignment_before": 0.37572253160956304,
+      "alignment_after": 0.38193855855923486,
+      "alignment_gain": 0.006216026949671827,
+      "gamma": 1.3816099908741024,
+      "seconds": 189.68597900000168,
+      "n_circuit_evaluations": 613,
+      "active_projection_dims": 36
+    },
+    {
+      "fold": 1,
+      "alignment_before": 0.3227464101085245,
+      "alignment_after": 0.32711977764328054,
+      "alignment_gain": 0.004373367534756034,
+      "gamma": 1.3663655253517588,
+      "seconds": 184.00144250001176,
+      "n_circuit_evaluations": 613,
+      "active_projection_dims": 36
+    },
+    {
+      "fold": 2,
+      "alignment_before": 0.32993677684075284,
+      "alignment_after": 0.3366815264036125,
+      "alignment_gain": 0.006744749562859642,
+      "gamma": 1.3731913688236237,
+      "seconds": 184.11711454199394,
+      "n_circuit_evaluations": 613,
+      "active_projection_dims": 36
+    },
+    {
+      "fold": 3,
+      "alignment_before": 0.3374674973001962,
+      "alignment_after": 0.34738684713331497,
+      "alignment_gain": 0.009919349833118762,
+      "gamma": 1.4412513128601545,
+      "seconds": 187.5962674159964,
+      "n_circuit_evaluations": 613,
+      "active_projection_dims": 36
+    },
+    {
+      "fold": 4,
+      "alignment_before": 0.3004726269087161,
+      "alignment_after": 0.30451795704129614,
+      "alignment_gain": 0.004045330132580016,
+      "gamma": 1.3809026450289907,
+      "seconds": 199.5149090839841,
+      "n_circuit_evaluations": 613,
+      "active_projection_dims": 36
+    }
+  ]
+}

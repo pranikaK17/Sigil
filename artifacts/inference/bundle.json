@@ -1,0 +1,194 @@
+{
+  "arm": "C",
+  "dataset": "ptbxl_1.0.3",
+  "task": "norm_vs_rest",
+  "positive_class": "NORM",
+  "positive_class_is_healthy": true,
+  "clinical_note": "The positive class is NORM -- the HEALTHY class. Every probability in this bundle is P(normal). The clinical number is 1 - p. Do not put p in front of a clinician without inverting it.",
+  "models": [
+    "quantum_svm_trained",
+    "rbf_svm",
+    "pca12_rbf_svm"
+  ],
+  "headline_model": "quantum_svm_trained",
+  "best_model_on_this_arm": "pca12_rbf_svm",
+  "best_model_note": "pca12_rbf_svm scores 0.8314 against the quantum arm's 0.8089. It is exported so the live screen can show it winning.",
+  "n_folds": 5,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train_capped": 4000,
+      "n_calib": 4366,
+      "n_test": 4356,
+      "panel": [
+        "II_max",
+        "III_std",
+        "III_min",
+        "III_dom_freq",
+        "III_bp_lo",
+        "AVL_rms",
+        "AVL_bp_mid",
+        "V1_rms",
+        "V1_bp_lo",
+        "V3_dom_freq",
+        "V4_min",
+        "V6_min"
+      ],
+      "gamma": 1.5084001138220886,
+      "c": 0.2,
+      "n_projection_dims": 36,
+      "P_tr_shape": [
+        4000,
+        36
+      ]
+    },
+    {
+      "fold": 1,
+      "n_train_capped": 4000,
+      "n_calib": 4347,
+      "n_test": 4366,
+      "panel": [
+        "II_max",
+        "III_min",
+        "III_rms",
+        "III_dom_freq",
+        "III_bp_lo",
+        "AVL_rms",
+        "AVL_bp_mid",
+        "V1_std",
+        "V1_bp_lo",
+        "V3_min",
+        "V3_dom_freq",
+        "V4_min"
+      ],
+      "gamma": 1.4713485291141184,
+      "c": 0.2,
+      "n_projection_dims": 36,
+      "P_tr_shape": [
+        4000,
+        36
+      ]
+    },
+    {
+      "fold": 2,
+      "n_train_capped": 4000,
+      "n_calib": 4349,
+      "n_test": 4347,
+      "panel": [
+        "II_max",
+        "III_std",
+        "III_min",
+        "III_rms",
+        "III_bp_lo",
+        "AVL_dom_freq",
+        "AVL_bp_mid",
+        "V1_std",
+        "V1_bp_lo",
+        "V3_min",
+        "V3_dom_freq",
+        "V4_min"
+      ],
+      "gamma": 1.516396093837159,
+      "c": 0.2,
+      "n_projection_dims": 36,
+      "P_tr_shape": [
+        4000,
+        36
+      ]
+    },
+    {
+      "fold": 3,
+      "n_train_capped": 4000,
+      "n_calib": 4381,
+      "n_test": 4349,
+      "panel": [
+        "III_min",
+        "III_rms",
+        "III_dom_freq",
+        "III_bp_lo",
+        "AVL_rms",
+        "AVL_bp_mid",
+        "V1_std",
+        "V1_bp_lo",
+        "V3_min",
+        "V3_dom_freq",
+        "V3_bp_mid",
+        "V4_min"
+      ],
+      "gamma": 1.4681450865433754,
+      "c": 0.2,
+      "n_projection_dims": 36,
+      "P_tr_shape": [
+        4000,
+        36
+      ]
+    },
+    {
+      "fold": 4,
+      "n_train_capped": 4000,
+      "n_calib": 4356,
+      "n_test": 4381,
+      "panel": [
+        "II_max",
+        "III_min",
+        "III_rms",
+        "III_dom_freq",
+        "III_bp_lo",
+        "AVL_rms",
+        "AVL_bp_mid",
+        "V1_std",
+        "V1_bp_lo",
+        "V3_min",
+        "V3_dom_freq",
+        "V4_min"
+      ],
+      "gamma": 1.5629899966434113,
+      "c": 0.2,
+      "n_projection_dims": 36,
+      "P_tr_shape": [
+        4000,
+        36
+      ]
+    }
+  ],
+  "seed": 42,
+  "svm_C": 1.0,
+  "sklearn_version": "1.5.0",
+  "joblib_version": "1.6.0",
+  "numpy_version": "1.26.4",
+  "python_version": "3.12.13",
+  "condition_heads": {
+    "sealed": false,
+    "conditions": [
+      "NORM",
+      "MI",
+      "STTC",
+      "CD",
+      "HYP"
+    ],
+    "exported": [
+      "MI",
+      "STTC",
+      "CD",
+      "HYP"
+    ],
+    "norm_head_is": "quantum_svm_trained",
+    "label_columns": {
+      "NORM": "label_norm_vs_rest",
+      "MI": "MI",
+      "STTC": "STTC",
+      "CD": "CD",
+      "HYP": "HYP"
+    },
+    "measured_by": "ml/src/condition_heads_ptbxl.py",
+    "new_circuit_evaluations": 0,
+    "reporting_rule": "Independent one-vs-rest heads. The five probabilities DO NOT SUM TO 1 -- 5,144 of 21,799 records carry more than one superclass. Never render them as a distribution, never take an argmax, and never present a 'top condition'. Each head ships with its own AUROC and interval from artifacts/results/condition_heads.json.",
+    "not_sealed_note": "These four heads appear in neither commitment/protocol.yaml nor commitment_addendum/. They are a secondary analysis and every surface that shows one must say so on the number itself."
+  },
+  "guards": {
+    "cleaning_vs_data_npz": "max abs diff == 0.0, all folds",
+    "refit_vs_stored_preds": "max abs diff == 0.0, all folds, for quantum_svm_trained, rbf_svm and pca12_rbf_svm -- the three models with stored prediction arrays to reproduce",
+    "condition_heads": "ALIGNMENT-GUARDED ONLY. The four condition heads have no stored per-record predictions to reproduce, so no exactness guard is possible for them. What IS checked, exactly, is that the sealed label column rebuilds through manifest order and the training subsample with 0 mismatches on all three splits of all five folds -- the check that catches the one bug that would otherwise be silent. This is deliberately weaker than the guard above and is recorded as weaker."
+  },
+  "produced_by": "python ml/src/export_inference.py"
+}

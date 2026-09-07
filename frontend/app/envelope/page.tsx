@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Card from "@/components/Card";
 import Stat from "@/components/Stat";
+import LinkBadge from "@/components/LinkBadge";
 import { PageHead } from "@/components/Controls";
 import { Resolve } from "@/components/State";
 import { useApi } from "@/lib/useApi";
@@ -18,6 +19,7 @@ export default function EnvelopePage() {
         title="Sealed Envelope"
         subtitle="The evaluation rules were fixed and hashed before any model was scored."
       />
+      <LinkBadge n={5} />
 
       <Card title="Why this exists">
         <p className="text-sm leading-relaxed text-slate-700">

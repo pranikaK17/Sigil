@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Card from "@/components/Card";
+import LinkBadge from "@/components/LinkBadge";
 import { PageHead, Select } from "@/components/Controls";
 import { Resolve } from "@/components/State";
 import { useApi } from "@/lib/useApi";
@@ -35,6 +36,7 @@ export default function ScoreboardPage() {
           options={COLUMNS.map((c) => ({ value: String(c.key), label: c.label }))}
         />
       </PageHead>
+      <LinkBadge n={5} />
 
       <Card
         title="Results"
@@ -153,8 +155,16 @@ export default function ScoreboardPage() {
       </Card>
 
       <Card
-        title="Pre-registered primary comparison"
-        subtitle="Fixed in the sealed protocol before anything was scored."
+        title={
+          arm === "A"
+            ? "Pre-registered primary comparison"
+            : "Primary comparison, under the sealed rule"
+        }
+        subtitle={
+          arm === "A"
+            ? "Fixed in the sealed protocol before anything was scored."
+            : "The rule is the one the protocol names, applied unchanged. But this arm's protocol was recorded after its results, in commitment_addendum/ — do not describe it as pre-registered."
+        }
       >
         <Resolve call={verdict}>
           {(v) => {

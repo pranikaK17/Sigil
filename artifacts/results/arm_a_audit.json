@@ -1,0 +1,138 @@
+{
+  "dataset": "uci_401 (TCGA PANCAN extract)",
+  "audited_on": "2026-09-06",
+  "n_samples": 801,
+  "n_features": 20531,
+  "class_counts": {
+    "BRCA": 300,
+    "KIRC": 146,
+    "LUAD": 141,
+    "PRAD": 136,
+    "COAD": 78
+  },
+  "prevalence_brca": 0.37453183520599254,
+  "synthetic_check": {
+    "decimal_places_used": [
+      1,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "exact_zero_fraction": 0.1421755512248431,
+    "genes_never_expressed": 267,
+    "genes_over_90pct_zero": 1259,
+    "exact_duplicate_rows": 0,
+    "verdict": "genuine RNA-Seq, not synthetic"
+  },
+  "duplicate_leakage_check": {
+    "max_patient_correlation": 0.8112457134567455,
+    "pairs_above": {
+      "0.95": 0,
+      "0.99": 0,
+      "0.999": 0
+    },
+    "verdict": "no duplicated or replicate samples"
+  },
+  "single_gene_ceiling": {
+    "best_single_gene_auroc": 0.9951230871590153,
+    "genes_alone": {
+      "ge_990": 3,
+      "ge_999": 0,
+      "ge_1000": 0
+    },
+    "verdict": "not separable by one feature; 1.000 is multivariate"
+  },
+  "patient_disjointness": {
+    "verifiable": false,
+    "reason": "sample ids are anonymised (sample_0..sample_800); the TCGA barcodes are not in the UCI extract, so there is no group key and no test can check patient-level disjointness on this arm"
+  },
+  "conclusion": "The data is genuine, the labels are sound, and there is no leakage. The limitation is the task: BRCA_vs_rest is tissue-of-origin classification across four different organs, which is a solved problem. It cannot discriminate between methods, which is why every model ties at 1.000 and the sealed interval has zero width.",
+  "task_ceiling": {
+    "method": "logistic regression on all 20,531 genes, 5-fold stratified CV, seed 42",
+    "tasks": [
+      {
+        "task": "BRCA_vs_rest",
+        "n": 801,
+        "auroc": 1.0
+      },
+      {
+        "task": "COAD_vs_rest",
+        "n": 801,
+        "auroc": 0.9999131944444445
+      },
+      {
+        "task": "KIRC_vs_rest",
+        "n": 801,
+        "auroc": 1.0
+      },
+      {
+        "task": "LUAD_vs_rest",
+        "n": 801,
+        "auroc": 1.0
+      },
+      {
+        "task": "PRAD_vs_rest",
+        "n": 801,
+        "auroc": 1.0
+      },
+      {
+        "task": "BRCA_vs_COAD",
+        "n": 378,
+        "auroc": 1.0
+      },
+      {
+        "task": "BRCA_vs_KIRC",
+        "n": 446,
+        "auroc": 1.0
+      },
+      {
+        "task": "BRCA_vs_LUAD",
+        "n": 441,
+        "auroc": 1.0
+      },
+      {
+        "task": "BRCA_vs_PRAD",
+        "n": 436,
+        "auroc": 1.0
+      },
+      {
+        "task": "COAD_vs_KIRC",
+        "n": 224,
+        "auroc": 1.0
+      },
+      {
+        "task": "COAD_vs_LUAD",
+        "n": 219,
+        "auroc": 0.998174261083744
+      },
+      {
+        "task": "COAD_vs_PRAD",
+        "n": 214,
+        "auroc": 1.0
+      },
+      {
+        "task": "KIRC_vs_LUAD",
+        "n": 287,
+        "auroc": 1.0
+      },
+      {
+        "task": "KIRC_vs_PRAD",
+        "n": 282,
+        "auroc": 1.0
+      },
+      {
+        "task": "LUAD_vs_PRAD",
+        "n": 277,
+        "auroc": 1.0
+      }
+    ],
+    "hardest": {
+      "task": "COAD_vs_LUAD",
+      "n": 219,
+      "auroc": 0.998174261083744
+    },
+    "verdict": "every task this dataset can pose is saturated; the hardest (COAD_vs_LUAD) reaches 0.9982. The five classes are five different organs, so any split of them is tissue-of-origin classification. There is no harder task to switch to -- the ceiling is a property of the dataset, not of the task we chose."
+  }
+}

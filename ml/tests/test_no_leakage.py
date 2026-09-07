@@ -27,7 +27,19 @@ CLEAN = ROOT / "artifacts" / "clean"
 
 # make_folds.py is the one script allowed to split. Everything else must not.
 SPLITTERS = ["train_test_split", "StratifiedKFold", "KFold(", "ShuffleSplit"]
-ALLOWED_TO_SPLIT = {"make_folds.py"}
+
+# AUDIT scripts are the second exception, and for the opposite reason to the
+# inner-CV marker below. They are measurement instruments, not pipeline
+# stages: they answer "what does this DATASET support?", which has to be
+# independent of the splits we chose, and they write nothing any model reads.
+# audit_arm_a.py measures every task uci_401 can pose; audit_brca_labels.py
+# measures every candidate label in TCGA BRCA. Both would be WRONG to use the
+# fold manifest, because a finding about the data must not inherit our folds.
+#
+# The rule that keeps this honest: an audit script may never write into
+# artifacts/clean, artifacts/panels or artifacts/grams -- asserted below.
+AUDIT_SCRIPTS = {"audit_arm_a.py", "audit_brca_labels.py"}
+ALLOWED_TO_SPLIT = {"make_folds.py"} | AUDIT_SCRIPTS
 
 # Opt-in marker for cross-validation confined to a fold's training rows.
 # Grep for it to audit every use: grep -rn "inner-cv: training rows only" ml/src
@@ -72,6 +84,36 @@ def test_only_make_folds_creates_splits():
         f"`{INNER_CV_MARKER}` and say why in a comment:\n"
         + "\n".join(offenders)
     )
+
+
+def test_audit_scripts_feed_nothing_into_the_pipeline():
+    """The audit exemption above is only safe while audits stay read-only.
+
+    An audit script may make its own splits because it is measuring the
+    dataset, not training anything. The moment one writes a cleaned matrix, a
+    panel or a gram, that reasoning collapses and its self-made split would
+    reach a model. So the exemption is paired with this check.
+    """
+    forbidden = ("artifacts/clean", "artifacts/panels", "artifacts/grams",
+                 "CLEAN_DIR", "PANELS_DIR", "GRAMS_DIR", "BRCA_DIR",
+                 "PARKINSONS_DIR", "PTBXL_DIR")
+    offenders = []
+    for name in sorted(AUDIT_SCRIPTS):
+        path = SRC / name
+        if not path.exists():
+            continue
+        for lineno, line in enumerate(path.read_text().splitlines(), 1):
+            stripped = line.strip()
+            if stripped.startswith("#") or not stripped:
+                continue
+            for token in forbidden:
+                if token in stripped:
+                    offenders.append(f"{name}:{lineno} touches {token}")
+    assert not offenders, (
+        "an audit script is writing into the pipeline's directories. Audits "
+        "are exempt from the splitter rule ONLY because they are read-only "
+        "measurements; if one feeds the pipeline, its self-made split reaches "
+        "a model.\n  " + "\n  ".join(offenders))
 
 
 def test_manifest_splits_are_disjoint():
@@ -207,3 +249,138 @@ def test_trained_kernel_starts_at_the_fixed_kernel():
     assert kernel_shift > 1e-3, (
         f"theta does not change the kernel (max shift {kernel_shift:.2e}); the "
         f"parameters are dead and training cannot do anything")
+
+
+# ---------------------------------------------------------------------------
+# Grouped arms: the assertion docs/DATASETS.md:66 commissioned and never got.
+#
+# Everything above this line reads arm A's manifest, which has no group key at
+# all -- its rows are independent samples. The two arms where leakage is
+# actually POSSIBLE are B and C, because both repeat the same subject across
+# rows:
+#
+#   arm B   756 voice recordings from 252 people, 3 phonations each
+#   arm C   21,799 ECG recordings from 18,869 patients
+#
+# If one person's three recordings are split across train and test, the model
+# can memorise that person rather than learn the disease, and every metric on
+# the arm is inflated. Row-level disjointness (tested above) does NOT catch
+# this: three distinct rows can be three recordings of one patient.
+#
+# docs/EVALUATION.md:9 cites this file as the leakage guarantee for the whole
+# project. Until now that citation was only true for arm A.
+# ---------------------------------------------------------------------------
+
+FOLDS_DIR = ROOT / "artifacts" / "folds"
+
+# manifest filename -> (groups.csv path, how a manifest id maps to a row)
+#
+# The two arms label rows differently and the mapping must match the pipeline
+# exactly, or the test would silently compare the wrong rows and pass:
+#   arm B  ml/src/clean_parkinsons.py:51  ids are "row_0" .. "row_755"
+#   arm C  ml/src/clean_ptbxl.py:66       ids are ecg_ids, positioned via
+#                                         features.csv's own index order
+GROUPED_ARMS = {
+    "fold_manifest_parkinsons.json": ("clean/parkinsons/groups.csv", "row_n"),
+    "fold_manifest_ptbxl.json": ("clean/ptbxl/groups.csv", "ecg_id"),
+}
+
+
+def _row_positions(manifest_name, ids, n_rows):
+    """Manifest id -> row position, using each arm's own convention."""
+    if GROUPED_ARMS[manifest_name][1] == "row_n":
+        return {f"row_{i}": i for i in range(n_rows)}
+    return {sid: i for i, sid in enumerate(ids)}
+
+
+@pytest.mark.parametrize("manifest_name", sorted(GROUPED_ARMS))
+def test_no_subject_spans_two_splits_of_a_fold(manifest_name):
+    """No subject may appear in two splits of the same fold.
+
+    This is the check that makes arm B's and arm C's numbers meaningful. A
+    failure here invalidates every metric on the arm and must stop the round --
+    do not loosen it, and do not skip an arm to make the suite green.
+    """
+    import pandas as pd
+
+    manifest_path = FOLDS_DIR / manifest_name
+    if not manifest_path.exists():
+        pytest.skip(f"{manifest_name} not generated yet -- run ml/src/make_folds.py")
+    with open(manifest_path) as fh:
+        manifest = json.load(fh)
+
+    groups_rel, _ = GROUPED_ARMS[manifest_name]
+    groups_path = ROOT / "artifacts" / groups_rel
+    if not groups_path.exists():
+        pytest.skip(f"{groups_rel} not built yet")
+
+    group_key = manifest["group_key"]
+    groups = pd.read_csv(groups_path)[group_key].to_numpy()
+    assert len(groups) == manifest["n_samples"], (
+        f"{groups_rel} has {len(groups)} rows but the manifest declares "
+        f"{manifest['n_samples']} samples -- they were built from different data")
+
+    # Arm C positions ecg_ids by features.csv's index order; arm B does not
+    # need it. Only pay the read when the arm actually uses it.
+    ids = []
+    if GROUPED_ARMS[manifest_name][1] == "ecg_id":
+        features = ROOT / "artifacts" / "clean" / "ptbxl" / "features.csv"
+        if not features.exists():
+            pytest.skip("ptbxl features.csv not built yet")
+        ids = [str(v) for v in pd.read_csv(features, usecols=[0]).iloc[:, 0]]
+
+    position = _row_positions(manifest_name, ids, manifest["n_samples"])
+
+    for fold in manifest["folds"]:
+        k = fold["k"]
+        subjects = {}
+        for split in ("train_ids", "calib_ids", "test_ids"):
+            rows = [position[s] for s in fold[split]]
+            subjects[split] = set(groups[rows].tolist())
+
+        for a, b in (("train_ids", "calib_ids"),
+                     ("train_ids", "test_ids"),
+                     ("calib_ids", "test_ids")):
+            shared = subjects[a] & subjects[b]
+            assert not shared, (
+                f"{manifest_name} fold {k}: {len(shared)} subject(s) appear in "
+                f"both {a} and {b}, e.g. {sorted(shared)[:5]}. Rows are "
+                f"disjoint but SUBJECTS are not -- the model can memorise the "
+                f"person instead of the condition, and every metric on this arm "
+                f"is inflated. Fix make_folds.py before reporting anything.")
+
+
+@pytest.mark.parametrize("manifest_name", sorted(GROUPED_ARMS))
+def test_grouped_manifests_declare_their_group_key(manifest_name):
+    """A grouped arm that forgets to declare grouped=True would silently skip
+    the check above if it were ever made conditional. Pin the metadata."""
+    manifest_path = FOLDS_DIR / manifest_name
+    if not manifest_path.exists():
+        pytest.skip(f"{manifest_name} not generated yet")
+    with open(manifest_path) as fh:
+        manifest = json.load(fh)
+    assert manifest.get("grouped") is True, f"{manifest_name} is not marked grouped"
+    assert manifest.get("group_key"), f"{manifest_name} declares no group_key"
+    assert manifest.get("n_groups", 0) > 0
+
+
+def test_arm_a_has_no_group_key_and_this_is_a_limitation():
+    """Arm A cannot be group-checked, and that fact is recorded, not hidden.
+
+    Arm A's samples are labelled sample_0..sample_800 -- the TCGA barcodes are
+    anonymised in the UCI extract. There is no patient identifier, so
+    patient-level disjointness on arm A CANNOT be verified by any test.
+
+    Indirect evidence is strong (ml/src/audit_arm_a.py measures a maximum
+    patient-to-patient correlation of 0.811 with zero pairs above 0.95, so
+    there are no duplicated or replicate samples to span a split). But indirect
+    evidence is not a group key, and docs/LIMITATIONS.md says so.
+
+    This test exists so that if someone later adds a group key to arm A, it
+    fails and forces them to add arm A to GROUPED_ARMS above.
+    """
+    manifest = load_manifest()
+    assert manifest.get("group_key") is None, (
+        "arm A now has a group key -- add it to GROUPED_ARMS so it is actually "
+        "checked, and update docs/LIMITATIONS.md, which currently states that "
+        "patient disjointness on arm A is unverifiable.")

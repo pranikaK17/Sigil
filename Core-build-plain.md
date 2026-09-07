@@ -304,6 +304,11 @@ Hardware run and the qubit scaling chart. Sign up for IBM Quantum free tier, run
 4 to 16 qubits and plot time against qubit count.
 Nothing.
 Done: job ID written down; scaling chart saved.
+**NOT DONE (2026-09-06).** The scaling chart exists (`artifacts/results/scaling.json`).
+The hardware run was attempted and never completed -- no IBM Quantum token was
+available -- so there is no job ID. `artifacts/results/hardware.json` records
+`completed: false`. This line is the original plan, kept as history; do not read
+it as a record of what happened.
 M5
 T1
 Record the backup video. Print the seal. Screen-capture a full clean run of the demo. Print the published hash on paper with its date, to hand to a

@@ -56,4 +56,17 @@ A null result under a committed protocol is a valid finding.
 
 Expected phrasing: *the effect was X, with a 95% interval of [lo, hi], which includes zero; no claim of superiority is made.*
 
-The honest position, which belongs in the presentation: a 2025 systematic review in npj Digital Medicine screened 4,915 papers and found no consistent evidence of quantum utility in digital health. Verify this citation before quoting it.
+The honest position, which belongs in the presentation, is one we can state from
+**our own measurements** rather than from a citation:
+
+> On the arm carrying our comparison, the quantum model ranks 3rd of 9 and is
+> beaten by PCA-12 with an RBF SVM by 7.5x the sealed margin.
+
+That sentence needs no reference and cannot be disputed from the audience.
+
+**Removed 2026-09-06:** this paragraph previously cited "a 2025 systematic review
+in npj Digital Medicine [that] screened 4,915 papers and found no consistent
+evidence of quantum utility in digital health", carrying its own instruction to
+verify it before quoting. That verification was never done, so the citation is
+gone rather than repeated. An unverifiable statistic is the one thing an
+audience can disprove from a phone. See `docs/REFERENCES.md`.

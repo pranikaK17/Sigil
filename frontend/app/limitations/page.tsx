@@ -1,6 +1,7 @@
 "use client";
 import Card from "@/components/Card";
 import Stat from "@/components/Stat";
+import LinkBadge from "@/components/LinkBadge";
 import { PageHead } from "@/components/Controls";
 import { Resolve } from "@/components/State";
 import { useApi } from "@/lib/useApi";
@@ -33,6 +34,7 @@ export default function LimitationsPage() {
         title="Limitations"
         subtitle="What this system does not do. Read this before believing anything else in the app."
       />
+      <LinkBadge n={5} />
 
       <Card title="Egreen Quanta is a research prototype">
         <p className="text-sm leading-relaxed text-slate-700">

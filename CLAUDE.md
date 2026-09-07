@@ -25,6 +25,8 @@ Six people. One technical lead who owns all integration and writes scaffolds a d
 | `backend/app/` | FastAPI. Reads `artifacts/`, serves JSON. Does not train models. |
 | `frontend/` | Next.js 15 + TypeScript + Tailwind + Recharts. Reads the backend. |
 | `artifacts/` | Everything the pipeline produces. `.npz` and `.png` are gitignored; JSON results are committed. |
+| `artifacts/inference/` | The one committed exception: the fitted-model bundle for arm C (~8.4 MB). Read only by `ml/src`, never by the backend. |
+| `commitment_addendum/` | The arms B/C protocol **record**, sealed separately. Post-hoc, and says so. |
 | `commitment/` | The sealed evaluation protocol. **Never modify after Day 1.** |
 | `data/raw/` | Downloaded CSVs. Gitignored. |
 | `docs/` | All project context. Start here. |
@@ -45,20 +47,23 @@ Remote: `https://github.com/pranikaK17/Sigil` — **private**. Default branch `m
 
 | File | Read it when |
 |---|---|
+| `docs/PITCH.md` | **Before making any claim.** The five-link chain and the claims registry — every number lives here, other docs reference it |
 | `docs/PROBLEM_STATEMENT.md` | You need the official requirements verbatim |
 | `docs/ARCHITECTURE.md` | You're touching more than one layer |
 | `docs/DATA.md` | You're working with the dataset |
 | `docs/PIPELINE.md` | You're writing or modifying an ML stage |
 | `docs/CONTRACTS.md` | You're writing anything that reads or writes an artifact |
 | `docs/EVALUATION.md` | You're computing or reporting a metric |
-| `docs/FRONTEND.md` | You're building a screen or a backend route |
+| `docs/FRONTEND.md` | You're building a screen or a backend route — fourteen routes in three modes, the warm worker, the offline rule |
 | `docs/CONVENTIONS.md` | Before writing any code |
 | `docs/BUILD_PLAN.md` | You need to know what happens on which day |
 | `docs/ASSIGNMENTS.md` | You are allocating the five members across Days 3–7 |
 | `docs/TASK_BRIEFS.md` | You are handing a member a task they will run with an AI assistant |
 | `PROGRESS.md` | You need to know what is actually finished, day by day |
+| `docs/EARLY_DETECTION.md` | Someone asks whether we detect anything early — one positive result and one null, and they ship together |
 | `docs/LIMITATIONS.md` | You're writing anything user-facing or making a claim |
-| `docs/GLOSSARY.md` | A term is unfamiliar |
+| `docs/GLOSSARY.md` | A term is unfamiliar — and **the plain tier** when you have to say it out loud. `frontend/components/Plain.tsx` renders those sentences; a test fails if the two drift |
+| `docs/DEMO_SCRIPT.md` | You are presenting. Six speakers, 8 minutes, per-screen wording, and the losses volunteered before they are asked for |
 | `SETUP.md` | Someone cannot run a script, or a new member is joining |
 | `documentation.md` | You need to know what has actually been done and by whom |
 
@@ -101,8 +106,12 @@ Only two stages are quantum. Everything else is ordinary Python. Both run on
 heuristic are imported from `quantum_kernel.py` by every arm's script, so the
 three arms cannot silently drift apart.
 
+- **Live inference** — `export_inference.py` + `infer_ptbxl.py` score one raw
+  ECG through the same circuit object, reusing `ptbxl_features` and
+  `trainable_kernel` unchanged. There is exactly one feature extractor and one
+  circuit in this repo; never write a second.
 - **Marker selection** — a QUBO (choose 12 from 300, rewarding strength and penalising shared errors), solved with `neal` simulated annealing. The same formulation runs on real annealing hardware unmodified.
-- **Patient similarity** — 12 markers encoded as rotations on 12 qubits via **Qiskit**, producing a projected quantum kernel. **One circuit evaluation per patient, never per pair.** The pairwise variant is ~400× slower and is a known trap.
+- **Patient similarity** — 12 markers encoded as rotations on 12 qubits via **Qiskit**, producing a projected quantum kernel. **One circuit evaluation per patient, never per pair.** The pairwise variant needs 480× more circuit evaluations on arm A and 4,000× more on arm C, and is a known trap.
   Simulated exactly with `qiskit.quantum_info.Statevector`; `qiskit-aer` is deliberately not a dependency. The same circuit object is what would be submitted to IBM hardware.
 
 ## Current status
@@ -119,6 +128,124 @@ downloaded, folds frozen, protocol sealed. Sealed hash:
 the quantum kernel, the classical baselines and the quantum SVM have all run
 across five folds. The kernel was ported from PennyLane to Qiskit and verified
 exact (worst element difference 2.287e-14).
+
+**Day 7 (2026-09-07) — arm D built, then parked as future work.** A fourth arm
+(TCGA breast cancer, 613 patients / 20,530 genes) was built end to end and
+scored, and deliberately **not shipped**. Its label as built is the PAM50
+Luminal A/B call, which is produced by an expression classifier — so the
+"ground truth" is an algorithm reading the same numbers the model reads. Not
+train/test leakage (folds patient-grouped, permutation control passes
+0.8216 → 0.4958), but it does not survive *"your label comes from your
+features"*. `ml/src/audit_brca_labels.py` measured five candidate labels
+against the arm A audit's own criteria; only ductal-vs-lobular clears all four.
+See `docs/brca_label_audit.md`.
+
+**Nothing about arm D may be claimed.** It has no `commitment_addendum/` entry,
+no data card and no PITCH.md registry row, so no claims test is checking its
+numbers. It is therefore **de-listed from the served arms** — every screen has
+a global arm switcher, and a reachable arm with no registry row is the same
+shape as the arm B sealed-rule gap and the tier inversion. `/api/arms` serves
+A, B, C; `backend/app/artifacts.py` keeps the entry as a commented
+`ARM_D_PARKED` block with its four re-enable conditions. `significance.py`'s
+new `ARM_CAVEATS` prints the circularity directly above arm D's numbers in
+`docs/verdict.md`. Suite **174 → 170** — the four that went are
+`test_tier_orientation.py`'s arm D parameterisations; both seals verify.
+
+**The teammate notebook is current, and it had four committed defects.**
+`notebooks/egreen_quanta.ipynb` ships with its outputs stored, so it is a
+stale-artifact surface like any other — and it was the only claims surface the
+scan did not cover. `test_claims_consistency.py` now scans `.ipynb` too, which
+immediately surfaced eight live retired claims. The worst defect: **Section 9,
+the sealed verdict, printed `NOT COMPUTABLE: unknown` for every arm**, because
+the cell read `pc["delta"]` when the artifact key is `delta_auroc` — a key
+mismatch silently rendered as a missing artifact, in the cell the whole
+credibility argument rests on. Two more of the same shape (the fold table
+printing 0/0/0; the sealed rule reported on two arms when it fires on three).
+`ml/tests/test_notebook_outputs.py` pins the stored outputs to `artifacts/`;
+6 of its 8 tests fail against the previously-committed notebook. Suite
+**170 → 178**.
+
+**Day 6 complete (2026-09-06).** Three defects that were shipping were found
+and fixed, and the platform gained the thing it never had: a path that scores a
+single new patient.
+
+**The risk tier was inverted on arm C, on screen.** Arm C's positive class is
+`NORM` — the *healthy* class — so the sealed `high` tier is the
+high-confidence-healthy band, measured at 74% healthy patients, and
+`predict/page.tsx` rendered it as "Risk tier: High". Correct on arm A, which is
+why it survived. Orientation is now declared once in
+`backend/app/artifacts.py`, served on three routes, and every surface reports
+`sealed_tier` (on P(positive), reconcilable with `calibration.json`) and
+`clinical_tier` separately. Pinned by `ml/tests/test_tier_orientation.py`.
+
+**Two artifacts were stale, not buggy.** `quantum_svm_trained` was missing from
+`calibration.json` on arm C, and arm B was absent from `robustness.json`. Both
+stages had always listed all three arms; they simply had not been re-run. Arm B
+now has its first permutation control: real 0.7671 → permuted **0.4260**, PASS.
+
+**The false hardware claim is gone.** `docs/LIMITATIONS.md` listed "We
+validated on real quantum hardware" under *claims we may make* while
+`hardware.json` recorded `completed: false`. So did the energy claim. Both are
+now in *claims we may not make*, with the true statement in their place.
+
+**Arms B and C are sealed separately, and honestly.**
+`commitment_addendum/protocol_addendum_arms.yaml` records their protocol and is
+hashed independently (`4341cf0a...`). It is dated 2026-09-06 and states in its
+own header that it is a post-hoc **record**, not a pre-registration — merging it
+into `commitment/` would have broken arm A's seal and laundered a record into
+the credibility of a genuine pre-commitment. Arm A's hash is unchanged and
+re-verified. `significance.py` now writes this into `docs/verdict.md` on every
+run.
+
+**Live inference exists and is provably the measured pipeline.**
+`ml/src/export_inference.py` writes the first fitted models this project has
+ever persisted, refusing to write unless the cleaning recompute and every model
+refit reproduce the stored artifacts at **exactly 0.0** (20 guards, all 0.0).
+`ml/src/infer_ptbxl.py` takes one raw `.hea`/`.dat` pair and returns
+P(abnormal), a clinical tier, answer-or-abstain, a triage action and per-marker
+occlusion deltas — one statevector simulation per recording, ~2–3 s end to end
+over HTTP. `ml/tests/test_live_inference.py` replays 25 held-out recordings from
+their raw bytes: worst probability difference **6.35e-08**.
+
+The backend reaches it through a **subprocess**, not an import — rule 3 forbids
+importing `ml/src`, and `train.py:164` already ruled out re-implementing the
+kernel. New screen `/clinic`; it is additive and renders "Not computed yet"
+until the bundle exists, so the other ten screens are untouched.
+
+**Arm A is audited, and the "manufactured data" suspicion is wrong.**
+`ml/src/audit_arm_a.py` measures: genuine RNA-Seq (8–12 significant decimals,
+267 genes never expressed), **0 duplicate rows**, **max patient correlation
+0.811 with zero pairs above 0.95**, and only **3 of 20,531 genes** reaching
+AUROC 0.99 alone (best 0.995, none at 0.999). The 1.000 is real multivariate
+signal. The limitation is the *task*: `BRCA_vs_rest` is tissue-of-origin
+classification across four organs, which is a solved problem. Arm A is now
+reported as a **declared saturation control**. See `docs/arm_a_audit.md`.
+
+**Efficiency, corrected.** The projected kernel's saving over the pairwise
+variant is **480x** on arm A (801 vs 384,480 evaluations) and **4,000x** on arm
+C (12,722 vs 50,888,000) — not the "~400x" this file previously carried. State
+it as circuit evaluations and runtime; `energy_kwh` is still `null` everywhere.
+
+**The presentation rebuild is complete (2026-09-06).** The platform now reads
+as one argument rather than eleven reports. Five links, one chain about
+screening: cheap test → markers that don't fail together (the flagship, and the
+only link that is specifically an early-detection argument) → affordable kernel
+→ knows when to abstain → trustworthy. `docs/PITCH.md` is the **single source
+of truth for every claim**; other docs reference its registry rather than
+restating numbers, and `ml/tests/test_claims_consistency.py` binds the registry
+to `artifacts/` in both directions and scans the repo for retired claims.
+
+New surfaces: `/screening` (the demo — worklist, patient card with a real ECG,
+and **the Reveal**: platform 12, age alone 8, random 4, of 20 reviewed) and
+`/early` (both early-detection analyses at equal weight, including the
+lead-time **null**). The nav is three modes — Screening, Build, Evidence — and
+every screen carries its link number.
+
+Live inference is now served by a **warm worker**: one long-lived
+`ml/src/infer_ptbxl.py --worker` process, ~1,785 ms cold → ~195 ms warm, with
+the cold path kept as a labelled fallback. Still a subprocess; rule 3 holds.
+`bash scripts/demo.sh` starts both services, pre-warms, and refuses to run on a
+busy port. Suite **164 passing**; both seals verify.
 
 **Day 5 complete (2026-09-06).** The frontend is no longer a mockup. Every
 screen reads the live API, the mock data file is deleted, and the platform now
@@ -256,12 +383,38 @@ That is a finding, not a bug: the learned angles buy essentially nothing here.
       ms/patient. The simulator's exponential cost is labelled as such
 - [ ] Hardware validation run — `hardware.json` records `attempted: true,
       completed: false`, reason: no `QISKIT_IBM_TOKEN`. Stated on the
-      Limitations screen rather than omitted
+      Limitations screen rather than omitted. **The docs no longer claim
+      otherwise** — `LIMITATIONS.md` used to list "We validated on real quantum
+      hardware" under claims we may make; that is fixed and the claim is now
+      explicitly forbidden
 - [ ] Energy accounting — `energy_kwh` is `null` on every model on every arm.
-      State the efficiency claim as runtime, never as energy
+      State the efficiency claim as runtime and **circuit evaluations**, never
+      as energy. `docs/FEASIBILITY.md` carries the defensible version: 480x
+      fewer evaluations on arm A, 4,000x on arm C
+- [x] Live single-patient inference — `artifacts/inference/` holds the first
+      fitted models this project has persisted. Both export guards return
+      exactly 0.0; 25 raw waveforms replay to within 6.35e-08 of the stored
+      pipeline. Screen `/clinic`, routes `/api/live/*`, backend reaches it by
+      subprocess so rule 3 holds
+- [x] Class orientation — declared once in `backend/app/artifacts.py` and
+      served on `/api/results`, `/api/predictions`, `/api/calibration`. Fixes a
+      shipping bug where arm C's healthiest patients were labelled "High risk"
+- [x] Arms B/C protocol record — `commitment_addendum/`, hashed separately
+      (`4341cf0a...`), dated honestly as post-hoc. Arm A's seal unchanged
+- [x] Grouped-arm leakage assertion — `test_no_leakage.py` now parameterised
+      over all three manifests with a subject-overlap check. Arm A skips and
+      that skip is recorded as a limitation: its ids are anonymised, so patient
+      disjointness there is unverifiable
+- [x] Arm A audit — `docs/arm_a_audit.md`. Not synthetic, no duplicates
+      (max patient r 0.811), not separable by one gene (3 of 20,531 at 0.99).
+      Reported as a declared saturation control
 - [x] Criteria traceability — re-audited 2026-09-06 after the arm C scoring
       pass: 21 of 22 rows in `docs/criteria.md` complete, 1 partial
       (O6, pending energy), 0 empty
+- [x] References — `docs/REFERENCES.md`, with every entry marked unverified
+      until someone opens the DOI. The unverified npj claim in
+      `EVALUATION.md:59` is flagged as not-for-use. PTB-XL and Parkinson's
+      attributions added to their data cards; CC BY 4.0 requires them
 - [~] Statistical power — arm A is proven unable to resolve any difference
       (zero-width intervals). Arm C's ~4,356 test recordings per fold is the
       answer to it; the minimum detectable difference is still not computed

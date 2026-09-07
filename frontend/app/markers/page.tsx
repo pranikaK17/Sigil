@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Card from "@/components/Card";
 import Stat from "@/components/Stat";
+import LinkBadge from "@/components/LinkBadge";
 import { PageHead, FoldPicker } from "@/components/Controls";
 import { Resolve } from "@/components/State";
 import { useApi } from "@/lib/useApi";
@@ -46,6 +47,7 @@ export default function MarkersPage() {
       >
         <FoldPicker fold={fold} setFold={setFold} nFolds={nFolds} />
       </PageHead>
+      <LinkBadge n={2} />
 
       <Card title="Why not just take the twelve strongest">
         <p className="text-sm leading-relaxed text-slate-700">

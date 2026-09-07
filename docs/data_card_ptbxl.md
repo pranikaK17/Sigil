@@ -4,6 +4,21 @@
 **Version:** 1.0.3
 **Source:** PhysioNet — https://physionet.org/content/ptb-xl/1.0.3/
 **DOI:** https://doi.org/10.13026/kfzx-aw45
+
+**Required citation.** PTB-XL is CC BY 4.0, which *requires* attribution. Cite
+the dataset paper, and PhysioNet alongside it:
+
+> Wagner, P., Strodthoff, N., Bousseljot, R.-D., Kreiseler, D., Lunze, F. I.,
+> Samek, W., Schaeffter, T. (2020). PTB-XL, a large publicly available
+> electrocardiography dataset. *Scientific Data* 7, 154.
+> https://doi.org/10.1038/s41597-020-0495-6
+
+> Goldberger, A. L., Amaral, L. A. N., Glass, L., et al. (2000). PhysioNet:
+> components of a new research resource for complex physiologic signals.
+> *Circulation* 101(23), e215–e220.
+
+**Verify both against the live PhysioNet page before either ships.** See
+`docs/REFERENCES.md`.
 **Downloaded on:** 2026-09-03
 **Downloaded by:** Mili
 **Method:** `aws s3 sync --no-sign-request s3://physionet-open/ptb-xl/1.0.3/` with

@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import Card from "@/components/Card";
 import Stat from "@/components/Stat";
+import LinkBadge from "@/components/LinkBadge";
 import { PageHead, Select } from "@/components/Controls";
 import { Resolve } from "@/components/State";
 import { useApi } from "@/lib/useApi";
@@ -29,6 +30,7 @@ export default function ThresholdPage() {
       >
         <Select label="Model" value={model} onChange={setModel} options={modelOptions} />
       </PageHead>
+      <LinkBadge n={4} />
 
       <Resolve call={preds}>
         {(p) => <ThresholdTool preds={p} threshold={threshold} setThreshold={setThreshold} />}

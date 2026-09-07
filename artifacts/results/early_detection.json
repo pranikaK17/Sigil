@@ -1,0 +1,131 @@
+{
+  "arm": "C",
+  "dataset": "PTB-XL ECG",
+  "generated_by": "ml/src/early_detection.py",
+  "seed": 42,
+  "chain_link": 2,
+  "sealed": false,
+  "provenance": "Secondary and NON-SEALED. Neither analysis appears in commitment/protocol.yaml or in commitment_addendum/. Both were designed after the main comparison had run. They reuse the existing patient-disjoint folds, the existing cleaned matrices and the existing 12-marker panels unchanged; only the classifiers are refitted, on training rows only.",
+  "reporting_rule": "These two ship together. The staging result is only believable because the lead-time result shows what it looks like when the age control fails.",
+  "staging": {
+    "task": "infarction_stadium1: early {I, I-II, II} vs late {II-III, III}",
+    "sealed": false,
+    "n_records": 2182,
+    "n_patients": 1967,
+    "n_early": 259,
+    "n_late": 1923,
+    "n_train_rows_across_folds": 6546,
+    "n_test_rows_across_folds": 2182,
+    "exclusions": {
+      "no_staging_recorded": 16187,
+      "staging_unknown": 3430,
+      "statement": "16,187 records have no staging and 3,430 are recorded 'unknown'. Both are excluded. The honest sentence is 'among patients with a recorded infarction', never 'in the population'."
+    },
+    "age_control": {
+      "median_age_early": 69.0,
+      "median_age_late": 68.0,
+      "mean_age_early_excluding_sentinel": 67.868,
+      "mean_age_late_excluding_sentinel": 67.38811563169165,
+      "n_age_sentinel_in_cohort": 64,
+      "statement": "PTB-XL codes ages over 89 as 300. A raw mean over that column puts the groups at 75.9 and 74.0, which is an artefact of the sentinel and not a difference in age. The medians are the number to quote."
+    },
+    "models": [
+      {
+        "name": "logistic_regression",
+        "mean_auroc_across_folds": 0.7445277429769622,
+        "auroc_per_fold": [
+          0.7411,
+          0.7285,
+          0.6857,
+          0.816,
+          0.7512
+        ],
+        "pooled_auroc": 0.7380199455082451,
+        "pooled_auroc_lo": 0.7065650059863999,
+        "pooled_auroc_hi": 0.7712123903100407
+      },
+      {
+        "name": "rbf_svm",
+        "mean_auroc_across_folds": 0.645877136222318,
+        "auroc_per_fold": [
+          0.6864,
+          0.5718,
+          0.6091,
+          0.7077,
+          0.6543
+        ],
+        "pooled_auroc": 0.6504376005156036,
+        "pooled_auroc_lo": 0.6110144013735561,
+        "pooled_auroc_hi": 0.6889417243277671
+      },
+      {
+        "name": "quantum_svm_trained",
+        "mean_auroc_across_folds": 0.6443230812183034,
+        "auroc_per_fold": [
+          0.7023,
+          0.577,
+          0.5806,
+          0.6774,
+          0.6844
+        ],
+        "pooled_auroc": 0.6476608099072998,
+        "pooled_auroc_lo": 0.6058252201112231,
+        "pooled_auroc_hi": 0.6895653327057724
+      },
+      {
+        "name": "quantum_svm_fixed",
+        "mean_auroc_across_folds": 0.6443064709741726,
+        "auroc_per_fold": [
+          0.7024,
+          0.5766,
+          0.5808,
+          0.6774,
+          0.6844
+        ],
+        "pooled_auroc": 0.6475343183611514,
+        "pooled_auroc_lo": 0.6083070804039181,
+        "pooled_auroc_hi": 0.688107009134654
+      },
+      {
+        "name": "age_only",
+        "mean_auroc_across_folds": 0.4883667771330229,
+        "auroc_per_fold": [
+          0.4389,
+          0.5671,
+          0.5172,
+          0.4112,
+          0.5074
+        ],
+        "pooled_auroc": 0.46554611219197806,
+        "pooled_auroc_lo": 0.4280611348124789,
+        "pooled_auroc_hi": 0.5026811235804024
+      }
+    ]
+  },
+  "lead_time": {
+    "task": "first ECG called NORM: does the model flag the ones who later convert?",
+    "sealed": false,
+    "n_converters": 193,
+    "n_stable": 436,
+    "median_lead_days": 24.0,
+    "n_lead_beyond_180_days": 54,
+    "model": {
+      "name": "quantum_svm_trained",
+      "auroc": 0.5643449636354992,
+      "auroc_lo": 0.5150690880844613,
+      "auroc_hi": 0.6128105228560143,
+      "scores": "the stored calibrated P(abnormal) on the first recording, from the fold that held that patient out -- nothing is retrained here"
+    },
+    "age_only": {
+      "auroc": 0.6753577030945476
+    },
+    "age_plus_model": {
+      "auroc": 0.6807767267195893,
+      "model_coefficient_lo": -0.05548551508760184,
+      "model_coefficient_hi": 0.29794081854477694,
+      "includes_zero": true
+    },
+    "verdict": "explained_by_age",
+    "statement": "The model separates future converters from the stable at 0.5643, which excludes chance. Age alone does it at 0.6754 -- better. Fitted together, the model's coefficient over age is [-0.055, 0.298], which includes zero. On this data we do not detect earlier than a clinician would; we detect that the patient is older. This is a negative result and must be reported as one."
+  }
+}

@@ -44,8 +44,9 @@ import numpy as np
 from sklearn.metrics import roc_auc_score
 from sklearn.svm import SVC
 
-from common import (CLEAN_DIR, PANELS_DIR, PARKINSONS_DIR, PTBXL_DIR,
-                    RESULTS_DIR, SEED, at_fixed_rate, need_file, rel, write_json)
+from common import (BRCA_DIR, CLEAN_DIR, PANELS_DIR, PARKINSONS_DIR, PTBXL_DIR,
+                    RESULTS_DIR, ROOT, SEED, at_fixed_rate, need_file,
+                    positive_class_is_healthy, rel, write_json)
 
 NOISE_LEVELS = [0.05, 0.10, 0.20]
 PREVALENCES = [0.001, 0.01, 0.05, 0.20]     # sealed in protocol.yaml
@@ -77,7 +78,12 @@ def arm_paths(arm):
                 lambda k: PTBXL_DIR / f"fold_{k}" / "data.npz",
                 None,
                 "artifacts/folds/fold_manifest_ptbxl.json")
-    raise SystemExit(f"unknown arm {arm!r}; expected A, B or C")
+    if arm == "D":
+        return (lambda k: PANELS_DIR / f"brca_fold_{k}.json",
+                lambda k: BRCA_DIR / f"fold_{k}" / "data.npz",
+                None,
+                "artifacts/folds/fold_manifest_brca.json")
+    raise SystemExit(f"unknown arm {arm!r}; expected A, B, C or D")
 
 
 def load_panel_fold(arm, k, cap=None):
@@ -191,6 +197,19 @@ def prevalence_sweep(arm, n_folds, cap):
         per_fold.append((yte, fit(Xtr, ytr).predict_proba(Xte)[:, 1]))
     _, y, p = pooled_auroc(per_fold)
 
+    # ORIENT TO THE DISEASE CLASS FIRST. This is not cosmetic.
+    #
+    # y and p are for the POSITIVE class, and on arm C the positive class is
+    # NORM -- the healthy one. Scoring this sweep as stored asked "if only 0.1%
+    # of people were healthy, how well could we find them?", which is not a
+    # screening scenario. Every PPV and screened_per_true_case below is a
+    # clinical number, so it has to describe finding DISEASE.
+    #
+    # Arms A and B are unaffected: their positive class already is the disease.
+    healthy_positive = positive_class_is_healthy(ROOT / arm_paths(arm)[3])
+    if healthy_positive:
+        y, p = 1 - y, 1.0 - p
+
     # Operating point: the sealed reporting convention, sensitivity at 95%
     # specificity. Sensitivity and specificity are properties of the model and
     # do not move with prevalence; PPV and NPV do.
@@ -213,6 +232,17 @@ def prevalence_sweep(arm, n_folds, cap):
 
     return {
         "observed_test_prevalence": observed,
+        # State the orientation in the artifact so no downstream surface has to
+        # infer it. scored_class is what these numbers are ABOUT.
+        "scored_class": "disease",
+        "positive_class_is_healthy": healthy_positive,
+        "orientation_note": (
+            "Probabilities were inverted before scoring because this arm's "
+            "positive class is the healthy one; sensitivity and PPV below "
+            "describe detecting DISEASE."
+            if healthy_positive else
+            "This arm's positive class is the disease class; no inversion "
+            "was needed."),
         "operating_point": {"sensitivity": sens, "specificity": spec},
         "sweep": rows,
         "note": ("Sensitivity and specificity are unchanged by prevalence; PPV "
@@ -292,6 +322,8 @@ def main() -> None:
         arms.append(run_arm("B", "Parkinson's voice", 5, None))
     if (PTBXL_DIR / "fold_0" / "data.npz").exists():
         arms.append(run_arm("C", "PTB-XL ECG", 5, 4000))
+    if (BRCA_DIR / "fold_0" / "data.npz").exists():
+        arms.append(run_arm("D", "breast cancer subtype (TCGA)", 5, None))
 
     if not arms:
         raise SystemExit("No arm has cleaned folds on disk. Run the cleaning stages.")

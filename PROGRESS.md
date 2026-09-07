@@ -277,10 +277,15 @@ Added after the original plan. See [DATASETS.md](docs/DATASETS.md) and
       `docs/data_card_parkinsons.md` complete with verbatim licence. Cleaned
       and panel-selected: `artifacts/clean/parkinsons/` and
       `artifacts/panels/parkinsons_fold_*.json` exist for all five folds.
-      **Still missing: no model has been scored.** There is no
-      `metrics_parkinsons.json`, so this arm contributes a panel but not a
-      result. Present it as a third modality the pipeline ingests, not as a
-      third set of numbers.
+      **Superseded 2026-09-06 — this arm IS scored.** The line above said no
+      model had been scored and no `metrics_parkinsons.json` existed. Both were
+      true when written and false since Day 5. The file holds the same eight
+      models as arms A and C; unlike arm A the arm does **not** saturate
+      (`random_forest` 0.8094, `logistic_regression` 0.8028, `rbf_svm` 0.7671,
+      `dummy` 0.4659), so it discriminates between models on ~150 test rows per
+      fold. Calibration and the full robustness suite were added 2026-09-06;
+      its label-permutation control passes at **0.4260**. Present it as a scored
+      third arm.
 - [x] **Arm B — grouped fold manifest** → `artifacts/folds/fold_manifest_parkinsons.json`
       Opened and checked: `grouped: true`, `group_key: "id"`, 252 groups
       across 756 rows, 5 folds, seed 42. The subject-level split is in place,
@@ -355,10 +360,15 @@ The one partial is the honest measure of what is left:
    A timestamped public post costs minutes and gets harder to do honestly
    every day it slips.
 
-3. **Arm B has a panel but no result.** Merged, cleaned, grouped-split and
-   panel-selected, but nothing scored — there is no `metrics_parkinsons.json`.
-   Present arm B as a third modality the pipeline ingests, not as a third set
-   of numbers, unless it is scored first.
+3. ~~**Arm B has a panel but no result.**~~ **CLOSED 2026-09-06.** Arm B is
+   fully scored; `metrics_parkinsons.json` holds the same model line-up as
+   arms A and C. Unlike arm A it does not saturate — `random_forest` 0.8094,
+   `logistic_regression` 0.8028, `rbf_svm` 0.7671, `dummy` 0.4659 — so it
+   discriminates between methods on ~150 test rows per fold. **The sealed rule
+   fires on arm B too** (+0.0077 [0.0041, 0.0115], quantum 4 of 8); never quote
+   that without the ranking. This item stayed open in this file for a day after
+   it was closed, and was caught on 2026-09-07 by the widened `arm_b_unscored`
+   rule in `ml/tests/test_claims_consistency.py`.
 
 4. **`energy_kwh` is `null` on every model.** The CodeCarbon accounting never
    ran. Objective 6 asks for computational efficiency; runtime and inference

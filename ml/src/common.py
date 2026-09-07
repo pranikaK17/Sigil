@@ -47,6 +47,18 @@ PARKINSONS_DIR = CLEAN_DIR / "parkinsons"
 MANIFEST_PTBXL = FOLDS_DIR / "fold_manifest_ptbxl.json"
 PTBXL_DIR = CLEAN_DIR / "ptbxl"
 
+# Arm D, TCGA breast cancer PAM50 subtype. Gene expression like arm A and on
+# the same platform, but posing a question that is actually hard: Luminal A vs
+# Luminal B, the boundary that decides whether a patient is offered
+# chemotherapy. Arm A exists to show the pipeline reaches 1.000 when the signal
+# is there; arm D exists because a task everything solves perfectly cannot rank
+# methods. See ml/src/fetch_brca.py for why arm A was not simply re-tasked.
+# Grouped by `patient` -- one sample per patient today, and the manifest says
+# so rather than relying on it.
+MANIFEST_BRCA = FOLDS_DIR / "fold_manifest_brca.json"
+BRCA_DIR = CLEAN_DIR / "brca"
+BRCA_RAW = DATA_RAW / "brca"
+
 # The task, fixed on Day 1 and sealed in commitment/protocol.yaml.
 POSITIVE_CLASS = "BRCA"
 TASK = "BRCA_vs_rest"
@@ -249,3 +261,48 @@ def rel(path: Path) -> str:
         return str(path.relative_to(ROOT))
     except ValueError:
         return str(path)
+
+
+# --- class orientation ------------------------------------------------------
+#
+# Which positive classes mean "this patient is HEALTHY".
+#
+# A stored probability is always P(positive_class), and which class is positive
+# is a property of the task, not of the model:
+#
+#     arm A   positive = BRCA          p is P(disease)
+#     arm B   positive = parkinsons    p is P(disease)
+#     arm C   positive = NORM          p is P(HEALTHY)
+#
+# Any analysis that reports sensitivity, PPV, or a screening yield must orient
+# to the DISEASE class first, or it answers the wrong question. The prevalence
+# sweep in robustness.py did exactly that: on arm C it was reporting how well we
+# find healthy people at a prevalence of health.
+#
+# Nothing in artifacts/ records this -- it is a fact about the world, not about
+# the data -- so it is declared here for ml/ and in backend/app/artifacts.py for
+# the API. The two copies are DELIBERATE (CLAUDE.md rule 3 forbids the backend
+# importing ml/src) and are pinned together by
+# ml/tests/test_tier_orientation.py::test_ml_and_backend_agree_on_orientation.
+# Adding an arm means adding its positive class to exactly one of these sets.
+HEALTHY_POSITIVE_CLASSES = {"NORM"}
+DISEASE_POSITIVE_CLASSES = {"BRCA", "parkinsons", "LumB"}
+
+
+def positive_class_is_healthy(manifest_path) -> bool:
+    """True when this arm's positive class is the healthy one.
+
+    Fails loudly on an undeclared class rather than assuming a direction --
+    guessing here puts a backwards number in front of a clinician.
+    """
+    with open(manifest_path) as fh:
+        positive = json.load(fh).get("positive_class")
+    if positive in HEALTHY_POSITIVE_CLASSES:
+        return True
+    if positive in DISEASE_POSITIVE_CLASSES:
+        return False
+    raise SystemExit(
+        f"positive_class {positive!r} is not declared healthy or diseased.\n"
+        f"       Add it to HEALTHY_POSITIVE_CLASSES or DISEASE_POSITIVE_CLASSES "
+        f"in ml/src/common.py AND backend/app/artifacts.py -- do not let it "
+        f"inherit a direction.")

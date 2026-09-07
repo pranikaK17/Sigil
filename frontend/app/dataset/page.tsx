@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Card from "@/components/Card";
 import Stat from "@/components/Stat";
+import LinkBadge from "@/components/LinkBadge";
 import { PageHead } from "@/components/Controls";
 import { Resolve } from "@/components/State";
 import { useApi } from "@/lib/useApi";
@@ -19,6 +20,7 @@ export default function DatasetPage() {
         title="Data"
         subtitle="What the pipeline is running on, and how it was split."
       />
+      <LinkBadge n={1} />
 
       <Card title="Cohort">
         <Resolve call={dataset}>

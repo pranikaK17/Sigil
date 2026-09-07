@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/* The clinical workstation's palette, declared once.
+
+   Three semantic colours and no more. Teal is "resolved", amber is
+   "indeterminate", clay is "elevated concern". There is deliberately NO
+   red-alarm colour in this file: this model does not diagnose, and a palette
+   that shouts would be making a claim the numbers do not support. */
+@theme {
+  --color-page: #faf9f7;
+  --color-ink: #1c1917;
+  --color-muted: #57534e;
+  --color-faint: #a8a29e;
+  --color-rule: #e7e5e4;
+  --color-teal: #0f766e;
+  --color-teal-soft: #ccfbf1;
+  --color-amber: #b45309;
+  --color-amber-soft: #fef3c7;
+  --color-clay: #9f1239;
+  --color-clay-soft: #ffe4e6;
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* Every number in this app is a measurement, and measurements line up. */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Print: the report route is meant to come out of a printer and be filed. */
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; font-size: 12px; }
+  .card { break-inside: avoid; box-shadow: none !important; }
+}

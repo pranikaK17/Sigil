@@ -49,7 +49,29 @@ ARMS = [
     ("metrics.json", "preds_", "A", "gene expression (TCGA)"),
     ("metrics_parkinsons.json", "parkinsons_preds_", "B", "Parkinson's voice"),
     ("metrics_ptbxl.json", "ptbxl_preds_", "C", "PTB-XL ECG"),
+    ("metrics_brca.json", "brca_preds_", "D", "breast cancer subtype (TCGA)"),
 ]
+
+# Caveats printed immediately under an arm's heading, before its numbers.
+# An arm whose result cannot be read at face value must say so where the
+# result is, not in a different file the reader may not open.
+ARM_CAVEATS = {
+    "D": (
+        "**Parked as future work, and not served by the backend.** The label "
+        "here is the PAM50 Luminal A/B call, which is produced by an "
+        "expression classifier — so predicting it from expression is partly "
+        "circular. This is not train/test leakage: the folds are "
+        "patient-grouped and the permutation control passes (0.8216 real → "
+        "0.4958 permuted). But the \"ground truth\" is an algorithm reading "
+        "the same numbers the model reads, so these numbers may be quoted "
+        "only as a **panel-compression** benchmark — can 12 genes reproduce a "
+        "50-gene clinical call — and never as independent discovery.\n\n"
+        "Arm D is also **not in `commitment_addendum/`**, has no data card and "
+        "has no row in `docs/PITCH.md`'s registry, so nothing checks these "
+        "numbers. Do not put them on a slide. See `docs/brca_label_audit.md` "
+        "for the five candidate labels and the one that is fully defensible."
+    ),
+}
 
 
 def sealed_comparison():
@@ -286,11 +308,35 @@ def write_verdict(results, quantum_name, classical_name):
         f"Sealed comparison: `{quantum_name}` minus `{classical_name}`, "
         f"paired bootstrap, {N_BOOTSTRAP} resamples, seed {SEED}.",
         "",
+        "### Which arms were actually pre-registered",
+        "",
+        "**Arm A only.** `commitment/protocol.yaml` was sealed on 2026-09-02, "
+        "before any model was fitted, and it names `task: BRCA_vs_rest` and "
+        "`dataset: uci_401` explicitly — it covers arm A and nothing else. "
+        "Arm A returned a null result.",
+        "",
+        "Arm D is in neither file. It is built and scored but parked as "
+        "future work; see its section below.",
+        "",
+        "Arms B and C were run under the same decision rule, but that rule was "
+        "recorded for them **after** their results existed, in "
+        "`commitment_addendum/protocol_addendum_arms.yaml` "
+        "(written 2026-09-06, hashed separately). That hash proves the record "
+        "has not been edited since; it does **not** prove the record predates "
+        "the results, because it does not. Arms B and C are exploratory "
+        "extensions and must not be described as pre-registered.",
+        "",
+        "The two files are sealed separately and deliberately: merging them "
+        "would change `commitment/`'s digest and break the one seal that "
+        "genuinely predates its results.",
+        "",
     ]
 
     for r in results:
         p = r["primary"]
         lines += [f"## Arm {r['arm']} — {r['dataset']}", ""]
+        if r["arm"] in ARM_CAVEATS:
+            lines += [ARM_CAVEATS[r["arm"]], ""]
         if p["computed"]:
             lines += [p["statement"], ""]
         else:
@@ -349,6 +395,10 @@ def write_verdict(results, quantum_name, classical_name):
         "",
         "`commitment/protocol.yaml` has not been edited. Where the build "
         "departed from it, the departure is stated above rather than absorbed.",
+        "",
+        "It also does not prove anything about arms B and C's timing. Only "
+        "arm A's protocol predates its results. If asked which results were "
+        "pre-registered, the answer is: arm A, and arm A found no difference.",
         "",
     ]
 

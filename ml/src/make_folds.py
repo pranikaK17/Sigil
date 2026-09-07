@@ -55,9 +55,10 @@ import pandas as pd
 from sklearn.model_selection import (StratifiedGroupKFold, StratifiedKFold,
                                      train_test_split)
 
-from common import (DATASET_ID, MANIFEST, MANIFEST_PARKINSONS, MANIFEST_PTBXL,
+from common import (BRCA_RAW, DATASET_ID, MANIFEST, MANIFEST_BRCA,
+                    MANIFEST_PARKINSONS, MANIFEST_PTBXL,
                     PARKINSONS_DIR, POSITIVE_CLASS, PTBXL_DIR, SEED, TASK,
-                    load_raw, rel, write_json)
+                    load_raw, need_file, rel, write_json)
 
 N_FOLDS = 5
 CALIB_FRACTION = 0.25  # of the training portion, not of the whole dataset
@@ -395,6 +396,78 @@ def build_arm_c():
     }
 
 
+# ---------------------------------------------------------------------------
+# Arm D -- TCGA breast cancer PAM50 subtype. Grouped by patient.
+# ---------------------------------------------------------------------------
+
+def load_brca():
+    """Labels and patient groups for arm D. Expression is read by clean_brca."""
+    import pandas as pd
+
+    path = need_file(BRCA_RAW / "labels.csv", "python ml/src/fetch_brca.py")
+    df = pd.read_csv(path, index_col=0)
+    for col in ("label", "patient"):
+        if col not in df.columns:
+            raise SystemExit(f"arm D: labels.csv has no {col!r} column; "
+                             f"re-run python ml/src/fetch_brca.py")
+    n_features = sum(1 for _ in open(
+        need_file(BRCA_RAW / "expression.csv",
+                  "python ml/src/fetch_brca.py")).readline().split(",")) - 1
+    return (df["label"].to_numpy(int), df["patient"].astype(str).tolist(),
+            [str(i) for i in df.index], n_features)
+
+
+def build_arm_d():
+    y, groups, ids, n_features = load_brca()
+    ids_arr = np.array(ids)
+    g = np.array(groups)
+
+    # One sample per patient TODAY -- fetch_brca.py asserts it. The split is
+    # grouped anyway, so that if Xena ever ships a second sample for someone
+    # the manifest keeps them together instead of quietly leaking.
+    n_patients = len(set(groups))
+    print(f"\nArm D -- TCGA BRCA PAM50 subtype: {len(y)} samples, "
+          f"{n_patients} patients, {n_features} genes")
+    print(f"  {int(y.sum())} Luminal B (positive) / {int((1 - y).sum())} Luminal A")
+
+    outer = StratifiedGroupKFold(n_splits=N_FOLDS, shuffle=True, random_state=SEED)
+    folds = []
+    for k, (train_pool, test_idx) in enumerate(outer.split(np.zeros(len(y)), y, g)):
+        inner = StratifiedGroupKFold(n_splits=int(round(1 / CALIB_FRACTION)),
+                                     shuffle=True, random_state=SEED)
+        inner_train, inner_calib = next(
+            inner.split(np.zeros(len(train_pool)), y[train_pool], g[train_pool]))
+        train_idx = train_pool[inner_train]
+        calib_idx = train_pool[inner_calib]
+        folds.append({
+            "k": k,
+            "train_ids": ids_arr[np.sort(train_idx)].tolist(),
+            "calib_ids": ids_arr[np.sort(calib_idx)].tolist(),
+            "test_ids": ids_arr[np.sort(test_idx)].tolist(),
+        })
+        print(f"  fold {k}: {len(train_idx)} train ({int(y[train_idx].sum())} pos), "
+              f"{len(calib_idx)} calib ({int(y[calib_idx].sum())} pos), "
+              f"{len(test_idx)} test ({int(y[test_idx].sum())} pos)")
+
+    check_fold_integrity(folds, ids, "arm D")
+    check_group_integrity(folds, ids, groups, "arm D")
+
+    return {
+        "dataset_id": "tcga_brca_xena_hiseqv2",
+        "task": "LumB_vs_LumA",
+        "positive_class": "LumB",
+        "n_samples": int(len(y)),
+        "n_features": int(n_features),
+        "n_folds": N_FOLDS,
+        "calib_fraction_of_train": CALIB_FRACTION,
+        "seed": SEED,
+        "group_key": "patient",
+        "n_groups": int(n_patients),
+        "grouped": True,
+        "folds": folds,
+    }
+
+
 def main() -> None:
     write_manifest(MANIFEST, build_arm_a(), "arm A")
 
@@ -409,6 +482,12 @@ def main() -> None:
         print("  Run ml/src/ptbxl_features.py first (it needs the PTB-XL download).")
     else:
         write_manifest(MANIFEST_PTBXL, build_arm_c(), "arm C")
+
+    if not (BRCA_RAW / "labels.csv").exists():
+        print(f"\nArm D -- SKIPPED: {rel(BRCA_RAW)}/labels.csv not found.")
+        print("  Run ml/src/fetch_brca.py first (it needs the network once).")
+    else:
+        write_manifest(MANIFEST_BRCA, build_arm_d(), "arm D")
 
     print("\nOK: commit any manifest written above and tell the team.")
     print("Everything downstream reads these files and nothing may re-split.")

@@ -1,0 +1,128 @@
+{
+  "arm": "D",
+  "panel_size": 12,
+  "seed": 42,
+  "alpha": 1.0,
+  "beta": 1.0,
+  "num_reads": 500,
+  "stability_seeds": 20,
+  "cross_fold_overlap_min": 3,
+  "cross_fold_overlap_max": 5,
+  "folds": [
+    {
+      "fold": 0,
+      "selected_names": [
+        "MTERFD1",
+        "GAS2L3",
+        "AURKA",
+        "WLS",
+        "CDC6",
+        "C2orf40",
+        "CEP55",
+        "UBE2T",
+        "PHYHD1",
+        "SFRP1",
+        "NUF2",
+        "PARP2"
+      ],
+      "stability_median": 19,
+      "raw_anneal_objective": 55.85278696663256,
+      "refined_objective": 42.34707222353342,
+      "greedy_reference_objective": 43.38813490233301,
+      "mean_pairwise_overlap": 0.24250218173542945,
+      "naive_top12_mean_overlap": 0.5679860138541317
+    },
+    {
+      "fold": 1,
+      "selected_names": [
+        "SCN2B",
+        "AURKA",
+        "SCN3B",
+        "KRT17",
+        "CDC6",
+        "CEP55",
+        "PRR11",
+        "DIRAS3",
+        "NUF2",
+        "SNX33",
+        "IRX1",
+        "PARP2"
+      ],
+      "stability_median": 17,
+      "raw_anneal_objective": 52.38230576796018,
+      "refined_objective": 41.9789706635066,
+      "greedy_reference_objective": 43.945457509590284,
+      "mean_pairwise_overlap": 0.25714999900209623,
+      "naive_top12_mean_overlap": 0.6593785750819158
+    },
+    {
+      "fold": 2,
+      "selected_names": [
+        "GAS2L3",
+        "SCN3B",
+        "F3",
+        "CDC6",
+        "CDC7",
+        "MIA",
+        "CSE1L",
+        "NUF2",
+        "PIF1",
+        "OSR1",
+        "HMMR",
+        "PARP2"
+      ],
+      "stability_median": 19,
+      "raw_anneal_objective": 54.542169585981235,
+      "refined_objective": 43.633697655290945,
+      "greedy_reference_objective": 45.25851770358145,
+      "mean_pairwise_overlap": 0.26218209180358576,
+      "naive_top12_mean_overlap": 0.6434264388510171
+    },
+    {
+      "fold": 3,
+      "selected_names": [
+        "E2F7",
+        "WLS",
+        "CDC6",
+        "BIRC5",
+        "NEK2",
+        "NUF2",
+        "OSR1",
+        "IRX1",
+        "WDR67",
+        "PARP2",
+        "EPR1",
+        "PPL"
+      ],
+      "stability_median": 15,
+      "raw_anneal_objective": 59.77351313123816,
+      "refined_objective": 47.85568195904449,
+      "greedy_reference_objective": 47.48234532571736,
+      "mean_pairwise_overlap": 0.2804266362681461,
+      "naive_top12_mean_overlap": 0.6477173426887013
+    },
+    {
+      "fold": 4,
+      "selected_names": [
+        "C10orf90",
+        "CDC6",
+        "MIA",
+        "CEP55",
+        "UBE2T",
+        "ARHGAP11B",
+        "SFRP1",
+        "NUF2",
+        "OSR1",
+        "CDC25B",
+        "C10orf26",
+        "WDR67"
+      ],
+      "stability_median": 14,
+      "raw_anneal_objective": 52.86580611536803,
+      "refined_objective": 43.430412796892256,
+      "greedy_reference_objective": 44.75888985527643,
+      "mean_pairwise_overlap": 0.2581470479905362,
+      "naive_top12_mean_overlap": 0.6284260074673771
+    }
+  ]
+}

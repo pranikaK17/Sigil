@@ -383,7 +383,8 @@ rows, or the calibration split — never the test split.
 
 CONSTRAINTS:
 - Do NOT change the one-circuit-evaluation-per-patient structure. A pairwise
-  variant is roughly 400x slower and is a known trap on this project.
+  variant needs 480x more circuit evaluations on arm A (4,000x on arm C) and
+  is a known trap on this project.
 - random_state=42. Zero command-line arguments. Print the selected c per fold.
 - Write results into artifacts/grams/, following docs/CONTRACTS.md — the
   existing npz keys are K_tr, K_ca_tr, K_te_tr, c, gamma, seconds.

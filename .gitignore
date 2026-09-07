@@ -9,6 +9,16 @@ data/raw/*.csv
 data/raw/*.zip
 artifacts/**/*.npz
 artifacts/**/*.png
+
+# EXCEPTION: the inference bundle is committed on purpose.
+#
+# It is the only artifact containing a fitted model, and it is what lets a
+# fresh clone score a real ECG without re-running the pipeline (which needs the
+# 612 MB PTB-XL download). ~8.4 MB total. Produced by
+# ml/src/export_inference.py, which refuses to write unless the models
+# reproduce artifacts/results/ptbxl_preds_*.npz at exactly 0.0.
+!artifacts/inference/**/*.npz
+!artifacts/inference/**/*.joblib
 !.gitkeep
 .env
 .env.local
@@ -29,3 +39,7 @@ artifacts/clean/parkinsons/groups.json
 
 # User uploads via the platform ingest screen
 data/uploads/
+
+# Next.js incremental TypeScript cache, one per app. Regenerated on every
+# build; committing it produces a conflict on every merge and nothing else.
+*.tsbuildinfo

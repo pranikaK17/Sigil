@@ -1,0 +1,35 @@
+{
+  "n_candidates": 300,
+  "method": "anova_f_on_training_rows",
+  "seed": 42,
+  "folds": [
+    {
+      "fold": 0,
+      "n_candidates": 300,
+      "top_feature": "TPX2"
+    },
+    {
+      "fold": 1,
+      "n_candidates": 300,
+      "top_feature": "TPX2"
+    },
+    {
+      "fold": 2,
+      "n_candidates": 300,
+      "top_feature": "UBE2T"
+    },
+    {
+      "fold": 3,
+      "n_candidates": 300,
+      "top_feature": "SPAG5"
+    },
+    {
+      "fold": 4,
+      "n_candidates": 300,
+      "top_feature": "AURKA"
+    }
+  ],
+  "pairwise_overlap_min": 254,
+  "pairwise_overlap_max": 271,
+  "arm": "D"
+}

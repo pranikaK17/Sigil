@@ -1,0 +1,147 @@
+# =============================================================================
+# ARMS B AND C -- PROTOCOL RECORD.  NOT A PRE-REGISTRATION.
+# =============================================================================
+#
+# READ THIS BEFORE CITING ANYTHING BELOW.
+#
+# This file was written on 2026-09-06, AFTER arm B's and arm C's results were
+# computed. It is a RECORD of the protocol those arms were run under. It is
+# NOT a pre-commitment, and it must never be presented as one.
+#
+# Only commitment/protocol.yaml is a genuine pre-registration. It was sealed on
+# 2026-09-02, before any model was fitted, and its hash
+# (8735533aa890057016c617d32da280c444cf6952b50562978570892740e1c2b4) covers
+# arm A alone -- it names task: BRCA_vs_rest and dataset: uci_401 explicitly.
+#
+# WHY THIS IS A SEPARATE FILE AND A SEPARATE HASH.
+#
+# ml/src/seal.py hashes every file in commitment/. Putting this file there
+# would change that directory's hash and break verification of the arm A seal,
+# destroying the one artifact in this project that genuinely predates its
+# results. The two files also have different epistemic status -- one predates
+# its results, one does not -- and merging them into a single hash would
+# silently launder the second into the credibility of the first.
+#
+# So: commitment/ stays byte-identical and keeps its 2026-09-02 seal.
+# This directory is sealed separately, and the separation is the point.
+#
+# WHAT WE MAY AND MAY NOT SAY.
+#
+#   MAY:  "Arms B and C were evaluated under the same decision rule as arm A,
+#          recorded and hashed. The rule was not chosen after seeing which
+#          comparison flattered us -- it is the arm A rule, unchanged."
+#
+#   MAY NOT: "Arms B and C were pre-registered."  They were not.
+#            "The sealed protocol covers all three arms."  It does not.
+#
+# docs/verdict.md carries the same statement. If a judge asks which results
+# were pre-registered, the honest answer is: arm A only, and arm A returned a
+# null result.
+# =============================================================================
+
+record_written_on: 2026-09-06
+status: post_hoc_record
+predates_results: false
+pre_registered: false
+parent_protocol: commitment/protocol.yaml
+parent_protocol_hash: 8735533aa890057016c617d32da280c444cf6952b50562978570892740e1c2b4
+parent_protocol_covers: arm A only (task BRCA_vs_rest, dataset uci_401)
+
+# The decision rule is COPIED VERBATIM from commitment/protocol.yaml. It is not
+# re-derived, re-tuned, or relaxed for these arms.
+decision_rule: >-
+  We claim an advantage ONLY if the 95% confidence interval of the AUROC
+  difference excludes zero. Otherwise we report no significant difference.
+
+primary_metric: auroc
+confidence_intervals: bootstrap_2000_paired_indices
+significance_test: paired_bootstrap_on_auroc_difference
+primary_comparison:
+  quantum: quantum_svm_trained
+  classical: rbf_svm
+panel_size: 12
+risk_tiers:
+  low: 0.20
+  high: 0.60
+abstention_target: 0.90
+random_seed: 42
+
+arms:
+  B:
+    dataset: uci_470
+    dataset_name: Parkinson's Disease Classification (UCI 470)
+    task: parkinsons_vs_healthy
+    positive_class: parkinsons
+    positive_class_is_healthy: false
+    n_samples: 756
+    n_folds: 5
+    grouped: true
+    group_key: id
+    n_groups: 252
+    split_source: grouped stratified split by subject, seed 42
+    seed: 42
+    models_compared:
+      - dummy
+      - logistic_regression
+      - linear_svm
+      - rbf_svm
+      - random_forest
+      - pca12_rbf_svm
+      - quantum_svm_fixed
+      - quantum_svm_trained
+    note: >-
+      No VQC arm. The VQC was run on arms A and C only; it is absent here
+      rather than imputed.
+
+  C:
+    dataset: ptbxl_1.0.3
+    dataset_name: PTB-XL (PhysioNet)
+    task: norm_vs_rest
+    positive_class: NORM
+    # The positive class is the HEALTHY one. Every stored probability on this
+    # arm is P(normal), so the sealed risk tiers run the other way round and
+    # the clinical number is 1 - p. See backend/app/artifacts.py and
+    # ml/tests/test_tier_orientation.py.
+    positive_class_is_healthy: true
+    n_samples: 21799
+    n_folds: 5
+    grouped: true
+    group_key: patient_id
+    n_groups: 18869
+    split_source: >-
+      PTB-XL official strat_fold, paired 2/2/6 into 5 folds. Not a split of our
+      own, so this arm needs no seed.
+    seed: null
+    kernel_train_cap: 4000
+    models_compared:
+      - dummy
+      - logistic_regression
+      - linear_svm
+      - rbf_svm
+      - random_forest
+      - pca12_rbf_svm
+      - vqc
+      - quantum_svm_fixed
+      - quantum_svm_trained
+
+# The outcomes these arms produced, recorded here so that the file cannot be
+# quietly re-run against a different comparator later. Reporting the sealed
+# outcome WITHOUT the ranking context below would not survive questioning.
+recorded_outcomes:
+  B:
+    delta_auroc: 0.0077
+    ci: [0.0041, 0.0115]
+    sealed_rule_fires: true
+    context: >-
+      quantum_svm_trained ranks 4 of 8 on this arm. random_forest scores 0.8094
+      against the quantum arm's 0.7748 -- a lead of +0.0345, about 4x the
+      sealed margin. Passing the sealed test against one named comparator is
+      not the same as being the best model.
+  C:
+    delta_auroc: 0.0030
+    ci: [0.0022, 0.0037]
+    sealed_rule_fires: true
+    context: >-
+      quantum_svm_trained ranks 3 of 9 on this arm. pca12_rbf_svm scores 0.8314
+      against the quantum arm's 0.8089 -- a lead of +0.0225, about 7.5x the
+      sealed margin. This is not a quantum-advantage result.

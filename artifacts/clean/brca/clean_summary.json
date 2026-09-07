@@ -1,0 +1,68 @@
+{
+  "seed": 42,
+  "clip_percentiles": [
+    1.0,
+    99.0
+  ],
+  "variance_floor": 1e-08,
+  "fitted_on": "training rows only",
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 367,
+      "n_calib": 123,
+      "n_test": 123,
+      "n_features_kept": 19874,
+      "imputed": 0,
+      "clipped": 139071,
+      "dropped_constant": 657
+    },
+    {
+      "fold": 1,
+      "n_train": 368,
+      "n_calib": 122,
+      "n_test": 123,
+      "n_features_kept": 19949,
+      "imputed": 0,
+      "clipped": 139178,
+      "dropped_constant": 582
+    },
+    {
+      "fold": 2,
+      "n_train": 368,
+      "n_calib": 123,
+      "n_test": 122,
+      "n_features_kept": 19946,
+      "imputed": 0,
+      "clipped": 139168,
+      "dropped_constant": 585
+    },
+    {
+      "fold": 3,
+      "n_train": 368,
+      "n_calib": 122,
+      "n_test": 123,
+      "n_features_kept": 19959,
+      "imputed": 0,
+      "clipped": 139172,
+      "dropped_constant": 572
+    },
+    {
+      "fold": 4,
+      "n_train": 368,
+      "n_calib": 123,
+      "n_test": 122,
+      "n_features_kept": 19974,
+      "imputed": 0,
+      "clipped": 139364,
+      "dropped_constant": 557
+    }
+  ],
+  "totals": {
+    "imputed": 0,
+    "clipped": 695953,
+    "dropped_constant": 2953
+  },
+  "arm": "D",
+  "dataset": "tcga_brca_xena_hiseqv2"
+}

@@ -2,11 +2,19 @@
 import { useMemo, useState } from "react";
 import Card from "@/components/Card";
 import Stat from "@/components/Stat";
+import LinkBadge from "@/components/LinkBadge";
 import { PageHead, Select } from "@/components/Controls";
 import { Resolve, Loading } from "@/components/State";
 import { useApi } from "@/lib/useApi";
 import { useArm } from "@/lib/arm";
-import type { Metrics, Predictions, ShapPayload } from "@/lib/types";
+import type { Metrics, Orientation, Predictions, ShapPayload } from "@/lib/types";
+import {
+  clinicalTier,
+  probabilityOfDisease,
+  sealedTier,
+  tierClasses,
+  type Tiers,
+} from "@/lib/orientation";
 
 type Calibration = {
   risk_tiers: { low: number; high: number };
@@ -35,6 +43,7 @@ export default function PredictPage() {
       >
         <Select label="Model" value={model} onChange={setModel} options={modelOptions} />
       </PageHead>
+      <LinkBadge n={4} />
 
       <Card title="How to read this">
         <p className="text-sm leading-relaxed text-slate-700">
@@ -53,26 +62,43 @@ export default function PredictPage() {
           const index = Math.min(selected, p.n - 1);
           const probability = p.p[index];
           const truth = p.y[index];
-          const tier =
-            probability < tiers.low ? "Low" : probability >= tiers.high ? "High" : "Intermediate";
+          const orientation = p.orientation ?? null;
+          const healthyPositive = orientation?.positive_class_is_healthy ?? null;
+          const sealed = sealedTier(probability, tiers);
+          const clinical = clinicalTier(probability, tiers, orientation);
+          const pDisease = probabilityOfDisease(probability, orientation);
 
           return (
             <>
               <Card title={`Patient ${index}`} subtitle={`Fold ${p.fold[index]} · model ${p.model}`}>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <Stat
-                    label="Probability"
-                    value={`${(probability * 100).toFixed(1)}%`}
-                    hint="model output"
+                    label="P(disease)"
+                    value={pDisease === null ? "—" : `${(pDisease * 100).toFixed(1)}%`}
+                    hint={
+                      healthyPositive === null
+                        ? "orientation undeclared"
+                        : healthyPositive
+                          ? `1 − p, since positive is ${orientation?.positive_class}`
+                          : `= p, since positive is ${orientation?.positive_class}`
+                    }
                   />
                   <Stat
-                    label="Risk tier"
-                    value={tier}
-                    hint={`cuts at ${tiers.low} / ${tiers.high}`}
+                    label="Clinical tier"
+                    value={clinical ?? "Unknown"}
+                    hint={
+                      clinical === null
+                        ? "arm has no declared orientation"
+                        : `sealed tier "${sealed}" on P(${orientation?.positive_class})`
+                    }
                   />
                   <Stat
                     label="Actual label"
-                    value={truth === 1 ? "Positive" : "Negative"}
+                    value={
+                      truth === 1
+                        ? `${orientation?.positive_class ?? "Positive"}`
+                        : "Not " + (orientation?.positive_class ?? "positive")
+                    }
                     hint="ground truth"
                   />
                   <Stat
@@ -83,19 +109,30 @@ export default function PredictPage() {
                 </div>
 
                 <div className="mt-4">
-                  <TierBar probability={probability} tiers={tiers} />
+                  <TierBar
+                    probability={probability}
+                    tiers={tiers}
+                    orientation={orientation}
+                  />
                 </div>
 
-                {calib.state === "ready" && (
-                  <p className="mt-3 text-xs text-slate-500">
-                    Tier boundaries come from {calib.data.tiers_source}.
-                  </p>
-                )}
+                <p className="mt-3 text-xs text-slate-500">
+                  Raw model output is {probability.toFixed(4)} = P(
+                  {orientation?.positive_class ?? "positive"}), the scale the sealed tiers
+                  are defined on.{" "}
+                  {healthyPositive
+                    ? `On this arm the positive class is the healthy one, so a high model
+                       output is reassuring and the clinical reading is inverted.`
+                    : null}
+                  {calib.state === "ready"
+                    ? ` Tier boundaries come from ${calib.data.tiers_source}.`
+                    : null}
+                </p>
               </Card>
 
               <Card
                 title="Choose a patient"
-                subtitle={`${p.n.toLocaleString()} held-out cases. Sorted by probability.`}
+                subtitle={`${p.n.toLocaleString()} held-out cases. Most concerning first.`}
               >
                 <PatientPicker preds={p} selected={index} onSelect={setSelected} tiers={tiers} />
               </Card>
@@ -112,17 +149,36 @@ export default function PredictPage() {
 function TierBar({
   probability,
   tiers,
+  orientation,
 }: {
   probability: number;
-  tiers: { low: number; high: number };
+  tiers: Tiers;
+  orientation: Orientation | null;
 }) {
+  const healthy = orientation?.positive_class_is_healthy ?? null;
+  // The bar is drawn on the P(positive) axis, so the CONCERN colours have to
+  // follow the arm. When positive is the healthy class, the reassuring end is
+  // the right-hand end and the ramp runs red -> amber -> green.
+  const lowEnd = healthy === true ? "bg-red-200" : "bg-emerald-200";
+  const highEnd = healthy === true ? "bg-emerald-200" : "bg-red-200";
+  const neutral = healthy === null ? "bg-slate-200" : null;
+
   return (
     <div>
       <div className="relative h-3 w-full overflow-hidden rounded-full">
         <div className="absolute inset-0 flex">
-          <div className="bg-emerald-200" style={{ width: `${tiers.low * 100}%` }} />
-          <div className="bg-amber-200" style={{ width: `${(tiers.high - tiers.low) * 100}%` }} />
-          <div className="bg-red-200" style={{ width: `${(1 - tiers.high) * 100}%` }} />
+          <div
+            className={neutral ?? lowEnd}
+            style={{ width: `${tiers.low * 100}%` }}
+          />
+          <div
+            className={neutral ?? "bg-amber-200"}
+            style={{ width: `${(tiers.high - tiers.low) * 100}%` }}
+          />
+          <div
+            className={neutral ?? highEnd}
+            style={{ width: `${(1 - tiers.high) * 100}%` }}
+          />
         </div>
         <div
           className="absolute top-0 h-3 w-0.5 bg-slate-900"
@@ -130,10 +186,13 @@ function TierBar({
         />
       </div>
       <div className="mt-1 flex justify-between text-[10px] text-slate-400">
-        <span>Low</span>
-        <span>Intermediate</span>
-        <span>High</span>
+        <span>{healthy === true ? "High concern" : "Low concern"}</span>
+        <span>Indeterminate</span>
+        <span>{healthy === true ? "Low concern" : "High concern"}</span>
       </div>
+      <p className="mt-1 text-[10px] text-slate-400">
+        Axis is P({orientation?.positive_class ?? "positive"}), 0 → 1.
+      </p>
     </div>
   );
 }
@@ -147,8 +206,9 @@ function PatientPicker({
   preds: Predictions;
   selected: number;
   onSelect: (i: number) => void;
-  tiers: { low: number; high: number };
+  tiers: Tiers;
 }) {
+  const orientation = preds.orientation ?? null;
   const [filter, setFilter] = useState<"all" | "positive" | "negative" | "wrong">("all");
 
   const rows = useMemo(() => {
@@ -159,8 +219,12 @@ function PatientPicker({
       if (filter === "wrong") return (r.p >= 0.5 ? 1 : 0) !== r.y;
       return true;
     });
-    return kept.sort((a, b) => b.p - a.p).slice(0, 200);
-  }, [preds, filter]);
+    // Sort by P(disease), not by raw p. On arm C the positive class is NORM,
+    // so sorting by raw p descending would put the HEALTHIEST patients at the
+    // top of a clinical worklist.
+    const score = (p: number) => probabilityOfDisease(p, orientation) ?? p;
+    return kept.sort((a, b) => score(b.p) - score(a.p)).slice(0, 200);
+  }, [preds, filter, orientation]);
 
   return (
     <>
@@ -191,8 +255,8 @@ function PatientPicker({
               <tr>
                 <th className="px-3 py-2">Patient</th>
                 <th>Fold</th>
-                <th>Probability</th>
-                <th>Tier</th>
+                <th>P(disease)</th>
+                <th>Clinical tier</th>
                 <th>Actual</th>
               </tr>
             </thead>
@@ -207,11 +271,24 @@ function PatientPicker({
                 >
                   <td className="px-3 py-1.5 tabular-nums">{r.i}</td>
                   <td className="tabular-nums">{r.fold}</td>
-                  <td className="tabular-nums">{r.p.toFixed(4)}</td>
-                  <td className="text-xs">
-                    {r.p < tiers.low ? "Low" : r.p >= tiers.high ? "High" : "Intermediate"}
+                  <td className="tabular-nums">
+                    {(() => {
+                      const d = probabilityOfDisease(r.p, orientation);
+                      return d === null ? "—" : d.toFixed(4);
+                    })()}
                   </td>
-                  <td className="text-xs">{r.y === 1 ? "Positive" : "Negative"}</td>
+                  <td
+                    className={`text-xs ${
+                      r.i === selected ? "" : tierClasses(clinicalTier(r.p, tiers, orientation))
+                    }`}
+                  >
+                    {clinicalTier(r.p, tiers, orientation) ?? "Unknown"}
+                  </td>
+                  <td className="text-xs">
+                    {r.y === 1
+                      ? (orientation?.positive_class ?? "Positive")
+                      : "Not " + (orientation?.positive_class ?? "positive")}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -219,7 +296,7 @@ function PatientPicker({
         </div>
       )}
       <p className="mt-2 text-xs text-slate-400">
-        Showing the {rows.length} highest-probability matches.
+        Showing the {rows.length} highest-P(disease) matches.
       </p>
     </>
   );

@@ -15,17 +15,21 @@ up with K_tr (4,000 rows). pqk.npz stores ytr_capped for exactly this reason.
 The classical baselines read the same subsample, so the comparison is
 like-for-like.
 
-quantum_svm_trained is NOT produced here. It needs a trainable circuit, which
-has been cut. The sealed primary_comparison names quantum_svm_trained, so
-substituting the fixed arm under that name would be misreporting; the fixed
-arm is scored under its own name and the gap is a declared protocol deviation
-that belongs in docs/verdict.md and on the slide. Do not edit protocol.yaml.
+BOTH ARMS ARE SCORED HERE, but only when the whole trained set exists.
+quantum_svm_trained needs theta_trained.npz for ALL FIVE folds -- see
+trained_kernels_exist(). While those files were missing this script scored the
+fixed arm alone, and that was a declared protocol deviation, because the sealed
+primary_comparison names quantum_svm_trained and substituting the fixed arm
+under that name would be misreporting. The deviation was CLOSED on 2026-09-06:
+all five theta_trained.npz exist and quantum_svm_trained is scored at 0.8089.
+Never edit protocol.yaml to make a substitution legal.
 
-Reads  artifacts/grams/ptbxl_fold_k/pqk.npz
+Reads  artifacts/grams/ptbxl_fold_k/pqk.npz            (fixed arm)
+       artifacts/grams/ptbxl_fold_k/theta_trained.npz  (trained arm, all 5 or none)
        artifacts/clean/ptbxl/fold_k/data.npz   (for calibration and test labels)
 Writes artifacts/results/metrics_ptbxl.json    (merged, not overwritten)
-       artifacts/results/ptbxl_preds_quantum_svm_fixed.npz
-       artifacts/results/ptbxl_calibrated_input_quantum_svm_fixed.npz
+       artifacts/results/ptbxl_preds_quantum_svm_{fixed,trained}.npz
+       artifacts/results/ptbxl_calibrated_input_quantum_svm_{fixed,trained}.npz
 
 Expect to see: one line per fold, then the pooled AUROC.
 """

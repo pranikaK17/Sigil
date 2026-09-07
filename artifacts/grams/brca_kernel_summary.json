@@ -1,0 +1,92 @@
+{
+  "arm": "D",
+  "dataset": "TCGA breast cancer, PAM50 Luminal B vs Luminal A",
+  "n_qubits": 12,
+  "bandwidth": 0.2,
+  "sweep_values": [
+    0.05,
+    0.1,
+    0.2,
+    0.4,
+    0.7,
+    1.0
+  ],
+  "framework": "qiskit",
+  "simulator": "qiskit.quantum_info.Statevector (exact, no shot noise)",
+  "encoding": "RY(c*x) per marker, linear CZ chain",
+  "readout": "Pauli X/Y/Z expectation per qubit (36 dims, Y flat by construction)",
+  "kernel": "RBF over projections, gamma by median heuristic on training rows",
+  "circuit_evaluations": "one per recording",
+  "train_cap": null,
+  "cap_rationale": "no cap needed -- ~368 training rows per fold",
+  "split_note": "grouped by TCGA patient barcode; one sample per patient, asserted at fetch",
+  "fitted_on": "training rows only",
+  "seed": 42,
+  "folds": [
+    {
+      "fold": 0,
+      "c": 0.2,
+      "gamma": 1.296829393018257,
+      "seconds": 1.304239624994807,
+      "n_circuit_evaluations": 613,
+      "active_projection_dims": 24,
+      "n_train": 367,
+      "n_calib": 123,
+      "n_test": 123,
+      "kernel_offdiag_mean": 0.37607449490547196,
+      "kernel_offdiag_sd": 0.178583777169584
+    },
+    {
+      "fold": 1,
+      "c": 0.2,
+      "gamma": 1.2472127189921658,
+      "seconds": 1.2829716250125784,
+      "n_circuit_evaluations": 613,
+      "active_projection_dims": 24,
+      "n_train": 368,
+      "n_calib": 122,
+      "n_test": 123,
+      "kernel_offdiag_mean": 0.37724758763490324,
+      "kernel_offdiag_sd": 0.1621479832070877
+    },
+    {
+      "fold": 2,
+      "c": 0.2,
+      "gamma": 1.3443230039538632,
+      "seconds": 1.2914119999913964,
+      "n_circuit_evaluations": 613,
+      "active_projection_dims": 24,
+      "n_train": 368,
+      "n_calib": 123,
+      "n_test": 122,
+      "kernel_offdiag_mean": 0.3776180711456379,
+      "kernel_offdiag_sd": 0.17966142711766492
+    },
+    {
+      "fold": 3,
+      "c": 0.2,
+      "gamma": 1.2267435255429788,
+      "seconds": 1.275826416007476,
+      "n_circuit_evaluations": 613,
+      "active_projection_dims": 24,
+      "n_train": 368,
+      "n_calib": 122,
+      "n_test": 123,
+      "kernel_offdiag_mean": 0.3795554516826089,
+      "kernel_offdiag_sd": 0.15773630245926432
+    },
+    {
+      "fold": 4,
+      "c": 0.2,
+      "gamma": 1.2262433489195161,
+      "seconds": 1.296409708011197,
+      "n_circuit_evaluations": 613,
+      "active_projection_dims": 24,
+      "n_train": 368,
+      "n_calib": 123,
+      "n_test": 122,
+      "kernel_offdiag_mean": 0.3801176232748785,
+      "kernel_offdiag_sd": 0.1619328872798301
+    }
+  ]
+}

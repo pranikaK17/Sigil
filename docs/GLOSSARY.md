@@ -42,3 +42,32 @@
 | Conformal prediction | Abstention with a finite-sample coverage guarantee |
 | OOD | Out of distribution — unlike anything in training |
 | Pre-registration | Publishing the analysis plan before running it. Our sealed envelope. |
+
+---
+
+## The plain tier — what to say out loud
+
+The table above is for us. This one is for a judge with no ML background, and
+for the six of us saying the same thing in six different rooms.
+
+**These sentences are shipped, not just documented.**
+`frontend/components/Plain.tsx` renders the first six on screen, worded
+identically, and `ml/tests/test_glossary_plain_tier.py` fails if the two drift
+apart. Change a sentence here and the test tells you which screen still says
+the old one.
+
+| Term | The sentence | Never say |
+|---|---|---|
+| AUROC | "Given one sick and one healthy person, we rank the sick one higher 81 times in 100. Chance is 50." | "81% accurate" — it is a ranking, not an accuracy |
+| Calibration error (ECE) | "When we say 70%, about 70 in 100 really do. This is how far off that promise runs on average." | "the model is well calibrated" without the number |
+| PPV | "Of the people we flag, this many in 100 really do have something. The rest are a wasted follow-up." | "precision" |
+| NPV | "Of the people we clear, this many in 100 really are clear. The rest go home wrongly reassured." | "we don't miss anyone" |
+| Coverage | "We answer on this many patients in 100 and refuse on the rest, because a confident wrong answer is worse than no answer." | "the model is 90% confident" |
+| Prevalence | "This many in 100 of the people in front of us actually have something. Everything else depends on it." | quoting a PPV without the prevalence it assumes |
+| Abstention | "The model sits too close to the fence to call it, so it says so instead of guessing." | "the model detected an anomaly" — it measures distance from the decision boundary, not novelty |
+| Shared failure | "How often the whole panel is wrong about the *same* patient. Twelve markers that fail together are worth about one marker." | "the markers are independent" — they are less correlated, not independent |
+| Portfolio selection | "We pick markers the way you'd build an investment portfolio: not the twelve best, the twelve that don't fail on the same day." | — |
+| Projected quantum kernel | "We run the circuit once per patient and compare the results, instead of once per pair of patients. Same comparison, thousands of times less work." | "faster quantum algorithm" |
+| Sealed protocol | "We wrote down what would count as success, locked it with a hash, and published the hash before running anything." | "we pre-registered our results" — only arm A |
+| Null result | "We ran the experiment, it came back showing no effect, and we are telling you." | burying it |
+| Held out | "This patient was hidden from the model that scores them. Four of the five models trained on them; the fifth, the one we use, never saw them." | "test accuracy" |

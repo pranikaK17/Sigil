@@ -29,10 +29,18 @@ VARIANCE_FLOOR = 1e-8  # below this a column is effectively constant
 CLIP_LO, CLIP_HI = 1.0, 99.0
 
 
-def main() -> None:
-    X_raw, y, sample_ids, feature_names = load_raw()
-    manifest = load_manifest()
+def clean_folds(X_raw, y, sample_ids, feature_names, manifest, out_root):
+    """The cleaning itself. Shared by every arm so the arms cannot drift.
 
+    Arm D (TCGA breast subtype) is gene expression on the same platform as
+    arm A, so it needs no new feature handling -- only a different loader and
+    a different output directory. Keeping ONE implementation here is the same
+    rule qubo_select.py follows for the QUBO objective: a second copy is a
+    second thing to keep in step, and this repo has already been bitten three
+    times by two copies of one fact.
+
+    Returns the summary dict; the caller writes it.
+    """
     per_fold = []
     total_imputed = total_clipped = total_dropped = 0
 
@@ -80,7 +88,7 @@ def main() -> None:
         if blanks:
             raise SystemExit(f"fold {k}: {blanks} blanks survived cleaning -- stop and tell the lead")
 
-        out_dir = CLEAN_DIR / f"fold_{k}"
+        out_dir = out_root / f"fold_{k}"
         out_dir.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(
             out_dir / "data.npz",
@@ -103,7 +111,7 @@ def main() -> None:
             "imputed": n_imputed, "clipped": n_clipped, "dropped_constant": n_dropped,
         })
 
-    summary = {
+    return {
         "seed": SEED,
         "clip_percentiles": [CLIP_LO, CLIP_HI],
         "variance_floor": VARIANCE_FLOOR,
@@ -112,10 +120,17 @@ def main() -> None:
         "totals": {"imputed": total_imputed, "clipped": total_clipped,
                    "dropped_constant": total_dropped},
     }
+
+
+def main() -> None:
+    X_raw, y, sample_ids, feature_names = load_raw()
+    manifest = load_manifest()
+    summary = clean_folds(X_raw, y, sample_ids, feature_names, manifest, CLEAN_DIR)
     write_json(CLEAN_DIR / "clean_summary.json", summary)
 
-    print(f"\nImputed {total_imputed} · clipped {total_clipped} · "
-          f"dropped {total_dropped} constant columns")
+    tot = summary["totals"]
+    print(f"\nImputed {tot['imputed']} · clipped {tot['clipped']} · "
+          f"dropped {tot['dropped_constant']} constant columns")
     print("0 blanks remaining")
     print(f"OK: wrote {rel(CLEAN_DIR)}/fold_*/data.npz and clean_summary.json")
 

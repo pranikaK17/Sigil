@@ -918,6 +918,702 @@ for that check was removed afterwards so `setup.sh` is unchanged for the team.
 
 ---
 
+# Day 6 — 2026-09-06
+
+Three defects were found to be **shipping**, and one of them put a backwards
+number on a screen. They were fixed before any new feature was built. Then the
+platform got the thing it never had: a path that scores a single new patient.
+
+| Slot | Person | Task | Status | Output |
+|---|---|---|---|---|
+| P0.1 | Lead | Fix the inverted risk tier on arm C | done | `backend/app/artifacts.py`, `frontend/lib/orientation.ts`, `frontend/app/predict/page.tsx`, `ml/tests/test_tier_orientation.py` |
+| P0.2 | Lead | Delete the false hardware claim and the false energy claim | done | `docs/LIMITATIONS.md`, `docs/limitations_page.md`, `docs/FRONTEND.md` |
+| P0.3 | Lead | Re-run `calibrate.py` and `robustness.py` for the missing arms | done | `calibration.json`, `robustness.json` |
+| P0.4 | Lead | Record and seal the arms B/C protocol, separately and honestly | done | `commitment_addendum/protocol_addendum_arms.yaml`, `artifacts/results/seal_addendum.json`, `ml/src/seal.py`, `ml/src/significance.py` |
+| P0.5 | Lead | Subject-overlap leakage assertion for the grouped arms | done | `ml/tests/test_no_leakage.py` (+5 tests) |
+| P1-A | Lead | Export a fitted-model bundle for arm C | done | `ml/src/export_inference.py`, `artifacts/inference/` (8.7 MB) |
+| P1-B | Lead | Live single-ECG inference + the replay proof | done | `ml/src/infer_ptbxl.py`, `ml/tests/test_live_inference.py` |
+| P1-C | Lead | Backend routes and the Screening Clinic screen | done | `backend/app/live.py`, `backend/app/main.py`, `frontend/app/clinic/page.tsx` |
+| P3 | Lead | Audit arm A against the "manufactured data" suspicion | done | `ml/src/audit_arm_a.py`, `docs/arm_a_audit.md` |
+| P2 | Lead | Documentation | done | `CONTRACTS.md`, `PIPELINE.md`, `ARCHITECTURE.md`, `FRONTEND.md`, `LIMITATIONS.md`, `REFERENCES.md`, `FEASIBILITY.md`, `SCOPE.md`, `QNN_PLAN.md`, data cards |
+
+## The three defects, and what they actually were
+
+**D1 — the risk tier was inverted on arm C, on screen.** Arm C's task is
+`norm_vs_rest`, so its positive class is `NORM` — the *healthy* class. Every
+stored probability is P(normal), and the sealed tiers are cuts on it. Measured
+in `calibration.json`: arm C `rbf_svm`'s `high` tier has
+`observed_positive_rate: 0.7374`, i.e. **74% healthy people**.
+`frontend/app/predict/page.tsx:57` rendered that under the label "Risk tier:
+High". The colour ramp (green→red) and the sort order were wrong the same way,
+so the healthiest patients sat at the top of the worklist in red.
+
+It survived because it is *correct* on arm A, where positive = BRCA, and arm A
+is the default arm.
+
+Fixed by declaring the orientation once in `backend/app/artifacts.py`, serving
+it on three routes, and reporting **both** scales everywhere: `sealed_tier` on
+P(positive) so a reader can reconcile against `calibration.json`, and
+`clinical_tier` for what it means to a patient.
+
+**D2 — the headline model had no calibration on the headline arm.**
+`quantum_svm_trained` was absent from `calibration.json` for arm C entirely, and
+`ptbxl_calibrated_quantum_svm_trained.npz` did not exist. Diagnosis correction:
+this was **not** a bug in `calibrate.py`'s arm discovery — `ARMS` at
+`calibrate.py:51-55` listed all three arms all along. The artifact was simply
+stale, written before `quantum_svm_trained` landed on arm C. Re-running the
+stage fixed it.
+
+**D3 — arm B had no permutation control.** `robustness.json` contained arms
+`['A','C']` only, so the arm that *passes* the sealed test had no evidence on
+disk that its result was not leakage. Re-running `robustness.py` covered it.
+
+## Numbers actually seen
+
+Calibration, after re-running — all three arms, `ECE before → after`:
+
+- arm A: 9 models, every one improved. `quantum_svm_trained` 0.0061 → 0.0007.
+- arm B: 8 models, every one improved. `rbf_svm` 0.0718 → 0.0513.
+- arm C: 9 models, every one improved. `quantum_svm_trained` 0.0351 → 0.0065.
+
+Robustness — **label permutation passed on every arm**, which is the direct
+empirical test for leakage:
+
+| Arm | Real AUROC | Permuted | Verdict |
+|---|---|---|---|
+| A | 1.0000 | 0.5229 | PASS |
+| B | 0.7671 | **0.4260** | PASS — first time measured |
+| C | 0.8059 | 0.4894 | PASS |
+
+Arm A audit (`ml/src/audit_arm_a.py`) — the "synthetic data" suspicion tested
+directly and **rejected**:
+
+- decimal places used: 1, 8, 9, 10, 11, 12 → log2(RSEM+1) RNA-Seq output
+- exact zeros 0.1422; **267 genes never expressed** in any patient; 1,259 >90% zero
+- **0 exact duplicate rows**
+- **max patient-to-patient correlation 0.81125, and 0 pairs above 0.95** — no
+  technical replicates spanning a split
+- **best single gene AUROC 0.995123**; only **3** genes reach 0.99 alone and
+  **0** reach 0.999
+
+So the 1.000 is real multivariate signal, not a give-away feature and not
+leakage. The limitation is the task: BRCA (300) vs KIRC (146) / LUAD (141) /
+PRAD (136) / COAD (78) is tissue-of-origin classification across four organs.
+
+Export bundle — both guards returned **exactly 0.0** on all five folds:
+
+- cleaning recompute vs `data.npz`: 0.0 (×5)
+- refit vs stored predictions: 0.0 for `quantum_svm_trained`, `rbf_svm` and
+  `pca12_rbf_svm` (×5 folds = 15 checks)
+- 8.7 MB, 46.6 s, isotonic calibrators 122/124/130 knots over 21,799 rows
+
+Live inference replay — 25 held-out recordings pushed through the **full path
+from raw `.hea`/`.dat` bytes**:
+
+- worst probability difference vs the stored pipeline: **6.35e-08** (tolerance 1e-6)
+- worst standardised-vector difference: **4.01e-07** (tolerance 1e-5)
+- one recording end to end over HTTP: **2.2–3.4 s**, almost all interpreter start
+
+Seals, both verifying independently:
+
+- arm A `8735533aa890057016c617d32da280c444cf6952b50562978570892740e1c2b4`, **unchanged**
+- arms B/C addendum `4341cf0a032c810b4a8be37c4b05f4f6e8f79ed07d3fee8b4d506db93642f98d`, recorded 2026-09-06
+
+Test suite: **19 → 41 passing**, 22 of them added today and none skipping.
+Per file: `test_no_leakage` 8 → 13 (+5 grouped-arm assertions),
+`test_tier_orientation` 10 (new), `test_live_inference` 7 (new),
+`test_seal` 3, `test_process_parkinsons` 8.
+
+Efficiency, restated in units we actually measured: the projected kernel used
+801 circuit evaluations on arm A where the pairwise variant would need 384,480
+(**480x**), and 12,722 on arm C against 50,888,000 (**4,000x**). Note this
+corrects the "~400x" figure carried in `CLAUDE.md`.
+
+## What broke, and one design reversal
+
+`seal.py` hashes *every file* in `commitment/`. Dropping the arms addendum in
+there would have changed the digest and broken verification of the arm A seal —
+the one artifact in this project that genuinely predates its results. The two
+files also have different epistemic status. They are now sealed separately, and
+the separation is the point: merging them would launder a post-hoc record into
+the credibility of a pre-registration.
+
+The plan said "store plain arrays, not joblib", on the grounds that a pickle is
+version-coupled and opaque. **That was reversed after measurement.** sklearn
+stores `support_vectors_` as shape `(0, 0)` for a precomputed kernel, so a
+rebuilt estimator has nothing to index — the attempt produced a decision
+function wrong by 5.72. And `SVC.predict_proba` is not
+`sigmoid(A·decision_function + B)`: libsvm runs `sigmoid_predict` then
+`multiclass_probability`, a hand port was still 4.7e-3 off, and `predict_proba`
+is not even a pure function of `decision_function` (2 of 4,355 rows are
+non-monotonic in it). joblib reproduces the stored predictions at exactly 0.0.
+The two real objections are answered rather than ignored: the fitted numbers are
+*also* written to `transform.npz` as a readable audit copy, and `bundle.json`
+records the library versions so a mismatch fails loudly.
+
+---
+
+## Day 6b · 2026-09-06 — the presentation rebuild
+
+Tracked in `PROGRESS_V2.md`, which mirrors `PROGRESS.md`'s tick discipline. The
+diagnosis behind it: the project had five real USPs and no argument. They are
+five links in one chain about screening, and `docs/PITCH.md` is now the single
+source of truth for every number any of them quotes.
+
+| Task | Person | What | Status | Output |
+|---|---|---|---|---|
+| P0.1 | Lead | `README.md:28` false IBM free-tier claim; re-grep on behaviour, not on a remembered sentence | done | `README.md`, `Core-build-plain.md` |
+| P0.2 | Lead | `docs/DEFENCE.md:171` "we pre-registered" said of arm C | done | `docs/DEFENCE.md` |
+| P0.3 | Lead | Prevalence sweep scored the healthy class on arm C; orientation table added to `ml/src/common.py` | done | `ml/src/common.py`, `ml/src/robustness.py`, `robustness.json` |
+| P0.4 | Lead | Pin the ml and backend orientation tables together | done | `ml/tests/test_tier_orientation.py` |
+| P1.1 | Lead | The chain, the 30-second script, say/don't-say, the claims registry | done | `docs/PITCH.md` |
+| P1.2 | Lead | Lead with the chain, not a seven-item feature list | done | `README.md` |
+| P5.2 | Lead | The `~400x` sweep | done | 4 files |
+| P5.3 | Lead | Stale arm B line; unverified npj citation | done | `PROGRESS.md`, `docs/EVALUATION.md` |
+| P5.1 | Lead | Claims-consistency test, seeded with the four claims that drifted | done | `ml/tests/test_claims_consistency.py`, `ml/src/quantum_kernel.py`, `frontend/app/quantum/page.tsx` |
+| P1.4 | Lead | The chain as data; "Link N of 5" on every screen | done | `frontend/components/LinkBadge.tsx`, 11 screens |
+| P1.3 | Lead | Home page leads with the five links; evidence moves below, unchanged | done | `frontend/app/page.tsx` |
+| P2.1 | Lead | Freeze a screening cohort the demo runs from | done | `ml/src/export_cohort.py`, `artifacts/cohort/ptbxl_screening.json`, `ml/tests/test_cohort.py` |
+| P2.2 | Lead | `GET /api/screening/cohort` | done | `backend/app/artifacts.py`, `backend/app/main.py` |
+| P2.3–P2.5 | Lead | `/screening` — worklist, patient card, the Reveal | done | `frontend/app/screening/page.tsx`, `frontend/components/Controls.tsx`, `frontend/components/Nav.tsx`, `frontend/lib/types.ts` |
+| P2.6 | Lead | Every number with its human sentence | done | `frontend/components/Plain.tsx` |
+| — | Lead | Re-run the stale abstention artifact, and guard the whole class | done | `artifacts/results/abstention.json`, `ml/tests/test_claims_consistency.py` |
+| P3.1 | Lead | MI staging (positive) and the lead-time null, together | done | `ml/src/early_detection.py`, `artifacts/results/early_detection.json`, `ml/tests/test_early_detection.py` |
+| P3.2 | Lead | `GET /api/early` + the `/early` screen | done | `backend/app/main.py`, `frontend/app/early/page.tsx`, `frontend/lib/types.ts`, `frontend/components/Nav.tsx` |
+| P3.3 | Lead | The early-detection write-up | done | `docs/EARLY_DETECTION.md` |
+| P5.5 | Lead | Three prepared answers | done | `docs/DEFENCE.md` §11a, §11b |
+| P4.1 | Lead | Three-mode nav; the eleven screens demoted behind Evidence; a reachability guard | done | `frontend/components/Nav.tsx`, `ml/tests/test_claims_consistency.py` |
+| P4.2 | Lead | Warm inference worker, with the cold path kept as a labelled fallback | done | `ml/src/infer_ptbxl.py`, `backend/app/live.py`, `backend/app/main.py`, `ml/tests/test_warm_worker.py` |
+| P4.3 | Lead | Pre-warm on boot, reset button, one-command start, offline pinned by a test | done | `scripts/demo.sh`, `frontend/app/clinic/page.tsx`, `frontend/lib/useApi.ts`, `frontend/lib/types.ts`, `ml/tests/test_claims_consistency.py` |
+| P5.4 | Lead | GLOSSARY plain tier bound to `Plain.tsx` by a test; PROBLEM_STATEMENT link map; criteria `L` column | done | `docs/GLOSSARY.md`, `docs/PROBLEM_STATEMENT.md`, `docs/criteria.md`, `ml/tests/test_glossary_plain_tier.py` |
+| P5.6 | Lead | Doc index, contracts and pipeline stages for the new artifacts | done | `CLAUDE.md`, `docs/CONTRACTS.md`, `docs/PIPELINE.md`, `docs/FRONTEND.md`, `docs/ARCHITECTURE.md` |
+| P5.7 | Lead | The demo script — six speakers, 8 minutes, bad news volunteered first | done | `docs/DEMO_SCRIPT.md` |
+| — | Lead | All-arms verification pass; found and closed the arm B sealed-result gap | done | `docs/PITCH.md`, `docs/DEMO_SCRIPT.md`, `ml/tests/test_claims_consistency.py` |
+
+### P5.1 — the numbers seen
+
+`ml/tests/test_claims_consistency.py` binds `docs/PITCH.md` to `artifacts/` in
+both directions and scans the repo for claims we have retired. **48 tests; the
+suite went 46 → 94 passing.**
+
+Twenty registry rows are checked against the artifact that proves them, and
+every one reproduced: panel size 12 of 20,531 (arm A) and of 120 (arm C);
+diversity gain **3.429x / 1.503x / 1.207x** on arms A / C / B, quoted in the
+doc as 3.4x, 1.5x and 1.2x; circuit evaluations **801 vs 384,480** (480x) and
+**12,722 vs 50,888,000** (4,000x); sealed abstention target 0.90; arm C's
+screening yield PPV **0.0693** and **14.4** screened per true case at 1%
+prevalence; permuted AUROC **0.5229 / 0.4260 / 0.4894**; `pca12_rbf_svm`
+**0.8314** against `quantum_svm_trained` **0.8089**.
+
+The pairwise count is derived, not asserted: `n_circuit_evaluations` times the
+training-set width from the same `pqk.npz`. So 384,480 and 50,888,000 cannot
+drift away from the arrays they describe.
+
+Four structural guards go beyond arithmetic. The seal prefix in `PITCH.md` must
+still be `seal.json`'s hash and `seal.json` must still cover exactly two files —
+that is the "never add anything to `commitment/`" rule made mechanical.
+`PROB_TOL` in `test_live_inference.py` must stay at or below 1e-6, because the
+6.35e-08 replay claim rests on that assertion staying tight. And a test asserts
+that no quantum model leads arm C: if that ever fails it is good news, but it
+means `PITCH.md`, `docs/verdict.md` and the defence script are all wrong and
+must be changed deliberately rather than discovered on a slide.
+
+The retired-claim scan works on **paragraphs, not lines**, because the sentence
+that retires a claim is usually a line or two away from the quotation of it —
+`CLAUDE.md`'s "The false hardware claim is gone" paragraph quotes the dead claim
+verbatim. Three files are excluded by name (`documentation.md`, `PROGRESS_V2.md`,
+`Core-build-plain.md`): they exist to record what was wrong, and rule 8 requires
+it. Verified as a negative control by re-introducing "roughly 400x slower" into
+`PITCH.md`, which the scan caught at `docs/PITCH.md:170`.
+
+**It found two live copies of the retired `400x` claim that the P5.2 sweep
+missed** — `ml/src/quantum_kernel.py:15` and `frontend/app/quantum/page.tsx:79`,
+both saying the pairwise variant is "roughly 400x slower". Both now carry the
+measured pair with its arm. That is the mechanism paying for itself on the day
+it was written.
+
+Seals re-verified unchanged: arm A `8735533a…`, addendum `4341cf0a…`.
+`npx tsc --noEmit` clean.
+
+### P1.3 / P1.4 — the numbers seen
+
+`frontend/components/LinkBadge.tsx` holds the chain once, as data: five links,
+each with the question, the one-line answer, the measured backing **with its
+arm named**, and the screen that proves it. `<LinkBadge n={…} />` now sits under
+`<PageHead>` on all eleven screens — 12 insertions, since the clinic has a
+second `PageHead` on its not-ready path. `/dataset` 1 · `/markers` 2 ·
+`/quantum` and `/run` 3 · `/clinic`, `/predict`, `/threshold` 4 · `/envelope`,
+`/scoreboard`, `/robustness`, `/limitations` 5. The home page carries none,
+because it is the chain.
+
+`app/page.tsx` opens on "The argument, in five links". Everything that was on
+it is still on it, directly below and unchanged. The lede simply stops being
+"a classical model won" — honest, and the worst possible opening sentence.
+
+**A third pre-registration falsehood turned up while doing it.** P0.2 fixed the
+sentence in `docs/DEFENCE.md`; the same claim was live on two *screens* —
+"Pre-registered verdict" on the home page and "Pre-registered primary
+comparison" on the scoreboard — both above a **global arm switcher**, so both
+were served over arms B and C. Neither matched the P5.1 scan, because the
+wording is not "we pre-registered". Both branch on the arm now. Two guards were
+added so neither can rot: a screen may say "pre-registered" only if it also
+branches on `arm === "A"`, and every screen but the home page must render a
+`LinkBadge`.
+
+Suite **94 → 96 passing**. `npx next build` clean, 15 routes.
+
+### P2 — the demo, and the numbers seen
+
+The Reveal, on held-out records with real cardiologist labels:
+
+| Who picks the 20 | How many really had something |
+|---|---|
+| The platform | **12** |
+| Picking by age alone | 8 |
+| Picking at random | 4 |
+
+40 of the 200 on the list were abnormal. A judge ticking 20 rows from the
+middle of the worklist, driven in a headless browser, found **8**.
+
+`artifacts/cohort/ptbxl_screening.json` is 843 KB and committed: 200 held-out
+recordings, patient-disjoint, each with the calibrated probability from the
+fold that held that patient out, the sealed and clinical tiers, the
+answer-or-decline decision, the cardiologist's superclasses, and 250 points of
+lead II in mV. The route serves it in 382 KB, or **54 KB** with `traces=false`.
+
+**The one constructed thing in it.** PTB-XL is a referral population — 58.4% of
+its recordings are abnormal — and a worklist at 58% prevalence is not a
+screening worklist. The cohort is drawn at **0.20**, read out of
+`commitment/protocol.yaml`'s sealed `prevalence_sweep` rather than restated, so
+it cannot drift from the seal. Re-weighting changes which patients are present
+and no patient's probability. Both prevalences and the reason are in the file
+and on the screen.
+
+**Abstention is not doing the work.** The platform skips the 31 patients it
+declines to score. Ranking them anyway gives **12** — identical, because they
+sit near p = 0.5 and were never in the top 20. `test_cohort.py` asserts that
+gap stays within 1: "it looks good because it refused the hard ones" is the
+first thing a sharp judge reaches for, and now it has a measured answer.
+
+**A wording overclaim, caught by reading it aloud.** The declined panel first
+said these patients "do not resemble what the system was trained on". The rule
+is `|2p - 1|` — distance from the decision boundary. It says the model is
+unsure, not that the patient is out of distribution. Those are different
+things and only the first is computed; the screen now says so explicitly.
+
+**A screen fixed to one arm must not show an arm switcher.** `/screening` is
+arm C only and `PageHead` rendered the global switcher over it, inviting a
+judge to switch to arm A and see identical numbers. `PageHead` gained
+`arms={false}` plus a `strapline`; the screen names its own arm.
+
+`ml/tests/test_cohort.py` re-derives every summary in the artifact from the
+patient rows beneath it — if `reveal_at_capacity` ever disagrees with the rows
+it claims to count, it fails. Suite **96 → 123 passing**. All thirteen routes
+driven headless: zero console errors.
+
+### P3 — early detection, and the numbers seen
+
+Both analyses reproduced the numbers that had been validated read-only before
+any code was written — which is the point of validating them that way.
+
+**A · recent infarction vs chronic.** 2,182 records / 1,967 patients, 259 early
+vs 1,923 late, on `infarction_stadium1` — a column the pipeline has never read.
+
+| Model | Mean AUROC | Pooled 95% CI |
+|---|---|---|
+| `logistic_regression` | 0.7445 | [0.707, 0.771] |
+| `rbf_svm` | 0.6459 | [0.611, 0.689] |
+| `quantum_svm_trained` | 0.6443 | [0.606, 0.690] |
+| `quantum_svm_fixed` | 0.6443 | [0.608, 0.688] |
+| `age_only` | 0.4884 | [0.428, 0.503] |
+
+`rbf_svm` per fold: 0.686 / 0.572 / 0.609 / 0.708 / 0.654. The age control comes
+back at chance with a CI straddling 0.5.
+
+**PTB-XL's age column has a sentinel, and it matters here.** 293 records carry
+`age = 300`, the dataset's code for ">89". A raw mean over that column puts the
+staging groups at **75.9 and 74.0** — which reads as a real age gap and is not
+one. The medians are **69 and 68**. The artifact now carries the medians, a
+mean over the 89-and-under rows, the sentinel count, and a sentence saying
+which to quote. Anyone who had reported the mean would have concluded, wrongly,
+that the staging result was confounded.
+
+**Logistic regression beats both SVMs at 0.7445.** Same shape as the main
+comparison, where `pca12_rbf_svm` beats the quantum arm. Reported the same way,
+on the screen and in the docs: the panel carries the result, not the kernel.
+
+**B · lead time — the null.** 193 converters vs 436 stable, median lead 24 days,
+54 beyond six months. Model **0.5643** [0.5151, 0.6128], which excludes chance.
+Age alone **0.6754**. Fitted together the model's coefficient over age is
+**[−0.055, 0.298]** — includes zero. `verdict: "explained_by_age"`. Scored from
+stored predictions, so nothing was retrained.
+
+**How the quantum arm was put on this task fairly.** The cached projections
+cover only each fold's capped 4,000-row training subsample, so reusing them
+would have trained the quantum arm on 836 staging rows against the panel arm's
+1,355 — the gap would have been a data-volume artefact, not a kernel result.
+The staging rows are instead projected fresh through
+`trainable_kernel.project` at each fold's stored `c`, `gamma` and `theta`.
+Nothing is refitted for the new task, which is conservative rather than tuned.
+About two minutes for 2,182 records x 5 folds x 2 thetas at ~2.1 ms each.
+
+`ml/tests/test_early_detection.py` pins the cohorts, the exclusion arithmetic
+(16,187 + 3,430 + 2,182 = 21,799) and the verdict, and asserts **the age
+control keeps failing** — if `age_only` ever rises above 0.55 the staging
+result is age in a costume and every sentence about it has to change. Suite
+**123 → 147 passing**.
+
+---
+
+### P4 — restructure and harden, and the numbers seen
+
+**The nav is three modes.** Screening (do the job) · Build (make a panel) ·
+Evidence (prove it). The old sidebar was the *pipeline's* order — "1 · Data"
+through "12 · Limitations" — which is how we built it and not how a judge reads
+it. `/predict` was not in the plan's table (it listed twelve of thirteen
+screens); it is link 4 and went under Screening. `/envelope` moved from
+Pipeline to Evidence. Each row carries an `L`*n* chip so the chain is visible
+in the sidebar, not only on the screen.
+
+**The warm worker: ~1,785 ms cold → ~195 ms warm, measured on this machine.**
+The plan predicted 2–3 s → ~50 ms. Both ends were out, and the breakdown is why:
+
+| | ms |
+|---|---|
+| cold call, end to end | ~1,785 |
+| interpreter start + qiskit import + unpickling five folds | ~1,500 |
+| `pd.read_csv(ptbxl_database.csv)`, 21,799 rows, **per request** | 120 |
+| occlusion over 12 markers | 140 |
+| the statevector simulation itself | ~10 |
+
+The worker removes the ~1.5 s. Memoising the PTB-XL index removed another
+120 ms — invisible in a one-shot script, a third of the warm request. The
+remaining ~195 ms is a WFDB read and twelve re-projections for the explanation,
+so **~50 ms was never available** without dropping the occlusion deltas.
+
+`ml/src/infer_ptbxl.py --worker` takes job **directory paths** on stdin and
+still writes `response.json`; stdout carries only `EGREEN_WORKER_READY` and
+`OK <dir>`, with everything that prints redirected to stderr. A payload sharing
+a stream with a qiskit deprecation warning is a wrong number rather than an
+error. `_serve()` is reused verbatim. Rule 3 holds: still a subprocess, still
+no second simulator in `backend/`.
+
+**Hardening.** Pre-warm at boot in a thread (inline would make `uvicorn` look
+hung for two minutes). Cold fallback labelled in amber on the clinic rather
+than hidden. `POST /api/live/reset` and a *Restart worker* button. The frontend
+already referenced zero external URLs; that is now pinned by a test.
+`bash scripts/demo.sh` starts both services, waits for both, polls until warm,
+and prints the URL.
+
+**Verified in a browser.** Fourteen routes headless: zero console errors, three
+modes on every page, a `LinkBadge` on all thirteen non-home screens. The clinic
+cycle traced at the network level — `POST /live/reset` → badge "cold" →
+`POST /live/predict` (`path: "warm"`) → `GET /live/status` (`warm: true`) →
+badge "warm".
+
+Suite **147 → 156 passing**.
+
+### P5.4 / P5.6 / P5.7 — the docs, and the numbers seen
+
+**The plain tier is enforced, not documented.** `docs/GLOSSARY.md` gains
+thirteen terms with the sentence to say and the paraphrase to avoid.
+`frontend/components/Plain.tsx` already *claimed* the glossary was its source;
+`ml/tests/test_glossary_plain_tier.py` (8 tests) makes that true by normalising
+both files and comparing the distinctive phrases. Negative control: changing
+"a wasted follow-up" to "a needless recall" in `Plain.tsx` was caught on the
+`ppv` case. The failure this prevents is a presenter contradicting the screen
+behind them, live.
+
+**`docs/criteria.md` gains an `L` column** across all 22 rows, plus two rows for
+work that had none — refusal-to-answer, and detecting-earlier at `[~]`, marked
+partial for one reason: **neither early-detection analysis is sealed.**
+
+**`docs/FRONTEND.md` and `docs/ARCHITECTURE.md`** carried the eleven-screen map
+and did not mention `/screening` or `/early`. Both now carry the three-mode
+map, the warm-worker protocol, the demo path, and the offline guarantee with
+the test that enforces it.
+
+**`docs/DEMO_SCRIPT.md`** — six speakers, 8 minutes, per-screen wording, with
+the losses volunteered in the first two minutes: third of nine, arm A only for
+pre-registration, the lead-time null, no hardware run. Every number references
+PITCH.md's registry.
+
+Suite **156 → 164 passing**. Both seals re-verified. `npx tsc --noEmit` and
+`npx next build` clean, 14 routes.
+
+## Day 7 · 2026-09-07 — arm D built, then parked as future work
+
+Arm D (TCGA breast cancer) was built end to end and scored, and then **not
+shipped**. That was the decision taken this morning and it is the whole content
+of the day: the arm exists, its numbers are real, and it is deliberately not
+part of the pitch.
+
+| Task | Person | What | Status | Output |
+|---|---|---|---|---|
+| D.1 | Lead | Arm D fetch → folds → clean → screen → QUBO → kernel → trainable → baselines → quantum SVM → bootstrap → significance | Done | `ml/src/*_brca.py`, `artifacts/results/metrics_brca.json` |
+| D.2 | Lead | Measure every candidate BRCA label against the arm A audit's own criteria | Done | `ml/src/audit_brca_labels.py`, `docs/brca_label_audit.md` |
+| D.3 | Lead | **Decision: park arm D as future work** rather than ship it on a circular label | Done | this section |
+| D.4 | Lead | De-list arm D from the served arms so nothing unchecked reaches a screen | Done | `backend/app/artifacts.py` |
+| D.5 | Lead | Make `docs/verdict.md` state arm D's status where its numbers are | Done | `ml/src/significance.py`, `docs/verdict.md` |
+
+### The decision, and why it went this way
+
+`ml/src/audit_brca_labels.py` measured five candidate labels. Only one clears
+all four of the criteria the arm A audit itself asks:
+
+| Label | Ground truth from | 12-marker AUROC | spread | best 1 gene | verdict |
+|---|---|---|---|---|---|
+| PAM50 LumA/LumB | expression classifier | 0.8981–0.9268 | 0.0288 | 0.9075 | **label computed from the features** |
+| histology ductal/lobular | pathologist | 0.9365–0.9520 | 0.0155 | 0.9064 | **usable** |
+| HER2 | IHC / FISH | 0.9183–0.9465 | 0.0281 | 0.9383 | one gene matches the panel |
+| ER | IHC | 0.9430–0.9574 | 0.0144 | 0.9611 | one gene **beats** the panel |
+| stage I/II vs III/IV | pathology | 0.5204–0.5582 | 0.0379 | 0.6032 | near chance at 12 markers |
+
+Arm D as built carries **PAM50 Luminal A vs B, which is the circular one**.
+PAM50 calls are produced by an expression classifier, so predicting them from
+expression means the "ground truth" is an algorithm reading the same numbers
+the model reads. That is *not* train/test leakage — the folds are
+patient-grouped, 0 patients span a split, and the permutation control passes
+(real 0.8216 → permuted 0.4958) — but it will not survive **"your label comes
+from your features"**, which is exactly the question this project is built to
+pre-empt.
+
+Two defensible paths existed: keep PAM50 and declare it a **panel-compression**
+benchmark ("can 12 genes reproduce a 50-gene clinical call?"), or switch to
+ductal-vs-lobular, the only fully defensible label, at the cost of a ~25 minute
+re-run of thirteen stages.
+
+**Neither was taken. Arm D is parked as a future perspective**, and the seven
+days remaining go to the three arms that are finished. This is a scope
+decision, not a verdict on the arm — the code, the artifacts and the audit all
+stay in the repo, and `docs/brca_label_audit.md` records the open choice for
+whoever picks it up.
+
+### Parking an arm is work, not a no-op
+
+An arm that is built but not endorsed is more dangerous than one that does not
+exist, because it is reachable. Arm D was registered in
+`backend/app/artifacts.py`'s `ARMS`, and every screen carries a **global arm
+switcher** — so a judge could have clicked to arm D and seen numbers with no
+`commitment_addendum/` entry, no data card, and **no row in PITCH.md's
+registry**, meaning no claims test was checking them. That is the same shape as
+the arm B sealed-rule gap caught on Day 6b, and the tier-inversion bug before
+it: a claim scoped to some arms, served over all of them.
+
+So parking was done properly:
+
+- Arm D's entry is removed from `ARMS` and kept in the file as a commented
+  `ARM_D_PARKED` block, with the four conditions for re-enabling it written
+  next to it. `/api/arms` now serves A, B, C; every arm-keyed route returns the
+  existing `bad_arm` response for D. The frontend takes its arm list from that
+  route, so the switcher de-lists it with no frontend change.
+- `ml/src/significance.py` gained an `ARM_CAVEATS` table, and arm D's caveat is
+  printed **directly under its heading in `docs/verdict.md`**, above its
+  numbers. A caveat in a different file is a caveat the reader does not see.
+- The pre-registration paragraph in `verdict.md` said "arms B and C" were
+  recorded post-hoc. Arm D is in **neither** file, and now says so.
+- `vqc.py:149`, `shap_panel.py:76` and `scaling.py:68` still raise
+  `unknown arm 'D'`. Left as they are, on purpose: they raise only when asked
+  for arm D, and nothing asks. Arm B has no VQC either and that is stated, not
+  hidden.
+
+### Numbers actually seen
+
+Arm D as built (PAM50), reproduced from `artifacts/results/metrics_brca.json`
+by re-running `significance.py` today. **These are recorded here as a working
+log and are not quotable** — they have no registry row.
+
+| Stage | Result |
+|---|---|
+| data | 613 samples / 613 patients / 20,530 genes |
+| folds | 5, patient-grouped, **0 leakage**; the A/B/C manifests reproduced unchanged |
+| clean | 19,874–19,974 genes kept, 0 imputed, 0 blanks |
+| screen | 300 per fold, cross-fold overlap 254–271 |
+| QUBO | shared failure 0.243–0.280 vs 0.568–0.659 naive — **~2.4x**, second only to arm A |
+| kernel | 613 evaluations per fold in 1.3 s, no concentration, 24/36 active dims |
+| trainable | alignment **+0.0063**, roughly 60x arm C's ~1e-4 |
+| baselines | rf 0.9662 · pca12 0.9624 · linear 0.9619 · logreg 0.9612 · rbf 0.9606 · dummy 0.4582 |
+| quantum | fixed **0.8248** → trained **0.9626** (+0.138 — the first arm where training the circuit does real work) |
+| sealed rule | **+0.0020 [−0.0003, 0.0045] → no significant difference.** Quantum ranks **2 of 8**; `random_forest` leads by +0.0036 |
+| leakage | real 0.8216 → permuted 0.4958, **PASS** |
+
+The sealed rule across all four arms, for the record:
+
+| Arm | Δ (quantum_svm_trained − rbf_svm) | Outcome | Rank |
+|---|---|---|---|
+| A gene | +0.0000 [0.0000, 0.0000] | null (saturated) | tied at 1.000 |
+| B voice | +0.0077 [0.0041, 0.0115] | **fires** | 4 of 8 |
+| C ECG | +0.0030 [0.0022, 0.0037] | **fires** | 3 of 9 |
+| D gene (parked) | +0.0020 [−0.0003, 0.0045] | null | 2 of 8 |
+
+On B and C the best classical model beats the quantum arm with an interval
+that **excludes zero**. A sealed result is never quoted without its ranking;
+three tests enforce it.
+
+### Verification after the change
+
+| Check | Result |
+|---|---|
+| `pytest ml/tests -q` | **170 passed** (was 174) |
+| `seal.py --verify` | intact, `8735533a…`, sealed 2026-09-02 |
+| `seal.py --addendum --verify` | intact, `4341cf0a…`, recorded 2026-09-06 |
+| `npx tsc --noEmit` | clean |
+| served arms | `['A', 'B', 'C']` |
+
+**The four tests that disappeared are the point, not a regression.** They are
+`test_tier_orientation.py`'s four `@parametrize("arm", sorted(ARMS))` cases for
+arm D; de-listing the arm de-parameterises them. Coverage on the served arms is
+unchanged, and arm D's orientation stays pinned in `ml/src/common.py`, because
+`test_ml_and_backend_agree_on_orientation` compares the two **class-name sets**
+rather than the arm keys. Checked by collecting the suite before and after and
+diffing the test ids, not by trusting the count.
+
+
+## Day 7b · 2026-09-07 — the teammate notebook, and four defects inside it
+
+The notebook was the outstanding deliverable: a plain-language walk through the
+whole project so five members with limited coding experience can prepare for the
+pitch. A 62-cell notebook already existed and was committed **with its outputs
+stored**. Reading it against the current repo found four defects, all committed,
+and three of them the same bug wearing different clothes.
+
+| Task | Person | What | Status | Output |
+|---|---|---|---|---|
+| N.1 | Lead | Extend the claims scan to `.ipynb` — the notebook was an unscanned claims surface | Done | `ml/tests/test_claims_consistency.py` |
+| N.2 | Lead | Fix the six live instances of the retired `~400x` claim | Done | `notebooks/egreen_quanta.ipynb` |
+| N.3 | Lead | Scope every pre-registration sentence to arm A | Done | notebook cells 32, 36, 61 |
+| N.4 | Lead | Sealed verdict: fix the key bug, add arm B | Done | notebook cells 36, 37 |
+| N.5 | Lead | Fix the fold table printing 0/0/0 for every arm | Done | notebook cell 14 |
+| N.6 | Lead | Correct "arm B has no model scored"; widen the rule that missed it | Done | notebook, `test_claims_consistency.py`, `PROGRESS.md` |
+| N.7 | Lead | Add the five-link chain, the arm A audit, early detection incl. the null, arm D's parked status | Done | 4 new cells |
+| N.8 | Lead | Guard the notebook's stored outputs against the artifacts | Done | `ml/tests/test_notebook_outputs.py` |
+
+### The notebook was a claims surface nobody was scanning
+
+`ml/tests/test_claims_consistency.py` scanned `.md`, `.py`, `.ts` and `.tsx`.
+It did not scan `.ipynb` — so the one document **five teammates rehearse from**
+was outside the mechanism entirely. Adding `.ipynb` to `SCANNED_SUFFIXES` (with
+a `_readable()` that flattens cell sources, because raw notebook JSON is one
+enormous line and paragraph-level exemptions collapse on it) immediately found
+**eight live retired claims**.
+
+This is the `~400x` lesson a second time. That claim was swept out of four docs
+by grepping the docs, and came back because `quantum_kernel.py` and
+`quantum/page.tsx` said it in prose. The fix then was "a claim in code comments
+and UI copy is still a claim". The fix now is the same sentence with one more
+clause: **and so is a claim in a notebook.**
+
+### Defect 1 — the sealed verdict cell printed nothing, and had been committed
+
+Section 9 is the credibility argument. Its output, in the committed notebook,
+was:
+
+```
+ARM A -- quantum_svm_trained minus rbf_svm
+  NOT COMPUTABLE: unknown
+
+ARM C -- quantum_svm_trained minus rbf_svm
+  NOT COMPUTABLE: unknown
+```
+
+The cell read `pc.get("delta")`. The artifact key is **`delta_auroc`**. So a key
+mismatch was rendered as "this stage was never run" — a plausible, wrong, and
+*reassuring* message, in the one cell the entire project rests on. `.get("reason",
+"unknown")` supplied the "unknown".
+
+**This is the failure this project forbids by name**: never silently substitute
+a default; a placeholder that looks real is worse than a blank. The cell now
+branches on the artifact's own `computed` flag and indexes required keys
+directly, so a rename raises instead of printing an excuse.
+
+### Defect 2 — the fold table showed every split as zero
+
+Section 3's table printed `train 0, calib 0, test 0` for all three arms. Same
+shape: it read `train` / `calibration` / `test` with `.get(..., 0)`, and the
+manifest keys are **`train_ids` / `calib_ids` / `test_ids`**. A zero reads as
+data. Now 480/160/161, 453/150/153 and 13,077/4,366/4,356, with a `KeyError` if
+the keys move.
+
+### Defect 3 — the sealed rule was reported on one arm when it fires on two
+
+The verdict loop ran over arms A and C. **The rule fires on arm B**
+(+0.0077 [0.0041, 0.0115], quantum 4 of 8). This is the third occurrence of the
+exact shape caught on Day 6b and in P1.3: a claim scoped to one arm, served
+where the reader can see all of them.
+
+### Defect 4 — "Arm B has no model scored"
+
+Still in the notebook, a day after arm B was scored — and, it turned out, still
+in `PROGRESS.md`'s open-risk list too. The `arm_b_unscored` rule existed and
+matched neither phrasing. **The rule was widened to match the claim rather than
+one wording of it**, and it then caught `PROGRESS.md:363` on its own.
+
+Note what was *not* done: the correction paragraph in the notebook quotes the
+retired sentence in order to retire it, and tripped the widened rule. It was
+reworded to use "previously" — a negation marker the scanner already recognises
+— rather than adding an exemption. Same precedent as the `DEMO_SCRIPT.md`
+negation-lookbehind fix: **weakening a rule to accommodate the person who hit
+it is how the rule stops working.**
+
+### What was added
+
+- **The five links** (new section A\*). The notebook had no mention of the chain
+  at all — it predates the presentation rebuild — and the chain is the argument.
+  Includes the 30-second script, the say/never-say table, and an explicit note
+  that **AUROC is a ranking, not an accuracy**, because that is the sentence
+  most likely to be said wrong under pressure.
+- **The arm A audit**, as a live cell reading `arm_a_audit.json`: 0 duplicate
+  rows, max patient correlation 0.8112, 3 of 20,531 genes reaching 0.99 alone,
+  and all fifteen tasks the dataset can pose with the hardest at 0.9982. Arm A
+  is presented as a **declared saturation control**, not apologised for.
+- **Early detection, both halves** (new section 14b): the staging result at
+  0.6459 with its age control at **0.4884 — chance** — and the lead-time
+  **null**, where age alone (0.6754) beats the model (0.5643) and the model's
+  coefficient over age includes zero. `sealed: false` is printed first.
+- **Arm D's parked status**, stated in the arms section: built, not served,
+  label is circular, do not put it on a slide.
+
+### The guard — `ml/tests/test_notebook_outputs.py`, 8 tests
+
+The defect was that **broken output was committed**, so the tests read the
+stored outputs rather than executing the notebook: every code cell executed, no
+stored errors, no "NOT COMPUTABLE", each arm's printed sealed delta equal to the
+one in `metrics_*.json`, all three arms present in the verdict section, and no
+zero in the fold table.
+
+**Negative-controlled against the previously-committed notebook: 6 of the 8
+fail**, catching all three silent-default defects. The other two were controlled
+by injecting an unexecuted cell and a stored traceback; both fire.
+
+This makes the notebook a **stale-artifact surface with a test on it**, which is
+the fourth time this repo has needed one and the first time the notebook has
+had it.
+
+### Numbers actually seen
+
+The notebook now executes end to end in ~5 s and every cell's output is stored.
+
+| Cell | Was | Now |
+|---|---|---|
+| sealed verdict, arm A | `NOT COMPUTABLE: unknown` | +0.0000 [+0.0000, +0.0000] `no_significant_difference` |
+| sealed verdict, arm B | *arm absent* | +0.0077 [+0.0041, +0.0115] `quantum_advantage` |
+| sealed verdict, arm C | `NOT COMPUTABLE: unknown` | +0.0030 [+0.0022, +0.0037] `quantum_advantage` |
+| ranking, arm B | *absent* | quantum 4 of 8; `random_forest` +0.0345, 4.5x the margin |
+| ranking, arm C | 3 of 9, no ratio | quantum 3 of 9; `pca12_rbf_svm` +0.0225, 7.5x the margin |
+| fold table A / B / C | 0/0/0 for all three | 480/160/161 · 453/150/153 · 13,077/4,366/4,356 |
+
+### Verification
+
+| Check | Result |
+|---|---|
+| `pytest ml/tests -q` | **178 passed** (170 + 8 notebook guards) |
+| `seal.py --verify` | intact, `8735533a…` |
+| `seal.py --addendum --verify` | intact, `4341cf0a…` |
+| `npx tsc --noEmit` | clean |
+| `npx next build` | clean, 14 routes |
+| notebook execution | end to end, no errors, outputs stored |
+
+
 ## Errors hit, and their fixes
 
 Add every new one. This table is the reason the next person does not lose an hour.
@@ -939,4 +1635,197 @@ Add every new one. This table is the reason the next person does not lose an hou
 | `python ml/src/fetch_parkinsons.py` file not found | Script planned for lead implementation per `docs/ACQUISITION.md` | Reported to lead; data card & schema verified against dataset specifications |
 | `/api/abstention` returned 500 for every arm | `abstain.py` writes `-inf` as the threshold meaning "answer everything". JSON cannot represent it, so serialisation blew up | `json_safe()` in `artifacts.py` maps non-finite floats to `null` at the read boundary, so every route is covered. `null` reads as "no number here", which is true — a finite stand-in would have been an invented value |
 | Bandwidth sweep bars rendered blank and the page threw `Cannot read properties of undefined` | The sweep is keyed by JSON floats (`"1.0"`), but JS `String(1.0)` produces `"1"`, so the lookup missed | Match keys numerically (`Number(k) === c`), not textually. Watch for this on any artifact whose keys are floats |
+| Arm C's "Risk tier: High" meant "healthy" | Positive class on `norm_vs_rest` is `NORM`. Sealed tiers are cuts on P(positive), so `high` is the high-confidence-HEALTHY band — measured 74% healthy. The screen labelled it "Risk tier". Correct on arm A, which is why nobody caught it | Declare orientation once in `backend/app/artifacts.py`, serve it on `/api/results`, `/api/predictions`, `/api/calibration`, and report `sealed_tier` and `clinical_tier` separately. Pinned by `ml/tests/test_tier_orientation.py` |
+| `quantum_svm_trained` missing from `calibration.json` on arm C | **Not** a bug in `calibrate.py` — its `ARMS` table always listed all three arms. The artifact was stale, written before the model landed | Re-run `python ml/src/calibrate.py`. When an artifact looks like it has a code bug, check its timestamp first |
+| Arm B absent from `robustness.json` | Same cause: stale artifact, never re-run after arm B landed | Re-run `python ml/src/robustness.py`. Arm B's permuted AUROC is 0.4260 — it passes |
+| Adding a file to `commitment/` would break the arm A seal | `seal.py` globs `COMMITMENT.rglob("*")`, so the hash covers the whole directory | Put the arms addendum in `commitment_addendum/` with its own hash and a `--addendum` flag. Never widen `protocol_hash()` |
+| Rebuilt `SVC` from plain arrays gave a decision function off by 5.72 | sklearn stores `support_vectors_` as `(0, 0)` for `kernel="precomputed"`; there is nothing for `support_` to index | Use joblib and pin the sklearn version. Write the fitted arrays alongside as an audit copy so the bundle is still readable |
+| Hand port of libsvm probability was 4.7e-3 off | `SVC.predict_proba` is not `sigmoid(A·decision_function + B)` — libsvm runs `sigmoid_predict` then `multiclass_probability`, and `predict_proba` is not even a pure function of `decision_function` | Do not re-derive library arithmetic. Round-trip the estimator and assert `== 0.0` against the stored artifact |
+| `TypeError: unsupported operand type(s) for /: 'str' and 'str'` in `infer_ptbxl.py` | `ptbxl_features._find_raw()` returns a `str`, not a `Path`; `os.path.join` is used throughout that module | Use `pf.RAW` / `pf.DB` as given rather than assuming a `Path` |
+| A raw mean over PTB-XL's `age` column invents an age gap | 293 records code age as **300**, the dataset's sentinel for ">89". The staging groups' raw means are 75.9 and 74.0, which reads as confounding; the medians are 69 and 68 | Clip at 90 before any model sees it, and report the median, a sentinel-excluded mean and the sentinel count together. Never average a column with a sentinel in it without checking for one first |
+| `abstention.json` was missing `quantum_svm_trained` on arm C | The third stale artifact of exactly this shape, after `calibration.json` (arm C) and `robustness.json` (arm B). `abstain.py` iterates the models in `metrics_ptbxl.json` and always would have picked it up — the artifact simply predated the model | Re-run `ml/src/abstain.py`: 86.0% coverage at the sealed 90% target. `test_claims_consistency.py` now asserts every model in `metrics_*.json` reached `calibration.json` and `abstention.json` on every arm, so the fourth one fails a test instead of reaching a slide |
+| A retired claim came back in two files after the sweep that removed it | `~400x` was swept out of four docs by grepping the docs. `ml/src/quantum_kernel.py` and `frontend/app/quantum/page.tsx` said "roughly 400× slower" in prose and were never scanned | `ml/tests/test_claims_consistency.py` scans `.md`, `.py`, `.ts` and `.tsx` alike. A claim that lives in code comments and UI copy is still a claim |
+| The retired-claim scan flagged `CLAUDE.md` and `docs/DEFENCE.md` for claims they were explicitly denying | A line-level scan cannot see that the next sentence retires the claim, and `## 4. "Did you run on real quantum hardware?"` is a question, not an assertion | Scan paragraphs, not lines, and exempt a block containing a negation. Per-rule `unless` phrases cover the rest (`did you run`, and `arm a` for the pre-registration rule) |
+| `test_positive_rate_rises_with_the_sealed_tier` failed on arm A, then arm B | First version asserted the argmax tier; arm A's saturated task ties `medium` and `high` at 1.0. Second version asserted strict monotonicity; arm B's `pca12_rbf_svm` has **4 patients** in its low tier, 2 positive, reading 0.50 against 0.36 | Assert non-decreasing, and only over bands with `n >= 30`. Both failures were the test being wrong, not the data |
+| `scripts/demo.sh` printed its full "everything is up" banner while both processes it started were dead | Servers from an earlier session held 8000 and 3000, so `uvicorn` failed to bind and exited — and the readiness poll succeeded against the **old** server, which did not have the routes being demoed. Ctrl-C would have stopped nothing | Refuse to start when either port is in use, and print the `lsof` row. Same family as the stale artifacts: the check passed against something that was not the thing under test |
+| The claims scan flagged `docs/DEMO_SCRIPT.md` for saying "we have **not** run on real quantum hardware" | The `hardware_run_happened` pattern matched the verb phrase and could not see the negation. That sentence is the one we *want* said | A negation lookbehind in the pattern, not an `unless` exemption — flagging a correct sentence is how a rule gets weakened by whoever hits it next. Negative control re-run: the positive claim is still caught |
+| A warm worker is a cache over a clinical number, and a cache is where answers quietly start to differ | Nothing broke, but reusing the `Bundle`, the circuit object and the readout operators across requests is exactly the shape that yields a stale or mutated array | `ml/tests/test_warm_worker.py` asserts warm and cold payloads are identical field for field, and that a record re-scored after other records gives the same answer. Speed is asserted only as "materially faster than cold" — a millisecond threshold would fail on a loaded laptop and teach everyone to skip the file |
+| `worker.up_seconds` read 11248.4 once on a freshly booted API | Not reproduced. Three clean boots gave 1.0 / 3.1 / 5.1, incrementing correctly | Recorded rather than explained away. Cosmetic — the field is displayed, never used in a decision. This repo has been wrong three times about something that "looked like a bug" |
+| The sealed rule fires on arm B as well as arm C, and only arm C was written down | `docs/verdict.md` reported arm B correctly, but PITCH.md's registry, `DEMO_SCRIPT.md` and the quantum-leads guard all scoped to arm C. Every screen carries a **global arm switcher**, so a judge clicking to arm B would see a second sealed pass with no prepared sentence behind it — the same shape as the "Pre-registered verdict" bug from P1.3 | Four registry rows, a second prepared answer, an arm-switcher warning on the scoreboard beat, and three guards: the quantum-leads test parameterised over all three arms, a test binding a `quantum_advantage` verdict to a classical model still leading with an interval excluding zero, and a test failing the build if a sealed pass has no registry row. All three negative-controlled |
+| Comparing test collection before/after a change by `git stash`-ing one file reverted **further than intended** | `backend/app/artifacts.py` already had uncommitted changes from earlier sessions, so the stash rolled back to `HEAD`, not to the start of the session. The diff showed all 15 `test_tier_orientation.py` tests appearing, which is nonsense | Copy the file to the scratchpad and edit the copy, or diff against an explicit known revision. `git stash` on a dirty file is not an undo of *your* edit. No harm done — the stash popped cleanly and the working tree was re-verified — but the conclusion drawn from it was wrong and had to be re-derived |
+| Arm D was fully built, scored and **registered in the served `ARMS`** with no addendum entry, no data card and no PITCH.md registry row | Nothing had broken yet; the arm simply had not been finished. But every screen has a global arm switcher, so a reachable arm with no registry row is a set of numbers no claims test is checking — the arm B sealed-rule gap and the tier inversion are both this same shape | De-list it from `ARMS` (kept as a commented `ARM_D_PARKED` block with its re-enable conditions), and print its caveat directly under its heading in `docs/verdict.md` via a new `ARM_CAVEATS` table in `significance.py`. **A built arm is not a shipped arm**, and the gap between the two is where this repo's defects live |
+| The notebook's sealed-verdict cell printed `NOT COMPUTABLE: unknown` for every arm — **committed** | It read `pc.get("delta")`; the artifact key is `delta_auroc`. `.get("reason", "unknown")` then supplied the excuse. A **key mismatch was rendered as a missing artifact**, in Section 9, the cell the whole credibility argument rests on. This is precisely the silent substitution the project forbids: a placeholder that looks real is worse than a blank | Branch on the artifact's own `computed` flag; index required keys directly so a rename raises. `ml/tests/test_notebook_outputs.py` asserts the string "NOT COMPUTABLE" never appears in stored output, and that each arm's printed delta equals `metrics_*.json` |
+| The notebook's fold table printed train/calib/test as **0 for every arm** | Same shape: `.get("train", 0)` against a manifest whose keys are `train_ids` / `calib_ids` / `test_ids`. A zero reads as data, not as a bug | Index the real keys and raise on absence. A guard asserts no split size in that table is zero |
+| The notebook ran the sealed comparison over arms **A and C only** | The rule fires on arm B too. Third occurrence of the Day 6b shape — a claim scoped to one arm, served where the reader sees all of them | Loop over all three arms; a guard asserts all three appear in the verdict section |
+| `~400x` was live in **six** places in the notebook, and "Arm B has no model scored" in one | `test_claims_consistency.py` scanned `.md`, `.py`, `.ts`, `.tsx` — **not `.ipynb`**. The single document five teammates rehearse from was outside the mechanism. The `~400x` sweep had grepped the docs; the notebook was never in scope | Add `.ipynb` to `SCANNED_SUFFIXES` with a `_readable()` that flattens cell sources first — raw notebook JSON is one long line, which collapses the paragraph-level negation exemptions. Eight retired claims surfaced immediately |
+| The widened `arm_b_unscored` rule then flagged **`PROGRESS.md:363`** and my own correction paragraph | The stale PROGRESS.md item was real and is now closed. The correction paragraph quotes the retired sentence in order to retire it | Reword the paragraph to use "previously", a negation marker the scanner already recognises, rather than adding an exemption. Same precedent as the `DEMO_SCRIPT.md` lookbehind: weakening a rule for whoever trips it is how the rule stops working |
 
+## Day 7c · 2026-09-07 — the clinical workup application
+
+The platform proved a method across fourteen research screens. It could not
+answer *"what would this look like in a clinic?"* — the question judges
+actually feel. So: a **separate application** (`clinical/`, port 3001) against
+the same FastAPI backend, four new condition heads on the kernel that was
+already paid for, and a measured escalation ladder that replaces the
+test-ordering feature this data cannot support honestly.
+
+| Task | Person | What | Status | Output |
+|---|---|---|---|---|
+| C.1 | Lead | CORS for :3001; `clinical/` Next app scaffold, theme, copied API client | Done | `backend/app/main.py`, `clinical/` |
+| C.2 | Lead | `POST /api/live/predict/upload` — wires the existing unrouted `predict_by_path` | Done | `backend/app/live.py`, `main.py` |
+| C.3 | Lead | Four condition heads (MI, STTC, CD, HYP) on the cached Gram, both exact guards | Done | `ml/src/condition_heads_ptbxl.py`, `artifacts/results/condition_heads.json` |
+| C.4 | Lead | Extend the inference bundle with the heads + per-condition calibrators | Done | `ml/src/export_inference.py`, `artifacts/inference/` |
+| C.5 | Lead | `conditions` block in live inference — one kernel row, five answers | Done | `ml/src/infer_ptbxl.py` |
+| C.6 | Lead | The escalation ladder, replayed retrospectively, with its null | Done | `ml/src/escalation_ladder.py`, `artifacts/results/escalation.json` |
+| C.7 | Lead | `/api/clinical/{conditions,escalation,workup,stream,batch}` | Done | `backend/app/clinical.py`, `main.py` |
+
+### Guard A earned its place on its first run
+
+`condition_heads_ptbxl.py` rebuilds the NORM label through manifest order → the
+4,000-row training subsample → the Gram rows, and demands **0** mismatches on
+all three splits of all five folds before it will fit anything. Pointed at the
+multi-hot `NORM` column, it reported **1,303 mismatches and stopped**.
+
+The cause is a genuine trap. `artifacts/clean/ptbxl/labels.csv` carries **two
+NORM columns and they are not the same column**:
+
+* `NORM` (multi-hot) is 1 whenever NORM is present, **including alongside
+  another superclass**;
+* `label_norm_vs_rest` is 1 only when NORM is the recording's **only**
+  superclass.
+
+They disagree on **445 of 21,799 records**. `label_norm_vs_rest` is the sealed
+arm C task — the column `clean_ptbxl.py` stored and `quantum_svm_ptbxl.py`
+fitted — so the NORM head uses it. Had the guard not been written first, four
+heads would have trained beside a NORM head measuring a subtly different task,
+and every number would have looked entirely plausible.
+
+Guard B then refits the NORM head and reproduces
+`ptbxl_preds_quantum_svm_trained.npz` at **exactly 0.0**, which is what lets us
+say the heads *are* the measured pipeline. The four new heads differ from it in
+exactly one argument: the label column.
+
+### The five heads, measured
+
+Zero new circuit evaluations — a Gram matrix is a function of the features and
+the circuit, not of the labels.
+
+| Head | AUROC | 95% CI | Prevalence | Best classical | `dummy` |
+|---|---|---|---|---|---|
+| NORM (sealed) | 0.8089 | [0.8033, 0.8146] | 0.416 | `pca12_rbf_svm` 0.8314 | 0.5016 |
+| CD | 0.7980 | [0.7900, 0.8053] | 0.225 | `pca12_rbf_svm` 0.8066 | 0.4975 |
+| MI | 0.7449 | [0.7364, 0.7526] | 0.251 | `pca12_rbf_svm` 0.7735 | 0.5039 |
+| HYP | 0.7314 | [0.7190, 0.7442] | 0.122 | `pca12_rbf_svm` 0.8058 | 0.5022 |
+| STTC | 0.6798 | [0.6711, 0.6886] | 0.240 | `pca12_rbf_svm` 0.7251 | 0.5035 |
+
+The NORM row is 0.8089 because it **is** `quantum_svm_trained` — guard B forces
+that identity rather than hoping for it.
+
+Two things ship with these numbers or they do not ship at all. **STTC is the
+weakest head at 0.6798**, and it is labelled as such on the gauge itself.
+**`pca12_rbf_svm` beats the quantum head on all five conditions**, which is the
+same finding the scoreboard already carries on the sealed comparison, restated
+per condition rather than quietly dropped. The plan expected HYP to be weakest
+(it has the fewest positives, ~489 per fold); the measurement says STTC. Both
+facts are in the payload.
+
+The heads are **independent one-vs-rest** — 5,144 of 21,799 records carry more
+than one superclass, and the 411 carrying none are kept as a negative for all
+five rather than dropped. The five probabilities **do not sum to 1**, and the
+artifact, the bundle and the API payload all say so.
+
+### The escalation ladder, and the null it volunteers
+
+Per-patient test ordering was rejected, on the record. All 120 markers come out
+of the same ten-second recording, so "we recommend also measuring `V4_min`"
+would be recommending a number computed forty milliseconds ago; and the three
+arms are disjoint cohorts, so no patient here has ever had two modalities
+measured. What ships instead is a ladder over models that already exist, with
+the rule read from the **sealed** abstention thresholds rather than chosen.
+
+| Rung | Model | Resolved | Accuracy |
+|---|---|---|---|
+| 1 · screen | `rbf_svm`, 12 QUBO markers | 82.5% | 0.7753 |
+| 2 · full model | `quantum_svm_trained` | 4.7% | 0.5665 |
+| 3 · clinician | human over-read | 12.8% | (model would have scored 0.5434) |
+
+**The null, volunteered rather than extracted.** On the 17,978 recordings the
+cheap screen resolved, the full quantum model scores **0.7751** against the
+screen's **0.7753**. The ladder buys **latency, not accuracy** — and that is
+the headline sentence for this stage.
+
+### The out-of-distribution rule was wrong until it was measured
+
+The planned live escalation condition was "any marker was clipped to the
+training range". Counting it first: **58.0% of held-out recordings have at
+least one clipped feature**, because the clip bounds *are* the 1st and 99th
+training percentiles and 121 features are checked against them. That rule would
+have sent most of a cohort to a cardiologist and made every fraction above
+meaningless — and the first live workup we ran did exactly that, escalating a
+confidently-screened recording to rung 3 over 3 clipped features.
+
+Replaced with a threshold on the **count**, fitted on **training rows only** at
+the 99th percentile (19 features) and applied unchanged to test: **1.0%** of
+test recordings are flagged, taking rung 3 from 12.8% to 13.8%. The artifact
+reports both, and `why_not_any_clipping` records the 58% so nobody reinstates
+the simpler rule.
+
+This also corrects the plan on a point of fact: the plan assumed the OOD flag
+could not be replayed retrospectively. It can be, from `features.csv` and the
+stored clip bounds — so the replay now brackets the live system rather than
+being an unquantified lower bound. Only the **fold spread** is genuinely
+live-only, because every stored record was scored by the one fold that held it
+out.
+
+### Live inference: one simulation, five answers
+
+`infer_ptbxl.py` now computes the kernel row **once** per fold and hands it to
+the sealed NORM model and all four heads. Measured on a held-out record:
+
+| Stage | ms |
+|---|---|
+| read the 12-lead waveform | 1.5 |
+| extract 120 markers | 0.6 |
+| **quantum kernel + all five heads** | **8.5** |
+| calibrate and decide | 1.4 |
+| per-marker occlusion (12 more simulations) | ~100–155 |
+
+Those timings are measured wall clock inside the inference process and are what
+`/api/clinical/stream` emits — a progress display with real numbers on it
+rather than an animation. Backward compatibility held: `p_norm`/`p_abnormal`
+are untouched, heads load only **if present**, and a bundle without them scores
+exactly as before.
+
+### Backend
+
+Five new routes, all HTTP 200 with `{"ready": false, "needs": "<command>"}`
+when an artifact is missing, and all reaching inference by **subprocess** —
+rule 3 holds, nothing imports `ml/src`, nothing fits anything.
+
+`POST /api/clinical/workup` returns the prediction, the five conditions, the
+ladder rung with the sealed thresholds that decided it, and the intake echoed
+back with `"scored": false` welded to **every** field server-side. That flag is
+structural: a future UI cannot forget it.
+
+**The upload route was asserting something it had not checked.** The first
+version returned `"known_to_ptbxl": false` unconditionally — but PTB-XL records
+are named `<ecg_id>_lr`, so a teammate demonstrating the feature will very
+often upload a recording that *is* in the dataset, and it would have been
+scored by the four folds that **trained** on it. It now passes a numeric
+basename through as a candidate `ecg_id` and lets the inference process route
+it; a coincidental match on a genuinely new recording is harmless, because any
+single fold is valid for a record no fold has seen.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| `pytest ml/tests -q` | **178 passed** |
+| `seal.py --verify` | intact, `8735533a…` |
+| `seal.py --addendum --verify` | intact, `4341cf0a…` |
+| `export_inference.py` guards | `clean 0.0`, every model `0.0`, `heads 0`, all five folds |
+| `condition_heads_ptbxl.py` guards | 0 alignment mismatches, reproduction `0.0` |
+| live routes, end to end | workup, SSE, batch and upload all exercised against a running API |
+
+The bundle is now **9.4 MB** (was 8.4 MB): four extra heads per fold plus four
+calibrators. It was re-exported once, verified, and left alone.

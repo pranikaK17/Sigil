@@ -1,0 +1,125 @@
+{
+  "audited_on": "2026-09-07",
+  "dataset": "TCGA BRCA (UCSC Xena HiSeqV2 + clinical matrix)",
+  "panel_size": 12,
+  "method": "top-12 ANOVA panel refit inside each of 5 CV folds; plain sklearn models, NOT the project pipeline",
+  "criteria": [
+    "the label must not be computed from gene expression",
+    "a 12-marker panel must beat the best single gene",
+    "the panel must score materially above chance",
+    "models must differ, or the task cannot rank methods"
+  ],
+  "candidates": [
+    {
+      "id": "pam50_lumA_vs_lumB",
+      "label": "PAM50 Luminal A vs Luminal B",
+      "source": "PAM50 centroid classifier applied to RNA-seq",
+      "derived_from_expression": true,
+      "n": 613,
+      "positive_rate": 0.3132137030995106,
+      "panel12_auroc": {
+        "logistic_regression": 0.9212715045532383,
+        "rbf_svm": 0.8980697974196425,
+        "random_forest": 0.9268484465311092
+      },
+      "panel12_min": 0.8980697974196425,
+      "panel12_max": 0.9268484465311092,
+      "model_spread": 0.02877864911146666,
+      "best_single_gene_auroc": 0.9074500197941409,
+      "panel_gain_over_single_gene": 0.019398426736968344,
+      "problems": [
+        "label is computed from the features"
+      ],
+      "usable": false
+    },
+    {
+      "id": "histology_ductal_vs_lobular",
+      "label": "Histology: ductal vs lobular",
+      "source": "pathologist's morphological call down a microscope",
+      "derived_from_expression": false,
+      "n": 987,
+      "positive_rate": 0.20567375886524822,
+      "panel12_auroc": {
+        "logistic_regression": 0.9519973669849389,
+        "rbf_svm": 0.9364781730619856,
+        "random_forest": 0.9462002027541099
+      },
+      "panel12_min": 0.9364781730619856,
+      "panel12_max": 0.9519973669849389,
+      "model_spread": 0.015519193922953312,
+      "best_single_gene_auroc": 0.9064353573941892,
+      "panel_gain_over_single_gene": 0.04556200959074963,
+      "problems": [],
+      "usable": true
+    },
+    {
+      "id": "her2_status",
+      "label": "HER2 status",
+      "source": "immunohistochemistry / FISH assay",
+      "derived_from_expression": false,
+      "n": 766,
+      "positive_rate": 0.14882506527415143,
+      "panel12_auroc": {
+        "logistic_regression": 0.9464616034479958,
+        "rbf_svm": 0.9183404779753932,
+        "random_forest": 0.9361446320025809
+      },
+      "panel12_min": 0.9183404779753932,
+      "panel12_max": 0.9464616034479958,
+      "model_spread": 0.028121125472602593,
+      "best_single_gene_auroc": 0.9382870519857928,
+      "panel_gain_over_single_gene": 0.008174551462203028,
+      "problems": [
+        "one gene matches the panel"
+      ],
+      "usable": false
+    },
+    {
+      "id": "er_status",
+      "label": "ER status (negative = positive class)",
+      "source": "immunohistochemistry assay",
+      "derived_from_expression": false,
+      "n": 780,
+      "positive_rate": 0.22948717948717948,
+      "panel12_auroc": {
+        "logistic_regression": 0.957364663955573,
+        "rbf_svm": 0.9429895819668547,
+        "random_forest": 0.9525835191744283
+      },
+      "panel12_min": 0.9429895819668547,
+      "panel12_max": 0.957364663955573,
+      "model_spread": 0.014375081988718286,
+      "best_single_gene_auroc": 0.9611215943632121,
+      "panel_gain_over_single_gene": -0.0037569304076391363,
+      "problems": [
+        "one gene matches the panel"
+      ],
+      "usable": false
+    },
+    {
+      "id": "stage_early_vs_late",
+      "label": "Pathologic stage I/II vs III/IV",
+      "source": "pathologic staging at diagnosis",
+      "derived_from_expression": false,
+      "n": 1073,
+      "positive_rate": 0.2516309412861137,
+      "panel12_auroc": {
+        "logistic_regression": 0.55727527605245,
+        "rbf_svm": 0.520388198757764,
+        "random_forest": 0.5582426098458708
+      },
+      "panel12_min": 0.520388198757764,
+      "panel12_max": 0.5582426098458708,
+      "model_spread": 0.03785441108810683,
+      "best_single_gene_auroc": 0.6032355518656889,
+      "panel_gain_over_single_gene": -0.04499294201981807,
+      "problems": [
+        "one gene matches the panel",
+        "near chance at panel size 12"
+      ],
+      "usable": false
+    }
+  ],
+  "n_usable": 1,
+  "conclusion": "No TCGA BRCA label clears all four criteria outright. PAM50 Luminal A vs B gives the widest model spread and a panel that beats any single gene, but its label is produced by an expression-based classifier, so it is a PANEL-COMPRESSION benchmark -- can 12 genes reproduce a 50-gene clinical call -- and must be described that way, never as independent discovery. Ductal vs lobular is the strongest independently-labelled alternative. ER and HER2 are near-single-gene tasks and stage is near chance at panel size 12."
+}

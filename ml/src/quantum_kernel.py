@@ -11,9 +11,11 @@ patient, and build an ordinary RBF kernel over those 36 numbers.
 
 READ THIS BEFORE CHANGING ANYTHING HERE. Each patient goes through the circuit
 exactly ONCE -- 801 circuit evaluations per fold, not one per pair. The naive
-fidelity kernel evaluates a circuit for every pair of patients, which is about
-45,000 evaluations for 300 patients instead of 300. It is roughly 400x slower,
-it is the single most common way this stage is written wrong, and it also
+fidelity kernel evaluates a circuit for every (patient, training patient) pair
+instead, and the gap is measured, not estimated: 801 evaluations vs 384,480 on
+arm A (480x) and 12,722 vs 50,888,000 on arm C (4,000x). Quote the figure with
+its arm; there is no single number. It is the most common way this stage is
+written wrong, and it also
 concentrates exponentially, which makes the kernel useless as it grows. If you
 find yourself writing a loop over pairs that calls a circuit, stop.
 

@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import Card from "@/components/Card";
 import Stat from "@/components/Stat";
+import LinkBadge from "@/components/LinkBadge";
 import { PageHead } from "@/components/Controls";
 import { useArm } from "@/lib/arm";
 import { apiUrl } from "@/lib/api";
@@ -58,6 +59,7 @@ export default function RunPage() {
         title="Run Training"
         subtitle="Start a live run and watch the pipeline move. Reduced configuration, on purpose."
       />
+      <LinkBadge n={3} />
 
       <Card title="What this does, and what it does not">
         <p className="text-sm leading-relaxed text-slate-700">

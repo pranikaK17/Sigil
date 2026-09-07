@@ -1,0 +1,128 @@
+{
+  "arm": "C",
+  "dataset": "PTB-XL ECG",
+  "generated_by": "ml/src/escalation_ladder.py",
+  "seed": 42,
+  "sealed": false,
+  "n_records": 21799,
+  "n_folds": 5,
+  "positive_class": "NORM",
+  "positive_class_is_healthy": true,
+  "orientation_note": "The stored probability is P(NORM) -- on this arm the positive class is the HEALTHY one. Accuracy and confidence are unaffected by that direction, but any sensitivity or yield read off this file must be oriented to the disease class first.",
+  "provenance": "Retrospective replay over stored held-out predictions. Nothing is fitted here, no circuit is evaluated, and no threshold is chosen: both thresholds are read from artifacts/results/abstention.json at the sealed coverage target, where they were selected on the calibration split before this analysis existed.",
+  "rule": {
+    "sealed_coverage_target": 0.9,
+    "confidence": "|2p - 1| on the calibrated probability",
+    "rung_1_to_2": "escalate when rbf_svm confidence < 0.138796",
+    "rung_2_to_3": "escalate when quantum_svm_trained confidence < 0.130760",
+    "live_only_conditions": "Two further conditions send a record to rung 3 at inference time. A WIDE FOLD SPREAD genuinely cannot be replayed -- every stored record was scored by the single fold that held it out, so only an uploaded recording has a spread. The OUT-OF-DISTRIBUTION flag CAN be replayed and is, under out_of_distribution below; measuring it is what replaced the naive 'any clipping' version of the rule. So the rung shares here exclude only the fold-spread condition, and the file reports the ladder both with and without the OOD one."
+  },
+  "rungs": [
+    {
+      "rung": 1,
+      "name": "screen",
+      "model": "rbf_svm",
+      "features": "the 12 QUBO markers",
+      "cost": "12 numbers already computed from the recording",
+      "threshold": 0.1387961356156828,
+      "sealed_sweep_row": {
+        "requested_coverage": 0.9,
+        "achieved_coverage": 0.824716730125235,
+        "coverage_gap": -0.07528326987476497,
+        "threshold": 0.1387961356156828,
+        "n_answered": 17978,
+        "n_total": 21799,
+        "accuracy": 0.7753365224162866,
+        "abstention_rate": 0.17528326987476495,
+        "auroc": 0.8311133211011557
+      },
+      "n": 17978,
+      "share": 0.824716730125235,
+      "accuracy": 0.7753365224162866,
+      "auroc": 0.8311133211011557,
+      "positive_rate": 0.4011569696295472
+    },
+    {
+      "rung": 2,
+      "name": "full model",
+      "model": "quantum_svm_trained",
+      "features": "12 markers through the 12-qubit projected kernel",
+      "cost": "one statevector simulation",
+      "threshold": 0.13075968011406253,
+      "sealed_sweep_row": {
+        "requested_coverage": 0.9,
+        "achieved_coverage": 0.8601311986788385,
+        "coverage_gap": -0.03986880132116155,
+        "threshold": 0.13075968011406253,
+        "n_answered": 18750,
+        "n_total": 21799,
+        "accuracy": 0.7670933333333333,
+        "abstention_rate": 0.13986880132116153,
+        "auroc": 0.8299091776907074
+      },
+      "n": 1022,
+      "share": 0.04688288453598789,
+      "accuracy": 0.5665362035225049,
+      "auroc": 0.5560751076260763,
+      "positive_rate": 0.46966731898238745
+    },
+    {
+      "rung": 3,
+      "name": "clinician",
+      "model": null,
+      "features": "the recording itself",
+      "cost": "a cardiologist's time",
+      "threshold": null,
+      "sealed_sweep_row": null,
+      "model_accuracy_if_it_had_answered": 0.5434083601286174,
+      "n": 2799,
+      "share": 0.128400385338777,
+      "accuracy": 0.5434083601286174,
+      "auroc": 0.5392731401046119,
+      "positive_rate": 0.4919614147909968
+    }
+  ],
+  "the_null": {
+    "question": "On the records rung 1 already resolved, what would rung 2 have said?",
+    "rung_1_accuracy": 0.7753365224162866,
+    "rung_2_accuracy_on_the_same_records": 0.7751140282567582,
+    "rung_2_classical_accuracy_on_the_same_records": 0.7810657470241407,
+    "accuracy_gain": -0.0002224941595283525,
+    "the_ladder_buys": "latency, not accuracy",
+    "statement": "On the 17,978 recordings the cheap screen resolved, the full quantum model scores 0.7751 against the screen's 0.7753. The ladder buys latency, not accuracy. That is the headline for this stage, and it is reported before anyone asks for it."
+  },
+  "out_of_distribution": {
+    "rule": "a recording is out of distribution when more of its features were clipped to the training range than for 99% of TRAINING recordings",
+    "percentile": 99,
+    "threshold_n_clipped": 19.0,
+    "fitted_on": "training rows only, never test, never the recording",
+    "test_share_flagged": 0.010183953392357448,
+    "test_share_with_any_clipping": 0.579843112069361,
+    "why_not_any_clipping": "The obvious rule -- escalate if ANY feature was clipped -- fires on 58.0% of held-out recordings, because the clip bounds are the 1st and 99th training percentiles and 121 features are checked against them. It would send most of a cohort to a cardiologist and make every fraction in this file meaningless. Measured before it was believed.",
+    "ladder_with_this_condition": {
+      "rung_1_share": 0.8147162713885958,
+      "rung_2_share": 0.046791137208128816,
+      "rung_3_share": 0.13849259140327538,
+      "note": "The condition can only move a recording UP to rung 3, never down, so these fractions bracket the live system together with the ones above."
+    }
+  },
+  "comparator_no_ladder": {
+    "description": "Skip the ladder and run rung 2 on every recording, answering all of them.",
+    "n": 21799,
+    "share": 1.0,
+    "accuracy": 0.7355842011101427,
+    "auroc": 0.8084342767247384,
+    "positive_rate": 0.4160282581769806
+  },
+  "may_claim": [
+    "the measured resolve and escalate fractions",
+    "the accuracy within each rung, always beside its fraction",
+    "that the rungs differ in compute and in clinician minutes"
+  ],
+  "may_not_claim": [
+    "cost saved, in money or in tests",
+    "lives saved, or any outcome",
+    "workload reduced -- rung 3 is a referral, not a measurement of anyone's time",
+    "anything 'earlier': early_detection.json records the lead-time result as explained_by_age"
+  ]
+}

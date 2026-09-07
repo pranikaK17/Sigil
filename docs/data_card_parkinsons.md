@@ -7,6 +7,21 @@
 **Downloaded:** 2026-09-02
 **Downloaded by:** Aadya Singh
 **File Path:** data/raw/parkinsons/pd_speech_features.csv
+**DOI:** https://doi.org/10.24432/C5MS4X
+
+**Required citation.** This dataset is CC BY 4.0, which *requires* attribution,
+and this card previously carried neither a DOI nor a citation. The UCI page
+names this paper:
+
+> Sakar, C. O., Serbes, G., Gunduz, A., Tunc, H. C., Nizam, H., Sakar, B. E.,
+> Tutuncu, M., Aydin, T., Isenkul, M. E., Apaydin, H. (2019). A comparative
+> analysis of speech signal processing algorithms for Parkinson's disease
+> classification and the use of the tunable Q-factor wavelet transform.
+> *Applied Soft Computing* 74, 255–263.
+> https://doi.org/10.1016/j.asoc.2018.10.022
+
+**Verify the DOI and the citation against the live UCI page before either
+ships** — neither has been checked yet. See `docs/REFERENCES.md`.
 
 ## Licence (verbatim)
 

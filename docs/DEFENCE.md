@@ -74,7 +74,7 @@ We use a **projected quantum kernel** instead. Each patient goes through the
 circuit **once**; we measure a set of local observables and get a short
 classical projection vector per patient (36 dimensions on arm C, of which 24
 were active on the fixed kernel). The kernel is then computed classically from
-those projections. Cost is **O(n), not O(n²)** — roughly 400x fewer circuit
+those projections. Cost is **O(n), not O(n²)** — 480x fewer circuit
 evaluations.
 
 The proof is in the artifact: `ptbxl_kernel_summary.json` records
@@ -168,8 +168,17 @@ rule fires.
 
 > "The sealed rule names one comparator. Against the full board our quantum arm
 > ranks **3 of 9**, and `pca12_rbf_svm` beats it by +0.0225 — about 7.5x the
-> sealed margin. We passed the test we pre-registered. That is not the same as
+> sealed margin. We passed the test the protocol names. That is not the same as
 > having the best model, and we are not claiming it is."
+
+**Do not say "we pre-registered" about arm C.** Only
+`commitment/protocol.yaml` predates its results, and it names `task:
+BRCA_vs_rest`, `dataset: uci_401` — arm A alone. Arms B and C were run under the
+same decision rule, but that rule was written down for them *after* their
+results existed, in `commitment_addendum/protocol_addendum_arms.yaml` (dated
+2026-09-06, hashed separately). The addendum hash proves the record has not been
+edited since; it does not prove the record predates the results, because it does
+not. See the prepared answer in section 8.
 
 `significance.py` prints that context itself; `docs/verdict.md` carries it
 under the heading "This is not a quantum-advantage result".
@@ -286,6 +295,77 @@ flattering one. Arm C's panel selection is far more stable than arm A's:
 facility, so it is never offered to people who feel well. A twelve-marker panel
 is cheap enough for population screening. The bottleneck in early detection is
 panel size and cost, not model accuracy.
+
+---
+
+## 11a. "So do you actually detect disease early?"
+
+The question the whole problem statement turns on. Answer it with both
+experiments, in this order, and never with only the first.
+
+**The positive.** "Among patients with a recorded infarction, we separate
+recent from chronic at **0.6459** across five patient-disjoint folds. And that
+is not age: the age-only control comes back at **0.4884** — chance — and the
+two groups have the same median age, 69 against 68."
+
+If pressed on the cohort: "2,182 records from 1,967 patients. We exclude the
+16,187 with no staging recorded and the 3,430 recorded `unknown`, which is 90%
+of the dataset. So the sentence is *among patients with a recorded
+infarction*, never *in the population*."
+
+If pressed on the model: "Plain logistic regression on the same twelve markers
+does better, at 0.7445. The quantum arm is at 0.6443. Same pattern as our main
+comparison — the panel is what carries the result, not the kernel."
+
+**The null, volunteered, not extracted.** "We also ran the question a clinician
+would actually ask: do we flag someone before they convert? 193 patients whose
+first ECG was called normal and who later converted, against 436 who stayed
+normal, median lead 24 days. The model scores 0.5643, which excludes chance —
+and **age alone scores 0.6754**, which is better. Fitted together, the model's
+coefficient over age is [−0.055, 0.298], which includes zero. So on our data we
+do not detect earlier than a clinician. We detect that the patient is older. We
+report it as a negative."
+
+**Why we say the null out loud:** "A model at 0.56 with an interval excluding
+chance looks like a finding. That one is worthless. It is the reason you should
+believe the first result, where the age control comes back at chance."
+
+**Do not say** either analysis was pre-registered. Neither is in
+`commitment/protocol.yaml` and neither is in `commitment_addendum/`. Both were
+designed after the main comparison ran, on a column the pipeline had never
+read. `sealed: false` is in the artifact, on `/api/early` and on the screen.
+Detail in `docs/EARLY_DETECTION.md`.
+
+---
+
+## 11b. "Is the demo just a video?"
+
+No, and there are two different answers because there are two different screens.
+
+**`/screening` reads one stored file.** Every probability in it was produced by
+the fold that held that patient out, during the measured run. Nothing is
+recomputed at view time — which is exactly why it cannot fail on stage. The
+worklist ranks by the ordering stored in that file rather than re-sorting in
+the browser, so the screen and the counts can never disagree.
+
+**`/clinic` scores a raw waveform live**, through the same feature extractor
+and the same circuit object, and `ml/tests/test_live_inference.py` replays 25
+held-out recordings from their raw bytes to within **6.35e-08** of the stored
+pipeline. `export_inference.py` refuses to write the bundle unless the cleaning
+recompute and every model refit reproduce the stored artifacts at exactly 0.0.
+
+**If asked about the demo cohort's prevalence — and you should raise it first:**
+"The 200 people on that list are drawn at 20% prevalence, not PTB-XL's own
+58%. PTB-XL is a referral population; a worklist at 58% is not a screening
+worklist and would flatter random picking. 20% is the top of the sealed
+`prevalence_sweep`, read out of `commitment/protocol.yaml` rather than chosen
+today. Re-weighting changes which patients are on the list. It does not change
+anyone's probability."
+
+**And the obvious attack, answered before it lands:** "Does the platform look
+good because it refused the hard cases? No. Rank the 31 declined patients
+anyway and it finds the same 12 — they sit near 50% and were never in the top
+20. There is a test asserting that gap stays within one."
 
 ---
 

@@ -16,7 +16,9 @@ Fourteen stages. Stages 5, 6 and 7 are quantum; everything else is ordinary Pyth
 [11] Explanation       model, patient     -> per-marker attributions
 [12] Abstention        probabilities      -> Confident / Uncertain / OOD
 [13] Evaluation        all predictions    -> metrics, intervals, verdict
-[14] Cost accounting   all runs           -> runtime and energy per model
+[14] Cost accounting   all runs           -> runtime and circuit evaluations
+[15] Export inference  cached artifacts   -> artifacts/inference/ (fitted models)
+[16] Live inference    one raw ECG        -> P(abnormal), tier, triage, drivers
 ```
 
 ## Stage detail
@@ -126,3 +128,72 @@ See `EVALUATION.md`.
 CodeCarbon wrapping each training and inference run. Reports wall-clock seconds and estimated energy per model.
 
 **Quantum kernel construction time is the dominant cost and must be included**, not excluded as pre-processing.
+
+
+### 15 — Export inference bundle
+
+`python ml/src/export_inference.py`
+
+The first stage that writes a *fitted model* to disk. Everything before it
+recomputes from cached matrices and discards the estimator.
+
+It **edits no existing script and rewrites no existing artifact**, so no
+published number can move. It recomputes what `clean_ptbxl.py` computed and
+threw away (medians, clip percentiles, mu, sd — exactly recomputable from
+`features.csv` plus the fold manifest), refits the SVMs from the persisted gram
+matrices and capped labels, and refits the pooled isotonic calibrators from the
+cached calibration-split predictions.
+
+It refuses to write unless the recomputation reproduces the stored artifacts at
+**exactly 0.0**. Run it after `calibrate.py`.
+
+Expect: five folds, each printing `clean 0.0` and `0.0` for every model.
+
+### 17 — Screening cohort export *(demo only)*
+
+`python ml/src/export_cohort.py` → `artifacts/cohort/ptbxl_screening.json`
+
+Freezes 200 held-out, patient-disjoint arm C recordings — the calibrated
+probability from the fold that held each one out, the sealed and clinical
+tiers, the answer-or-decline decision, the cardiologist's superclasses, and a
+250-point lead II trace — so `/screening` runs with the network unplugged.
+
+**Nothing is computed here that was not already measured.** The one constructed
+step is the draw: patients are sampled at the sealed 0.20 prevalence rather
+than PTB-XL's own 0.584, because a worklist at 58% prevalence is not a
+screening worklist. The prevalence is read out of `commitment/protocol.yaml`
+rather than restated, so it cannot drift from the seal. Re-weighting changes
+which patients appear and no patient's probability. Both prevalences and the
+reason are written into the artifact and rendered on the screen.
+
+### 18 — Early detection *(secondary, NOT sealed)*
+
+`python ml/src/early_detection.py` → `artifacts/results/early_detection.json`
+
+Two analyses on `infarction_stadium1`, a staging column the pipeline has never
+read — not a feature, not a label, not a fold key. Reuses the existing folds,
+cleaned matrices, 12-marker panels and each fold's stored `c`, `gamma` and
+`theta`; only the classifiers are refitted, on training rows only.
+
+A: recent vs chronic infarction, with a **mandatory `age_only` control**.
+B: does a first ECG called NORM predict later conversion — a **null**, whose
+`verdict: "explained_by_age"` exists so no surface can quote its AUROC alone.
+
+Neither is in `commitment/` or `commitment_addendum/`, and the payload,
+the route and the screen all say so. See [EARLY_DETECTION.md](EARLY_DETECTION.md).
+
+### 16 — Live inference
+
+`python ml/src/infer_ptbxl.py`
+
+Takes one raw PTB-XL `.hea`/`.dat` pair and returns a decision: P(abnormal),
+the clinical risk tier, answer-or-abstain, a triage action, and per-marker
+occlusion deltas. One statevector simulation per recording.
+
+Single-record inference is possible because `ptbxl_features.extract_features`
+computes all 120 features **within** a recording — no cohort statistic enters
+that stage. Only the later transforms need training statistics, and stage 15
+persists them.
+
+Routing is enforced, not chosen: a recording already in PTB-XL is scored by the
+one fold that held it out, because the other four trained on it.

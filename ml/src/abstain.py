@@ -52,6 +52,7 @@ ARMS = [
     ("metrics.json", "", "A", "gene expression (TCGA)"),
     ("metrics_parkinsons.json", "parkinsons_", "B", "Parkinson's voice"),
     ("metrics_ptbxl.json", "ptbxl_", "C", "PTB-XL ECG"),
+    ("metrics_brca.json", "brca_", "D", "breast cancer subtype (TCGA)"),
 ]
 
 

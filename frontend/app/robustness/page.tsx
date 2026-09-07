@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Card from "@/components/Card";
 import Stat from "@/components/Stat";
+import LinkBadge from "@/components/LinkBadge";
 import { PageHead, Select } from "@/components/Controls";
 import { Resolve } from "@/components/State";
 import { useApi } from "@/lib/useApi";
@@ -72,6 +73,7 @@ export default function RobustnessPage() {
         title="Robustness"
         subtitle="The checks that try to break the result, reported whether or not they flatter it."
       />
+      <LinkBadge n={5} />
 
       <Resolve call={robustness}>
         {(r) => {
