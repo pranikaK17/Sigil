@@ -53,12 +53,23 @@ SHOTS = 4096
 def load_sample():
     with open(need_file(PANELS_DIR / "fold_0.json", "python ml/src/qubo_select.py")) as fh:
         panel = json.load(fh)
-    cols = panel["selected_screened_idx"]
+        selected = np.asarray(panel["selected"], dtype=int)
     d = np.load(need_file(CLEAN_DIR / "fold_0" / "screened.npz", "python ml/src/screen.py"),
                 allow_pickle=True)
+
+    orig_idx = np.asarray(d["orig_idx"], dtype=int)
+    position_by_orig = {int(v): i for i, v in enumerate(orig_idx)}
+
+    missing = [int(v) for v in selected if int(v) not in position_by_orig]
+    if missing:
+        raise ValueError(
+            f"Selected features missing from screened.npz: {missing}")
+
+    cols = np.array([position_by_orig[int(v)] for v in selected], dtype=int)
     X = d["Xtr"][:, cols]
     rng = np.random.default_rng(SEED)
-    idx = np.sort(rng.choice(len(X), min(HARDWARE_ROWS, len(X)), replace=False))
+    idx = np.sort(rng.choice(len(X), min(
+        HARDWARE_ROWS, len(X)), replace=False))
     return X[idx], panel["selected_names"]
 
 
@@ -82,7 +93,8 @@ def main() -> None:
     qc, theta = build_circuit()
     ops = readout_operators()
 
-    print(f"Hardware validation: {len(X)} patients, {N_QUBITS} qubits, {SHOTS} shots.")
+    print(
+        f"Hardware validation: {len(X)} patients, {N_QUBITS} qubits, {SHOTS} shots.")
     print(f"Panel: {', '.join(names[:4])} ...")
     print("\nThis validates that the simulated circuit is the circuit that runs.")
     print("It is NOT a performance claim and cannot enter metrics.json.\n")
@@ -122,7 +134,8 @@ def main() -> None:
 
     depth_before = circuits[0].depth()
     depth_after = transpiled[0].depth()
-    print(f"  circuit depth {depth_before} -> {depth_after} after transpilation")
+    print(
+        f"  circuit depth {depth_before} -> {depth_after} after transpilation")
 
     start = time.perf_counter()
     estimator = EstimatorV2(mode=backend)
@@ -135,7 +148,8 @@ def main() -> None:
 
     print(f"  submitting {len(pubs)} circuits x {len(ops)} observables ...")
     job = estimator.run(pubs)
-    print(f"  job id {job.job_id()} -- waiting (this queues; minutes to hours)")
+    print(
+        f"  job id {job.job_id()} -- waiting (this queues; minutes to hours)")
     result = job.result()
     seconds = time.perf_counter() - start
 
@@ -176,4 +190,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
