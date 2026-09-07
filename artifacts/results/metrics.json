@@ -1,0 +1,35 @@
+{
+  "dataset_id": "uci_401",
+  "task": "BRCA_vs_rest",
+  "n_folds": 5,
+  "models": [
+    {
+      "name": "vqc",
+      "family": "quantum",
+      "feature_path": "portfolio_qubo_12",
+      "auroc": 0.7557618097139054,
+      "auroc_lo": null,
+      "auroc_hi": null,
+      "auprc": 0.6662348072718814,
+      "sensitivity": 0.5166666666666667,
+      "specificity": 0.9021956087824351,
+      "f1": 0.6150793650793651,
+      "ece": 0.10154040795100369,
+      "train_seconds": 2348.945,
+      "infer_ms": 38.0292,
+      "energy_kwh": null,
+      "n_parameters": 48,
+      "n_blocks": 2,
+      "optimiser": "SPSA, 80 steps, batch 48",
+      "n_qubits": 12,
+      "bandwidth_c": 0.2,
+      "auroc_per_fold": [
+        0.8425742574257425,
+        0.1385,
+        0.8736666666666667,
+        0.967,
+        0.9355
+      ]
+    }
+  ]
+}

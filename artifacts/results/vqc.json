@@ -1,0 +1,87 @@
+{
+  "model": "vqc",
+  "n_blocks": 2,
+  "n_qubits": 12,
+  "n_parameters": 48,
+  "optimiser": "SPSA, 80 steps, batch 48",
+  "objective": "log-loss on training rows only",
+  "readout": "<Z> on qubit 0 through sigmoid(4z)",
+  "data_reupload": true,
+  "encoding": "RY(c*x) per marker (c=BANDWIDTH), linear CZ chain, 2 blocks",
+  "train_cap_per_fold": 1200,
+  "spsa_a": 0.25,
+  "spsa_c": 0.12,
+  "bandwidth_c": 0.2,
+  "seed": 42,
+  "dataset": "uci_401 (BRCA_vs_rest)",
+  "task": "BRCA_vs_rest",
+  "pooled_auroc": 0.7557618097139054,
+  "per_fold_auroc": [
+    0.8425742574257425,
+    0.1385,
+    0.8736666666666667,
+    0.967,
+    0.9355
+  ],
+  "losses": [
+    {
+      "fold": 0,
+      "loss_first": 2.555930994451195,
+      "loss_last": 0.536446467465,
+      "loss_fell": true
+    },
+    {
+      "fold": 1,
+      "loss_first": 2.0919770028283082,
+      "loss_last": 0.8821550450511908,
+      "loss_fell": true
+    },
+    {
+      "fold": 2,
+      "loss_first": 2.37410928601948,
+      "loss_last": 0.5224755807853674,
+      "loss_fell": true
+    },
+    {
+      "fold": 3,
+      "loss_first": 3.0818764544874857,
+      "loss_last": 0.4760228319486012,
+      "loss_fell": true
+    },
+    {
+      "fold": 4,
+      "loss_first": 2.3822302135632363,
+      "loss_last": 0.48136453411077235,
+      "loss_fell": true
+    }
+  ],
+  "metrics": {
+    "name": "vqc",
+    "family": "quantum",
+    "feature_path": "portfolio_qubo_12",
+    "auroc": 0.7557618097139054,
+    "auroc_lo": null,
+    "auroc_hi": null,
+    "auprc": 0.6662348072718814,
+    "sensitivity": 0.5166666666666667,
+    "specificity": 0.9021956087824351,
+    "f1": 0.6150793650793651,
+    "ece": 0.10154040795100369,
+    "train_seconds": 2348.945,
+    "infer_ms": 38.0292,
+    "energy_kwh": null,
+    "n_parameters": 48,
+    "n_blocks": 2,
+    "optimiser": "SPSA, 80 steps, batch 48",
+    "n_qubits": 12,
+    "bandwidth_c": 0.2,
+    "auroc_per_fold": [
+      0.8425742574257425,
+      0.1385,
+      0.8736666666666667,
+      0.967,
+      0.9355
+    ]
+  },
+  "expectation": "A small VQC is not expected to beat a tuned classical model. It is reported whatever it scores."
+}
