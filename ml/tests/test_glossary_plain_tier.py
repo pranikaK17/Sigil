@@ -32,6 +32,24 @@ SHARED_PHRASES = {
     "npv": ["really are clear", "wrongly reassured"],
     "coverage": ["confident wrong answer is worse than no answer"],
     "prevalence": ["actually have something"],
+    "shared_failure": ["wrong about the same patient",
+                       "worth about one marker"],
+}
+
+# The plain tier's sentences that carry no number. They were rehearsed in the
+# glossary long before any screen could render them, which is the drift this
+# file exists to catch -- a presenter saying a sentence the demo behind them
+# does not. Plain.tsx now exports these as SAYINGS.
+SAYING_PHRASES = {
+    "abstention": ["too close to the fence to call it"],
+    "shared_failure": ["worth about one marker"],
+    "portfolio_selection": ["not the twelve best",
+                            "don't fail on the same day"],
+    "projected_quantum_kernel": ["once per patient",
+                                 "instead of once per pair"],
+    "sealed_protocol": ["locked it with a hash"],
+    "null_result": ["came back showing no effect"],
+    "held_out": ["hidden from the model that scores them"],
 }
 
 
@@ -73,6 +91,31 @@ def test_the_screen_and_the_glossary_say_the_same_thing(kind, texts):
             f"{kind}, but the screen still does.")
 
 
+@pytest.mark.parametrize("saying", sorted(SAYING_PHRASES))
+def test_the_numberless_sentences_also_match(saying, texts):
+    glossary, plain = texts
+    for phrase in SAYING_PHRASES[saying]:
+        assert phrase in plain, (
+            f"Plain.tsx's SAYINGS no longer says '{phrase}' for {saying}.")
+        assert phrase in glossary, (
+            f"docs/GLOSSARY.md's plain tier no longer says '{phrase}' for "
+            f"{saying}, but the screen still does.")
+
+
+def test_every_saying_on_screen_has_a_glossary_row():
+    """A sentence a screen can render but nobody rehearsed is a sentence that
+    will be contradicted live."""
+    if not PLAIN.exists():
+        pytest.skip("frontend/ not present")
+    union = re.search(r"export type Saying =([^;]+);", PLAIN.read_text())
+    assert union, "Plain.tsx no longer declares the Saying union"
+    rendered = set(re.findall(r'"([a-z_]+)"', union.group(1)))
+    assert rendered == set(SAYING_PHRASES), (
+        f"Plain.tsx offers {sorted(rendered)} but this test covers "
+        f"{sorted(SAYING_PHRASES)}. Add the new sentence to "
+        f"docs/GLOSSARY.md's plain tier and to SAYING_PHRASES here.")
+
+
 def test_every_metric_plain_renders_has_a_glossary_row():
     """A metric on screen with no rehearsed sentence is a metric someone will
     have to explain from memory, under questioning."""
@@ -80,7 +123,7 @@ def test_every_metric_plain_renders_has_a_glossary_row():
         pytest.skip("frontend/ not present")
     kinds = re.search(r"type Kind =([^;]+);", PLAIN.read_text())
     assert kinds, "Plain.tsx no longer declares a Kind union"
-    rendered = set(re.findall(r'"([a-z]+)"', kinds.group(1)))
+    rendered = set(re.findall(r'"([a-z_]+)"', kinds.group(1)))
     assert rendered == set(SHARED_PHRASES), (
         f"Plain.tsx renders {sorted(rendered)} but this test covers "
         f"{sorted(SHARED_PHRASES)}. Add the new metric to docs/GLOSSARY.md's "

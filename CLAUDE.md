@@ -4,7 +4,7 @@ Context for Claude Code working in this repository. Read this first, then the fi
 
 ## What this project is
 
-**Egreen Quanta** — a hybrid quantum-classical machine learning platform for early disease detection. Built for Smart India Hackathon 2026, problem **SIH26139**, MedTech/BioTech/HealthTech theme.
+**Sigil** — a hybrid quantum-classical machine learning platform for early disease detection. Built for Smart India Hackathon 2026, problem **SIH26139**, MedTech/BioTech/HealthTech theme.
 
 The system takes a biomedical dataset with thousands of measurements per patient, reduces it to a panel of 12 markers using quantum optimisation, classifies patients using a quantum kernel, explains predictions, abstains when uncertain, and benchmarks honestly against classical baselines under a cryptographically pre-committed protocol.
 
@@ -152,7 +152,7 @@ new `ARM_CAVEATS` prints the circularity directly above arm D's numbers in
 `test_tier_orientation.py`'s arm D parameterisations; both seals verify.
 
 **The teammate notebook is current, and it had four committed defects.**
-`notebooks/egreen_quanta.ipynb` ships with its outputs stored, so it is a
+`notebooks/sigil.ipynb` ships with its outputs stored, so it is a
 stale-artifact surface like any other — and it was the only claims surface the
 scan did not cover. `test_claims_consistency.py` now scans `.ipynb` too, which
 immediately surfaced eight live retired claims. The worst defect: **Section 9,

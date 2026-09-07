@@ -1,4 +1,4 @@
-# Egreen Quanta
+# Sigil
 
 Hybrid quantum-classical machine learning platform for early disease detection.
 Smart India Hackathon 2026 · Problem SIH26139 · MedTech/BioTech/HealthTech.

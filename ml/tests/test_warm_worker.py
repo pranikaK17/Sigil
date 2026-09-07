@@ -50,7 +50,15 @@ def ecg_ids(live):
 
 
 def _cold(live, ecg_id):
-    """Run the original one-interpreter-per-request path, bypassing the worker."""
+    """Run the original one-interpreter-per-request path, bypassing the worker.
+
+    This bypasses `live._run`, which is where the warm path also picks up the
+    plain-language layer (backend/app/plain.py). In production BOTH paths go
+    through `_run` -- cold is the fallback branch inside it -- so this helper
+    re-applies that step. Leaving it out would compare a raw inference payload
+    against a served one and report the difference as a warm/cold disagreement,
+    which is a bug in the comparison, not in the worker.
+    """
     job = live.LIVE_DIR / uuid.uuid4().hex
     job.mkdir(parents=True, exist_ok=True)
     with open(job / "request.json", "w") as fh:
@@ -59,7 +67,8 @@ def _cold(live, ecg_id):
     response = job / "response.json"
     assert response.exists(), f"cold path produced no response: {detail}"
     with open(response) as fh:
-        return json.load(fh)
+        payload = json.load(fh)
+    return live.plain.annotate(payload)
 
 
 def _comparable(payload):

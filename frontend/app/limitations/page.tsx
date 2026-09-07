@@ -36,7 +36,7 @@ export default function LimitationsPage() {
       />
       <LinkBadge n={5} />
 
-      <Card title="Egreen Quanta is a research prototype">
+      <Card title="Sigil is a research prototype">
         <p className="text-sm leading-relaxed text-slate-700">
           It is a platform for designing biomarker panels and measuring them honestly. It
           is <strong>not a diagnostic device</strong> and has not been clinically

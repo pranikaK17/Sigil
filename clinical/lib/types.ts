@@ -38,11 +38,46 @@ export type Conditions = {
   simulator_disclosure: string;
 };
 
+/**
+ * The plain-language description of one marker, welded on by
+ * backend/app/plain.py. It says what the number MEASURES; it never says what
+ * the number means clinically, because no artifact in this project measures
+ * that mapping. `known: false` means the backend did not recognise the code
+ * and returned it unchanged rather than guessing.
+ */
+export type MarkerPlain = {
+  code: string;
+  known: boolean;
+  plain_name: string;
+  measures: string | null;
+  lead: string | null;
+  lead_group: "limb" | "chest" | null;
+  lead_group_note?: string;
+  lead_site: string | null;
+  statistic: string | null;
+};
+
 export type MarkerRow = {
   marker: string;
   z: number;
   train_percentile: number;
   occlusion_delta_p_abnormal: number;
+  plain?: MarkerPlain;
+};
+
+/**
+ * Layer 1: the sentence a non-technical reader reads first. Derived by the
+ * backend from `decision` and `clinical_tier` only. It sits BESIDE
+ * `p_abnormal`, never instead of it -- hiding the number is how the sealed
+ * and clinical tiers stopped being reconcilable with calibration.json.
+ */
+export type Headline = {
+  key: "abstain" | "high_concern" | "indeterminate" | "low_concern";
+  verdict: string;
+  because: string;
+  next: string;
+  caveat: string;
+  number_shown_beside_it: string;
 };
 
 export type Escalation = {
@@ -104,6 +139,9 @@ export type Workup = {
   disclaimer: string;
   conditions?: Conditions;
   markers?: MarkerRow[];
+  markers_note?: string;
+  occlusion_note?: string;
+  headline?: Headline;
   fold_spread?: {
     min: number;
     max: number;
@@ -113,6 +151,29 @@ export type Workup = {
   timings_ms?: Record<string, number>;
   timings_note?: string;
   escalation?: Escalation;
+  model_comparison?: {
+    rows: {
+      name: string;
+      family: "quantum" | "classical";
+      is_this_model: boolean;
+      p_abnormal: number | null;
+      auroc: number | null;
+    }[];
+    best_auroc_model: string | null;
+    note: string;
+  };
+  condition_next_steps?: {
+    groups: {
+      group: string;
+      p_present: number | null;
+      auroc: number | null;
+      auroc_lo: number | null;
+      auroc_hi: number | null;
+      sealed: boolean;
+      means: string | null;
+    }[];
+    caveat: string;
+  } | null;
   intake_echo?: IntakeEcho;
   elapsed_ms?: number;
   path?: "warm" | "cold";
@@ -126,9 +187,249 @@ export type Workup = {
   };
 };
 
+/**
+ * The served vocabulary: /api/clinical/vocabulary. Layman explanations, the
+ * classical/quantum split, and what a result does and does not mean.
+ *
+ * None of this copy may be written into clinical/ directly. It is served so
+ * both apps say the same thing, and so ml/tests/test_clinical_app.py's scan
+ * for unsupported claims checks it once at its source.
+ */
+export type ExplainEntry = {
+  term: string;
+  layman: string;
+  /** The misreading, named. Usually the reader's first guess. */
+  never: string | null;
+};
+
+export type PipelineStage = {
+  n: number;
+  kind: "classical" | "quantum";
+  name: string;
+  what: string;
+  why_quantum?: string;
+};
+
+export type Pipeline = {
+  note: string;
+  stages: PipelineStage[];
+  verdict: string;
+  hardware: string;
+};
+
+export type ScreeningMeaning = {
+  heading: string;
+  what_it_is: string;
+  what_it_is_not: string;
+  where_the_argument_lives: string;
+  honest_summary: string;
+};
+
+export type Vocabulary = {
+  ready: true;
+  explain: Record<string, ExplainEntry>;
+  pipeline: Pipeline;
+  screening_meaning: ScreeningMeaning;
+  markers_note: string;
+  occlusion_note: string;
+  disclaimer: string;
+};
+
+/* ---------------------------------------------------------------------------
+ * The replay arms (A gene expression, B Parkinson's voice).
+ *
+ * These REPLAY stored predictions. artifacts/inference/ holds a fitted bundle
+ * for arm C only, so neither of these can score raw new input, and every
+ * payload carries `replay_note` saying so. Arm A additionally carries
+ * `saturated: true` -- it has no healthy controls and every model reaches
+ * AUROC 1.000, so it is a control, not a screening result.
+ * ------------------------------------------------------------------------- */
+
+export type ReplayOverview = {
+  ready: true;
+  arm: string;
+  route: string;
+  title: string;
+  label: string;
+  task: string;
+  saturated: boolean;
+  orientation: { positive_class: string; probability_means: string };
+  narrative: Record<string, string>;
+  /** How this arm's answer must be worded. Arm A calls a class, not a risk. */
+  wording: ReplayWording;
+  headline: {
+    best_model: string | null;
+    best_auroc: number | null;
+    quantum_model: string | null;
+    quantum_auroc: number | null;
+    dummy_auroc: number | null;
+    n_models: number;
+    panel_size: number | null;
+  };
+  replay_note: string;
+};
+
+/**
+ * The one place an arm says what its probability means in words.
+ *
+ * Arm B's number is a chance of having Parkinson's. Arm A's is how strongly a
+ * sample matches the breast-tissue group -- every sample there is already a
+ * tumour, so wording it as a risk would be false. The backend ships the
+ * wording so a screen cannot invent its own.
+ */
+export type ReplayWording = {
+  kind: "risk_score" | "class_call";
+  positive_name: string;
+  negative_name: string;
+  question: string;
+  probability_label: string;
+  not_a_risk_score: string | null;
+};
+
+export type ReplaySubjects = {
+  ready: true;
+  arm: string;
+  model: string;
+  n_total: number;
+  subjects: { index: number; subject_id: string; held_out_fold: number }[];
+  note: string;
+};
+
+export type ReplaySubject = {
+  ready: true;
+  arm: string;
+  saturated: boolean;
+  model: string;
+  index: number;
+  subject_id: string;
+  held_out_fold: number;
+  /** The recorded answer. Shown because this replays a scored test set. */
+  true_label: number;
+  true_label_name: string;
+  p_disease: number;
+  p_positive_class: number;
+  sealed_tier: "low" | "medium" | "high";
+  clinical_tier: "low_concern" | "indeterminate" | "high_concern";
+  tier_cuts: { low: number; high: number };
+  confidence: number;
+  abstain_threshold: number | null;
+  coverage_target: number | null;
+  decision: "answer" | "abstain";
+  model_comparison: {
+    rows: {
+      name: string;
+      family: "quantum" | "classical";
+      is_this_model: boolean;
+      p_disease: number;
+      auroc: number | null;
+    }[];
+    best_auroc_model: string | null;
+  };
+  wording: ReplayWording;
+  replay_note: string;
+  saturation_note: string | null;
+};
+
+/** /api/replay/pipeline — the stages this arm ran, with measured numbers. */
+export type ReplayPipeline = {
+  ready: true;
+  arm: string;
+  label: string;
+  stages: {
+    n: number;
+    kind: "classical" | "quantum";
+    name: string;
+    what: string | null;
+    why_quantum?: string;
+    stat: string | null;
+    stat_label: string | null;
+    detail?: string | null;
+    source: string;
+  }[];
+  n_quantum: number;
+  n_total: number;
+  note: string;
+  /** These are scoring-run figures, not this-request figures. Say so. */
+  measured_when: string;
+  hardware: string;
+};
+
+/** /api/replay/input — the twelve values this subject's model actually read. */
+export type ReplayInput = {
+  ready: true;
+  arm: string;
+  index: number;
+  subject_id: string;
+  held_out_fold: number;
+  n_screened: number;
+  n_input: number;
+  markers: {
+    marker: string;
+    value: number;
+    train_percentile: number;
+    train_median: number;
+    measures: string | null;
+    known: boolean;
+  }[];
+  note: string;
+  /** False on arms whose answer is a class call rather than a risk score. */
+  is_risk_score: boolean;
+  scale_note: string;
+};
+
+export type ReplayPanel = {
+  ready: true;
+  arm: string;
+  label: string;
+  panel_size: number;
+  n_candidates_screened: number;
+  n_features_total: number | null;
+  seed: number;
+  stability_seeds: number;
+  cross_fold_overlap: [number, number];
+  shared_failure: {
+    ours: [number, number];
+    naive_top12: [number, number];
+    ratio: number | null;
+  };
+  folds: {
+    fold: number;
+    selected: string[];
+    stability_median: number;
+    mean_pairwise_overlap: number;
+    naive_top12_mean_overlap: number;
+    refined_objective: number;
+    greedy_reference_objective: number;
+  }[];
+  what_shared_failure_means: string;
+  why_it_matters: string;
+  honest_caveat: string;
+};
+
 export type Refused = { ready: false; refused?: string; needs?: string };
 
 export type WorkupResponse = Workup | Refused;
+
+/** /api/quantum/{fold} — the kernel diagnostics from the sealed scoring pass. */
+export type Quantum = {
+  ready: true;
+  arm: string;
+  fold: number;
+  fold_stats: Record<string, number | string> | null;
+  kernel_preview: number[][] | null;
+};
+
+export type Waveform = {
+  ready: true;
+  ecg_id: number;
+  fs: number;
+  n_samples: number;
+  leads: string[];
+  units: string;
+  /** lead-major: traces[i] belongs to leads[i]. */
+  traces: number[][];
+  note: string;
+};
 
 export type LiveRecords = {
   ready: true;
@@ -143,6 +444,9 @@ export type StageEvent =
   | {
       event: "stage";
       stage: string;
+      /** "classical" | "quantum", matching the pipeline card. Absent on the
+       *  upload path, which rebuilds stages from timings alone. */
+      kind?: "classical" | "quantum";
       title: string;
       detail: string;
       ms: number;

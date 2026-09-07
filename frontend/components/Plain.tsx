@@ -13,7 +13,14 @@
  * has not passed in, and it never rounds a number up.
  */
 
-type Kind = "auroc" | "ece" | "ppv" | "npv" | "coverage" | "prevalence";
+type Kind =
+  | "auroc"
+  | "ece"
+  | "ppv"
+  | "npv"
+  | "coverage"
+  | "prevalence"
+  | "shared_failure";
 
 const SAY: Record<Kind, { label: string; say: (v: number, pair?: [string, string]) => string }> = {
   auroc: {
@@ -57,7 +64,67 @@ const SAY: Record<Kind, { label: string; say: (v: number, pair?: [string, string
       `${Math.round(v * 100)} in 100 of the people in front of us actually ` +
       `have something. Everything else on this page depends on it.`,
   },
+  // The flagship number (link 2) had no plain tile until now, which meant the
+  // one claim the whole pitch rests on was the one a non-specialist could not
+  // read off the screen.
+  shared_failure: {
+    label: "Shared failure",
+    say: (v) =>
+      `In ${Math.round(v * 100)} patients in 100 the whole panel is wrong ` +
+      `about the same patient at once. Twelve markers that fail together are ` +
+      `worth about one marker.`,
+  },
 };
+
+/**
+ * The plain tier's sentences that are not attached to a number.
+ *
+ * These are rehearsed in docs/GLOSSARY.md exactly like the metrics above, and
+ * until now they lived only in that document — so six people said them out
+ * loud while the screens behind them said nothing. Rendering them from the
+ * same source is what keeps the presenter and the demo agreeing.
+ */
+export type Saying =
+  | "abstention"
+  | "shared_failure"
+  | "portfolio_selection"
+  | "projected_quantum_kernel"
+  | "sealed_protocol"
+  | "null_result"
+  | "held_out";
+
+export const SAYINGS: Record<Saying, string> = {
+  abstention:
+    "The model sits too close to the fence to call it, so it says so instead " +
+    "of guessing.",
+  shared_failure:
+    "How often the whole panel is wrong about the same patient. Twelve " +
+    "markers that fail together are worth about one marker.",
+  portfolio_selection:
+    "We pick markers the way you'd build an investment portfolio: not the " +
+    "twelve best, the twelve that don't fail on the same day.",
+  projected_quantum_kernel:
+    "We run the circuit once per patient and compare the results, instead of " +
+    "once per pair of patients. Same comparison, thousands of times less work.",
+  sealed_protocol:
+    "We wrote down what would count as success, locked it with a hash, and " +
+    "published the hash before running anything.",
+  null_result:
+    "We ran the experiment, it came back showing no effect, and we are " +
+    "telling you.",
+  held_out:
+    "This patient was hidden from the model that scores them. Four of the " +
+    "five models trained on them; the fifth, the one we use, never saw them.",
+};
+
+/** One rehearsed sentence, rendered where a screen needs to say it. */
+export function Say({ of }: { of: Saying }) {
+  return (
+    <p className="rounded-md bg-slate-100 p-3 text-sm leading-relaxed text-slate-700">
+      {SAYINGS[of]}
+    </p>
+  );
+}
 
 export default function Plain({
   kind,

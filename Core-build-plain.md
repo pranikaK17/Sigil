@@ -1,8 +1,8 @@
-# Egreen Quanta — Daily Build Plan
+# Sigil — Daily Build Plan
 
 ## Page 1
 
-Egreen Quanta — Daily Build Plan
+Sigil — Daily Build Plan
 SIH26139 · Six parallel tasks per day · One technical lead, five rotating members
 How this plan works
 One lead, five members. The lead owns the repository, all integration, all refinement, and writes the scaffold for the next day's work. Members do not need to understand the whole system — they run what the lead

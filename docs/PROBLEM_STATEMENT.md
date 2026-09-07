@@ -1,6 +1,6 @@
 # Problem Statement — SIH26139
 
-**Organisation:** Egreen Quanta · **Theme:** MedTech/BioTech/HealthTech · **Category:** Software
+**Organisation:** Sigil · **Theme:** MedTech/BioTech/HealthTech · **Category:** Software
 
 ## Background (verbatim)
 

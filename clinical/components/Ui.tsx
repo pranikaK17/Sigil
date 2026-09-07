@@ -53,14 +53,28 @@ export function Card({
   );
 }
 
-/** The line that is on screen at all times, without scrolling. */
+/**
+ * The standing disclaimer, as a quiet chip rather than a yellow banner.
+ *
+ * The amber bar across the top of every screen was removed on request: it
+ * shouted, and it was the first thing anyone saw. What it said still has to be
+ * somewhere -- this puts a probability next to a patient, and a screen that
+ * does that with no disclaimer anywhere is not a trade this project should
+ * make. So the words survive at full length in the tooltip, and the trigger is
+ * a grey chip in the header instead of a band of colour.
+ */
 export function Disclaimer() {
   return (
-    <div className="border-b border-amber/20 bg-amber-soft px-5 py-2 text-[13px] text-amber">
-      <strong className="font-semibold">Research prototype — not a diagnostic device.</strong>{" "}
-      Nothing here is a diagnosis, and nothing here is a claim of detecting
-      anything sooner than a clinician would.
-    </div>
+    <span
+      title={
+        "Research prototype — not a diagnostic device. Nothing here is a " +
+        "diagnosis, and nothing here is a claim of detecting anything sooner " +
+        "than a clinician would."
+      }
+      className="cursor-help rounded border border-rule px-1.5 py-0.5 text-[11px] font-medium text-muted"
+    >
+      Research prototype
+    </span>
   );
 }
 
@@ -70,7 +84,8 @@ export function Stat({
   value,
   hint,
 }: {
-  label: string;
+  // ReactNode, not string: the label carries an (i) trigger beside it.
+  label: ReactNode;
   value: ReactNode;
   hint?: string;
 }) {

@@ -5,20 +5,43 @@
  *
  * NO SERVER-SIDE SESSION AND NO DATABASE. The workup is deterministic, so this
  * page re-runs it for a known ecg_id rather than storing what the workspace
- * computed. An upload cannot be reproduced from a URL and the workspace says
- * so instead of offering a link that would return a different patient.
+ * computed. An upload cannot be reproduced from a URL.
  *
- * The "Basis and limitations" block at the bottom is NOT collapsible and is
- * not behind a link. This page is the artifact that leaves the building.
+ * SAVE TO DEVICE. The "Save" button writes the report to this browser's
+ * localStorage -- per-device, never sent anywhere, and the only place anything
+ * is stored. A short list of what has been saved sits at the bottom. Wrapped
+ * in try/catch: a private window or blocked storage just hides the feature.
+ *
+ * The methods-and-limits block at the bottom is not collapsible. This page is
+ * the artifact that leaves the building, and the one place the lead-time null
+ * still ships in full.
  */
 
-import { use, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Printer } from "lucide-react";
+import { Check, Printer, Save } from "lucide-react";
 
 import { apiUrl } from "@/lib/api";
 import type { Workup, WorkupResponse } from "@/lib/types";
-import { Chip, num, pct } from "@/components/Ui";
+import { num, pct } from "@/components/Ui";
+
+const STORE_KEY = "sigil.reports";
+
+type Saved = {
+  id: string;
+  savedAt: string;
+  p_abnormal: number;
+  clinical_tier: string;
+  decision: string;
+};
+
+function readSaved(): Saved[] {
+  try {
+    return JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
 
 export default function Report({
   params,
@@ -27,6 +50,8 @@ export default function Report({
 }) {
   const { id } = use(params);
   const [result, setResult] = useState<WorkupResponse | null>(null);
+  const [saved, setSaved] = useState<Saved[]>([]);
+  const [justSaved, setJustSaved] = useState(false);
 
   useEffect(() => {
     fetch(apiUrl("/clinical/workup", { ecg_id: id }), { method: "POST" })
@@ -35,14 +60,37 @@ export default function Report({
       .catch(() =>
         setResult({ ready: false, refused: "could not reach the API" }),
       );
+    setSaved(readSaved());
   }, [id]);
+
+  const save = useCallback(() => {
+    if (!result?.ready) return;
+    const w = result as Workup;
+    try {
+      const entry: Saved = {
+        id,
+        savedAt: new Date().toISOString(),
+        p_abnormal: w.p_abnormal,
+        clinical_tier: w.clinical_tier,
+        decision: w.decision,
+      };
+      localStorage.setItem(`${STORE_KEY}.${id}`, JSON.stringify(w));
+      const next = [entry, ...readSaved().filter((s) => s.id !== id)].slice(0, 20);
+      localStorage.setItem(STORE_KEY, JSON.stringify(next));
+      setSaved(next);
+      setJustSaved(true);
+      setTimeout(() => setJustSaved(false), 2000);
+    } catch {
+      /* storage blocked -- the button just does nothing */
+    }
+  }, [id, result]);
 
   if (!result) {
     return <div className="p-8 text-[13px] text-muted">Reproducing the workup…</div>;
   }
   if (!result.ready) {
     return (
-      <div className="mx-auto max-w-[760px] p-8">
+      <div className="mx-auto max-w-[720px] p-8">
         <h1 className="text-lg font-semibold text-ink">
           This report cannot be produced.
         </h1>
@@ -57,180 +105,186 @@ export default function Report({
   }
 
   const w = result as Workup;
+  const groups = (w.conditions?.rows ?? []).filter((r) => r.condition !== "NORM");
   const norm = w.conditions?.rows.find((r) => r.condition === "NORM");
+  const compare = w.model_comparison;
+  const best = compare?.rows.find((r) => r.name === compare.best_auroc_model);
+  const quantum = compare?.rows.find((r) => r.family === "quantum");
 
   return (
-    <div className="mx-auto max-w-[760px] px-6 py-8">
+    <div className="mx-auto max-w-[720px] px-6 py-8">
       <div className="no-print mb-6 flex items-center justify-between">
         <Link href="/" className="text-[13px] text-teal underline">
           ← Back to the workup
         </Link>
-        <button
-          onClick={() => window.print()}
-          className="inline-flex items-center gap-1.5 rounded border border-rule px-3 py-1 text-[13px] text-muted hover:border-teal hover:text-teal"
-        >
-          <Printer className="h-4 w-4" /> Print
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={save}
+            className="inline-flex items-center gap-1.5 rounded border border-rule px-3 py-1 text-[13px] text-muted hover:border-teal hover:text-teal"
+          >
+            {justSaved ? (
+              <>
+                <Check className="h-4 w-4 text-teal" /> Saved
+              </>
+            ) : (
+              <>
+                <Save className="h-4 w-4" /> Save to this device
+              </>
+            )}
+          </button>
+          <button
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 rounded border border-rule px-3 py-1 text-[13px] text-muted hover:border-teal hover:text-teal"
+          >
+            <Printer className="h-4 w-4" /> Print
+          </button>
+        </div>
       </div>
 
       <header className="border-b-2 border-ink pb-3">
         <div className="text-lg font-semibold text-ink">
-          Egreen Quanta — ECG workup report
+          Sigil — ECG workup report
         </div>
         <div className="num mt-1 text-[13px] text-muted">
-          Recording {id} · arm C (PTB-XL) · model {w.model} · scored by fold{" "}
-          {w.routing.folds_used.join(", ")}
+          Recording {id} · PTB-XL · {w.model} · fold{" "}
+          {w.routing.folds_used.join(", ")} · {new Date().toLocaleDateString()}
         </div>
-        <div className="mt-2 rounded bg-amber-soft px-3 py-1.5 text-[12px] font-medium text-amber">
-          Research prototype. Not a medical device, not a diagnosis, and not a
-          claim of detecting anything sooner than a clinician would.
+        <div className="mt-2 text-[12px] text-muted">
+          Research prototype. Not a medical device and not a diagnosis.
         </div>
       </header>
 
-      {/* Intake */}
+      {/* Patient */}
       <section className="mt-5">
-        <h2 className="text-[13px] font-semibold uppercase tracking-wide text-muted">
+        <h2 className="text-[12px] font-semibold uppercase tracking-wide text-muted">
           Patient
         </h2>
-        <table className="num mt-2 w-full text-[13px]">
-          <tbody>
-            {(w.intake_echo?.fields ?? []).map((f) => (
-              <tr key={f.field} className="border-b border-rule">
-                <td className="py-1 text-muted">{f.field}</td>
-                <td className="py-1 text-ink">{f.value ?? "—"}</td>
-                <td className="py-1 text-right">
-                  <Chip>recorded · not scored</Chip>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="mt-2 text-[12px] text-muted">{w.intake_echo?.statement}</p>
+        <div className="num mt-1 text-[13px] text-ink">
+          {(w.intake_echo?.fields ?? [])
+            .map((f) => `${f.field} ${f.value ?? "—"}`)
+            .join("  ·  ")}
+        </div>
+        <p className="mt-1 text-[11px] text-faint">
+          Recorded for context. The model reads the waveform only.
+        </p>
       </section>
 
-      {/* Findings */}
-      <section className="mt-6">
-        <h2 className="text-[13px] font-semibold uppercase tracking-wide text-muted">
-          Findings
+      {/* Impression */}
+      <section className="mt-5">
+        <h2 className="text-[12px] font-semibold uppercase tracking-wide text-muted">
+          Impression
         </h2>
-        <div className="num mt-2 text-[15px] text-ink">
-          P(abnormal) <strong>{pct(w.p_abnormal)}</strong> · clinical reading{" "}
-          <strong>{w.clinical_tier.replace("_", " ")}</strong> · decision{" "}
-          <strong>{w.decision}</strong>
+        <div className="num mt-1 text-[15px] text-ink">
+          Abnormal probability <strong>{pct(w.p_abnormal)}</strong> ·{" "}
+          <strong>{w.clinical_tier.replace("_", " ")}</strong> · model{" "}
+          <strong>{w.decision === "abstain" ? "declined" : "answered"}</strong>
         </div>
-        <p className="mt-1 text-[12px] text-muted">
-          The raw model output is P(normal) = {num(w.p_norm)}; on this arm the
-          positive class is NORM, the healthy class. The sealed tier{" "}
-          &lsquo;{w.sealed_tier}&rsquo; is a cut on P(normal) and is reported
-          alongside the clinical reading rather than in place of it.
-        </p>
+        {norm ? (
+          <p className="mt-1 text-[12px] text-muted">
+            P(normal) = {num(norm.p_present)} on the sealed task (AUROC{" "}
+            {num(norm.auroc)} [{num(norm.auroc_lo)}, {num(norm.auroc_hi)}]).
+          </p>
+        ) : null}
+      </section>
 
-        <table className="num mt-3 w-full text-[13px]">
+      {/* Diagnostic groups */}
+      <section className="mt-5">
+        <h2 className="text-[12px] font-semibold uppercase tracking-wide text-muted">
+          Diagnostic groups — ranked, independent
+        </h2>
+        <table className="num mt-2 w-full text-[13px]">
           <thead>
             <tr className="border-b border-ink text-left text-muted">
-              <th className="py-1 font-medium">Condition</th>
+              <th className="py-1 font-medium">Group</th>
               <th className="py-1 font-medium">P(present)</th>
               <th className="py-1 font-medium">AUROC [95% CI]</th>
-              <th className="py-1 font-medium">Basis</th>
             </tr>
           </thead>
           <tbody>
-            {(w.conditions?.rows ?? []).map((r) => (
-              <tr key={r.condition} className="border-b border-rule">
-                <td className="py-1 text-ink">
-                  {r.condition}
-                  {r.condition === "NORM" ? (
-                    <span className="ml-1 text-[11px] text-muted">
-                      (high = reassuring)
-                    </span>
-                  ) : null}
-                </td>
-                <td className="py-1">{pct(r.p_present)}</td>
-                <td className="py-1">
-                  {num(r.auroc)} [{num(r.auroc_lo)}, {num(r.auroc_hi)}]
-                </td>
-                <td className="py-1 text-[12px]">
-                  {r.sealed ? "sealed task" : "not sealed"}
-                  {r.weakest_head ? " · weakest head" : ""}
-                </td>
-              </tr>
-            ))}
+            {[...groups]
+              .sort((a, b) => (b.p_present ?? 0) - (a.p_present ?? 0))
+              .map((r) => (
+                <tr key={r.condition} className="border-b border-rule">
+                  <td className="py-1 text-ink">{r.condition}</td>
+                  <td className="py-1">{pct(r.p_present)}</td>
+                  <td className="py-1">
+                    {num(r.auroc)} [{num(r.auroc_lo)}, {num(r.auroc_hi)}]
+                  </td>
+                </tr>
+              ))}
           </tbody>
         </table>
-        <p className="mt-2 text-[12px] text-muted">
-          {w.conditions?.reporting_rule}
+        <p className="mt-1 text-[11px] text-faint">
+          Broad families of ECG finding, scored separately. They do not sum to
+          100 and none is a diagnosis.
         </p>
       </section>
 
-      {/* Next step */}
+      {/* Disposition */}
       {w.escalation ? (
-        <section className="mt-6">
-          <h2 className="text-[13px] font-semibold uppercase tracking-wide text-muted">
-            Next step
+        <section className="mt-5">
+          <h2 className="text-[12px] font-semibold uppercase tracking-wide text-muted">
+            Disposition
           </h2>
-          <p className="mt-2 text-[13px] text-ink">
-            Resolved at rung {w.escalation.rung_reached} (
-            {w.escalation.rung_name}). {w.escalation.why}
-          </p>
-          <p className="mt-2 text-[12px] text-muted">
-            {w.escalation.the_null.statement}
+          <p className="mt-1 text-[13px] text-ink">
+            Resolved at rung {w.escalation.rung_reached} —{" "}
+            {w.escalation.rung_name}. {w.escalation.why}
           </p>
         </section>
       ) : null}
 
-      {/* The block that does not collapse */}
-      <section className="mt-8 border-t-2 border-ink pt-4">
-        <h2 className="text-[13px] font-semibold uppercase tracking-wide text-ink">
-          Basis and limitations
+      {/* Methods and limits — not collapsible */}
+      <section className="mt-7 border-t-2 border-ink pt-3">
+        <h2 className="text-[12px] font-semibold uppercase tracking-wide text-ink">
+          Methods and limitations
         </h2>
-        <ul className="mt-2 space-y-1.5 text-[12px] leading-relaxed text-muted">
-          <li>
-            <strong className="text-ink">What was measured.</strong> 120
-            features from a single 10-second, 12-lead, 100 Hz recording, reduced
-            to a 12-marker panel chosen by QUBO on training folds only, then
-            scored through a 12-qubit projected quantum kernel —{" "}
-            {w.conditions?.circuit_evaluations ?? 1} statevector simulation.
-          </li>
-          <li>
-            <strong className="text-ink">Simulated, not quantum hardware.</strong>{" "}
-            {w.conditions?.simulator_disclosure ??
-              "Simulated exactly with qiskit.quantum_info.Statevector. Not run on quantum hardware."}
-          </li>
-          <li>
-            <strong className="text-ink">One head is sealed; four are not.</strong>{" "}
-            NORM is the task named in <code>commitment/protocol.yaml</code>. MI,
-            STTC, CD and HYP are a secondary analysis in no pre-registration and
-            no addendum.
-          </li>
-          <li>
-            <strong className="text-ink">A classical model does better.</strong>{" "}
-            <code>pca12_rbf_svm</code> reaches 0.8314 against the quantum arm&apos;s
-            0.8089 on the sealed task, and beats it on all five conditions. This
-            is not a quantum-advantage result and is not reported as one.
-          </li>
-          <li>
-            <strong className="text-ink">
-              The probabilities are independent.
-            </strong>{" "}
-            They do not sum to 1. A large minority of PTB-XL recordings carry
-            more than one diagnostic superclass.
-          </li>
-          <li>
-            <strong className="text-ink">
-              No claim of detecting anything sooner.
-            </strong>{" "}
-            The lead-time analysis on this dataset is explained by age: the
-            model separates future converters from the stable, and so does age
-            alone, better. That word is banned from this application&apos;s
-            copy and a test enforces it.
-          </li>
-          <li>
-            <strong className="text-ink">The intake was not used.</strong> Every
-            field in the patient table above is recorded for the reader, not
-            read by the model.
-          </li>
-        </ul>
+        <p className="mt-2 text-[12px] leading-relaxed text-muted">
+          120 features from one 10-second 12-lead 100 Hz recording, reduced to a
+          12-marker panel (chosen by QUBO on training folds only) and scored
+          through a 12-qubit projected quantum kernel —{" "}
+          {w.conditions?.circuit_evaluations ?? 1} statevector simulation, not
+          run on quantum hardware.
+        </p>
+        {compare && best && quantum ? (
+          <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+            A classical model does better: {best.name} reaches AUROC{" "}
+            {num(best.auroc)} against the quantum model&apos;s{" "}
+            {num(quantum.auroc)}. This is not a quantum-advantage result.
+          </p>
+        ) : null}
+        <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+          No claim of detecting anything sooner than a clinician would: the
+          lead-time analysis on this dataset is explained by age (model 0.5643,
+          age alone 0.6754), and is reported as a negative result.
+        </p>
       </section>
+
+      {/* Saved on this device */}
+      {saved.length ? (
+        <section className="no-print mt-7">
+          <h2 className="text-[12px] font-semibold uppercase tracking-wide text-muted">
+            Saved on this device ({saved.length})
+          </h2>
+          <ul className="mt-1.5 space-y-1 text-[12px]">
+            {saved.map((s) => (
+              <li key={s.id} className="flex items-baseline gap-3">
+                <Link href={`/report/${s.id}`} className="num text-teal underline">
+                  {s.id}
+                </Link>
+                <span className="num text-muted">
+                  P(abn) {pct(s.p_abnormal)} · {s.clinical_tier.replace("_", " ")}
+                </span>
+                <span className="text-faint">
+                  {new Date(s.savedAt).toLocaleString()}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1 text-[11px] text-faint">
+            Stored only in this browser. Nothing is sent anywhere.
+          </p>
+        </section>
+      ) : null}
     </div>
   );
 }

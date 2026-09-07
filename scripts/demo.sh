@@ -118,7 +118,7 @@ echo
 
 cat <<BANNER
 
-  Egreen Quanta is up.
+  Sigil is up.
 
     Open      http://localhost:$WEB_PORT/
     Demo path /screening  ->  worklist, patient, the Reveal

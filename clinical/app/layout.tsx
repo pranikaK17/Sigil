@@ -1,7 +1,7 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Egreen Quanta · Clinical Workup",
+  title: "Sigil · Clinical Workup",
   description:
     "Research prototype. Scores one ECG recording through the measured pipeline. Not a diagnostic device.",
 };

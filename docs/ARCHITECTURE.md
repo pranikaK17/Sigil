@@ -85,7 +85,7 @@ Three options, two closed:
 | Talk through a file, like every other boundary here | **Taken.** |
 
 `backend/app/live.py` writes `data/uploads/live/<id>/request.json`, runs
-`ml/src/infer_ptbxl.py` as a subprocess with `EGREEN_INFER_REQUEST` pointing at
+`ml/src/infer_ptbxl.py` as a subprocess with `SIGIL_INFER_REQUEST` pointing at
 that directory, and reads `response.json`. Rule 4 also holds: the backend fits
 nothing. The models were fitted offline by `ml/src/export_inference.py`, and
 only the `ml/src` process ever opens them.

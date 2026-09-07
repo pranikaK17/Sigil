@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-command setup for Egreen Quanta. Run from the repo root:
+# One-command setup for Sigil. Run from the repo root:
 #
 #     bash scripts/setup.sh
 #

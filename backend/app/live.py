@@ -47,6 +47,7 @@ import uuid
 from pathlib import Path
 
 from .artifacts import ARTIFACTS, ROOT, read_json
+from . import plain
 
 INFERENCE_DIR = ARTIFACTS / "inference"
 LIVE_DIR = ROOT / "data" / "uploads" / "live"
@@ -150,7 +151,7 @@ class _Worker:
             return True
 
         line = _readline(self.proc.stdout, WORKER_START_SECONDS)
-        if line != "EGREEN_WORKER_READY":
+        if line != "SIGIL_WORKER_READY":
             self.last_error = line or "worker exited before reporting ready"
             self._kill_locked()
             return False
@@ -283,6 +284,10 @@ def _run(request: dict) -> dict:
         payload = json.load(fh)
     payload["elapsed_ms"] = round((time.perf_counter() - t0) * 1000, 1)
     payload["path"] = path_used
+    # Plain language is welded on HERE, at the one point both the :3000 and the
+    # :3001 screens pass through, so the two apps cannot word the same marker
+    # differently. It adds fields; it changes no number. See plain.py.
+    plain.annotate(payload)
     if path_used == "cold":
         payload["path_note"] = (
             "Served by a fresh interpreter because the warm worker was "
@@ -294,7 +299,7 @@ def _run(request: dict) -> dict:
 def _run_cold(job: Path) -> str:
     """The original path: one interpreter per request. Returns any error tail."""
     env = dict(os.environ)
-    env["EGREEN_INFER_REQUEST"] = str(job)
+    env["SIGIL_INFER_REQUEST"] = str(job)
     try:
         proc = subprocess.run(
             [sys.executable, str(INFER_SCRIPT)],
@@ -396,6 +401,43 @@ def predict_upload(hea_name, hea_bytes, dat_name, dat_bytes, explain=True):
             "are valid for it and all five ran. The fold spread on the answer "
             "is how much the choice of training fold mattered here."),
     }
+    return payload
+
+
+_WAVEFORM_CACHE: dict[int, dict] = {}
+
+
+def waveform(ecg_id: int) -> dict:
+    """The 12-lead trace for one held-out recording, for on-screen preview.
+
+    Shells out to `infer_ptbxl.py --waveform` -- rule 3 forbids importing
+    ml/src, and this reuses the pipeline's own WFDB reader rather than a second
+    copy of the format handling. It scores nothing; the bundle is not loaded.
+
+    Cached per process: the traces are immutable and a clinician will scrub the
+    same recording back and forth. ~200 recordings x 96 kB is bounded.
+    """
+    key = int(ecg_id)
+    if key in _WAVEFORM_CACHE:
+        return _WAVEFORM_CACHE[key]
+
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(INFER_SCRIPT), "--waveform", str(key)],
+            cwd=str(ROOT), capture_output=True, text=True,
+            timeout=TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired:
+        return {"ready": False, "refused": "reading the recording timed out"}
+
+    if proc.returncode != 0 or not proc.stdout.strip():
+        tail = "\n".join((proc.stderr or "").strip().splitlines()[-3:])
+        return {"ready": False,
+                "refused": f"could not read ecg_id {key}",
+                "detail": tail}
+
+    payload = json.loads(proc.stdout)
+    _WAVEFORM_CACHE[key] = payload
     return payload
 
 

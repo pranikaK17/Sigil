@@ -11,7 +11,7 @@ THREE HONESTY MECHANISMS ARE STRUCTURAL HERE, NOT COSMETIC.
 
 1. INTAKE IS TAGGED SERVER-SIDE. Every intake field comes back with
    "scored": false and a note. All 120 features are computed from the waveform
-   alone, so age, sex, height, weight and infarction stage enter no model. If
+   alone, so age, sex, height and weight enter no model. If
    that flag lived only in the UI, a future screen could forget it; in the
    payload it cannot.
 
@@ -46,7 +46,6 @@ INTAKE_FIELDS = {
     "sex": "as recorded in PTB-XL",
     "height_cm": "as recorded in PTB-XL, frequently missing",
     "weight_kg": "as recorded in PTB-XL, frequently missing",
-    "infarction_stadium1": "the dataset authors' own infarction staging",
 }
 
 INTAKE_NOTE = (
@@ -199,6 +198,101 @@ def workup(ecg_id=None, intake=None, explain=True):
     return finish(payload, intake=intake)
 
 
+# Which model family each name belongs to, for the ML-vs-QML comparison. The
+# quantum arm carrying the primary comparison is quantum_svm_trained; every
+# other name here is ordinary machine learning.
+_QUANTUM_MODELS = {"quantum_svm_trained", "quantum_svm_fixed", "vqc"}
+
+
+def model_comparison(payload):
+    """This recording scored by the quantum model and by the classical ones,
+    side by side, each with its pooled AUROC from metrics_ptbxl.json.
+
+    The per-recording probabilities come from the live payload (the quantum
+    model's own p_abnormal plus the comparators infer_ptbxl already computes).
+    The AUROC is the arm-level number from the sealed scoring pass, so the row
+    carries both "what this model said about THIS recording" and "how good
+    this model is in general" -- and a viewer can see the quantum arm is not
+    the top of the board.
+    """
+    metrics = read_json(RESULTS / "metrics_ptbxl.json") or {}
+    auroc = {m["name"]: m.get("auroc")
+             for m in metrics.get("models", metrics.get("per_model", []))}
+
+    rows = []
+    main = payload.get("model")
+    if main:
+        rows.append({
+            "name": main,
+            "family": "quantum" if main in _QUANTUM_MODELS else "classical",
+            "is_this_model": True,
+            "p_abnormal": payload.get("p_abnormal"),
+            "auroc": auroc.get(main),
+        })
+    for name, c in (payload.get("comparators") or {}).items():
+        rows.append({
+            "name": name,
+            "family": "quantum" if name in _QUANTUM_MODELS else "classical",
+            "is_this_model": False,
+            "p_abnormal": c.get("p_abnormal"),
+            "auroc": auroc.get(name),
+        })
+
+    # Best AUROC on the board, so the UI can say plainly whether the quantum
+    # arm is ahead. It is not -- pca12_rbf_svm leads.
+    best = max((r for r in rows if r["auroc"] is not None),
+              key=lambda r: r["auroc"], default=None)
+    return {
+        "rows": rows,
+        "best_auroc_model": best["name"] if best else None,
+        "note": (
+            "Left number: what each model said about this one recording. "
+            "Right number: how well that model separates normal from abnormal "
+            "across the whole test set (AUROC). The quantum model is not the "
+            "best on the board, and this shows it."),
+    }
+
+
+def _condition_next_steps(payload):
+    """The diagnostic ECG groups the model scores, ranked for this recording.
+
+    NOT a diagnosis and NOT a recommendation to order a test -- there is no
+    artifact mapping a marker to a disease, and all 120 markers come from one
+    ten-second recording (CLAUDE.md rule 5, ml/tests/test_clinical_app.py).
+    What this IS: the five heads that condition_heads_ptbxl.py already scored,
+    sorted by this recording's probability, each with its measured AUROC, so a
+    clinician deciding where to look next has the model's ranking in front of
+    them.
+    """
+    conds = payload.get("conditions")
+    if not isinstance(conds, dict) or "rows" not in conds:
+        return None
+
+    ranked = sorted(
+        (r for r in conds["rows"] if r.get("condition") != "NORM"),
+        key=lambda r: r.get("p_present", 0), reverse=True)
+
+    return {
+        "groups": [
+            {
+                "group": r["condition"],
+                "p_present": r.get("p_present"),
+                "auroc": r.get("auroc"),
+                "auroc_lo": r.get("auroc_lo"),
+                "auroc_hi": r.get("auroc_hi"),
+                "sealed": r.get("sealed", False),
+                "means": r.get("means"),
+            }
+            for r in ranked
+        ],
+        "caveat": (
+            "These are broad families of ECG finding, scored independently -- "
+            "they do not sum to 100 and none is a diagnosis. The ranking says "
+            "where the model would have a clinician look first, not what the "
+            "patient has."),
+    }
+
+
 def finish(payload, intake=None):
     """Attach the ladder and the intake echo to a live prediction payload.
 
@@ -222,6 +316,8 @@ def finish(payload, intake=None):
             "python ml/src/condition_heads_ptbxl.py && "
             "python ml/src/export_inference.py")
 
+    payload["model_comparison"] = model_comparison(payload)
+    payload["condition_next_steps"] = _condition_next_steps(payload)
     payload["intake_echo"] = intake_echo(intake)
     return payload
 
@@ -233,20 +329,25 @@ def finish(payload, intake=None):
 # The stage names ml/src/infer_ptbxl.py times, in the order it runs them, with
 # the sentence the UI shows. Kept here rather than in the UI so a stage that is
 # renamed in one place cannot silently vanish from the other.
+# kind is "classical" or "quantum", matching plain.PIPELINE so the progress
+# stepper and the "which part is quantum" card cannot disagree about which
+# steps are which.
 STAGES = [
-    ("read_recording", "Reading the 12-lead waveform",
+    ("read_recording", "classical", "Reading the 12-lead ECG",
      "1,000 samples x 12 leads at 100 Hz, refused rather than resampled if it "
      "is anything else."),
-    ("extract_120_features", "Extracting 120 markers",
-     "12 leads x (6 time-domain statistics + dominant frequency + 3 band "
-     "powers). Computed within this recording alone -- no cohort statistic."),
-    ("quantum_kernel_and_heads", "Quantum kernel and the five heads",
+    ("extract_120_features", "classical", "Turning it into 120 numbers",
+     "12 leads x (6 shape statistics + dominant frequency + 3 band powers). "
+     "Computed within this recording alone -- no cohort statistic. Only the 12 "
+     "markers the QUBO stage picked once, up front, are then read by the "
+     "model."),
+    ("quantum_kernel_and_heads", "quantum", "Quantum kernel and the five heads",
      "One 12-qubit statevector simulation, one kernel row against the 4,000 "
      "training references, and every head reading that same row."),
-    ("calibrate_and_decide", "Calibrating and deciding",
-     "Pooled isotonic calibration, the sealed risk tier, and the "
-     "answer-or-abstain call."),
-    ("occlusion", "Per-marker occlusion",
+    ("calibrate_and_decide", "classical", "Calibrating and deciding",
+     "Pooled isotonic calibration, the sealed risk band, and the "
+     "answer-or-decline call."),
+    ("occlusion", "classical", "Working out what moved the result",
      "One re-simulation per marker with that marker set to its training "
      "median. NOT SHAP: these deltas are not additive and do not sum to the "
      "prediction."),
@@ -286,12 +387,13 @@ def stream(ecg_id=None, intake=None):
         return
 
     timings = payload.get("timings_ms") or {}
-    for key, title, detail in STAGES:
+    for key, kind, title, detail in STAGES:
         if key not in timings:
             continue
         yield _sse({
             "event": "stage",
             "stage": key,
+            "kind": kind,
             "title": title,
             "detail": detail,
             "ms": timings[key],

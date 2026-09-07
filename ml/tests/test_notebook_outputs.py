@@ -1,6 +1,6 @@
 """The teammate notebook is a claims surface, and its OUTPUTS are committed.
 
-notebooks/egreen_quanta.ipynb is what five members with limited coding
+notebooks/sigil.ipynb is what five members with limited coding
 experience rehearse the pitch from, and it ships with its outputs stored, so
 what a reader sees is whatever was true the last time somebody ran it. That
 makes it the same hazard as a stale artifact -- and this repo's most common
@@ -34,13 +34,13 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-NOTEBOOK = ROOT / "notebooks" / "egreen_quanta.ipynb"
+NOTEBOOK = ROOT / "notebooks" / "sigil.ipynb"
 RESULTS = ROOT / "artifacts" / "results"
 
 
 def _cells():
     if not NOTEBOOK.exists():
-        pytest.skip("notebooks/egreen_quanta.ipynb not present")
+        pytest.skip("notebooks/sigil.ipynb not present")
     return json.loads(NOTEBOOK.read_text())["cells"]
 
 

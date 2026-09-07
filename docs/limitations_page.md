@@ -2,7 +2,7 @@
 
 This text appears on Screen 8 of the application. Keep it honest and keep it short.
 
-Egreen Quanta is a research prototype for designing biomarker panels. It is not a
+Sigil is a research prototype for designing biomarker panels. It is not a
 diagnostic device and has not been clinically validated.
 
 - The dataset contains patients who already have a diagnosis. This system performs

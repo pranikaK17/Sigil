@@ -249,7 +249,27 @@ export type LivePrediction = {
     z: number;
     train_percentile: number;
     occlusion_delta_p_abnormal: number;
+    /**
+     * Plain-language description of what the marker MEASURES, welded on by
+     * backend/app/plain.py. Never a clinical reading — no artifact in this
+     * project maps a single marker to a condition. `known: false` means the
+     * backend did not recognise the code and returned it unchanged rather
+     * than guessing.
+     */
+    plain?: {
+      code: string;
+      known: boolean;
+      plain_name: string;
+      measures: string | null;
+      lead: string | null;
+      lead_group: "limb" | "chest" | null;
+      lead_group_note?: string;
+      lead_site: string | null;
+      statistic: string | null;
+    };
   }[];
+  markers_note?: string;
+  occlusion_note?: string;
   flags: { out_of_distribution: boolean; n_markers_clipped: number };
   disclaimer: string;
   elapsed_ms?: number;

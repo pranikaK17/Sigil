@@ -1,5 +1,5 @@
 """
-Egreen Quanta API. Reads artifacts, serves JSON, trains nothing.
+Sigil API. Reads artifacts, serves JSON, trains nothing.
 
     cd backend && uvicorn app.main:app --reload --port 8000
 
@@ -31,14 +31,14 @@ from .artifacts import (ARMS, ARTIFACTS, COMMITMENT, ROOT, arm_config,
                         read_npz, results)
 import threading
 
-from . import clinical, live
+from . import clinical, live, plain, replay
 from .train import stream as train_stream
 from .train import upload_stream
 
 UPLOADS = ROOT / "data" / "uploads"
 MAX_UPLOAD_BYTES = 200_000_000
 
-app = FastAPI(title="Egreen Quanta API", version="1.0")
+app = FastAPI(title="Sigil API", version="1.0")
 
 # Two front ends in development: the research dashboard on 3000 and the
 # clinical workup app on 3001. Both talk to this one API. Kept explicit
@@ -580,6 +580,16 @@ def live_records(fold: int = Query(None), limit: int = Query(50),
     return live.records(fold=fold, limit=limit, query=q)
 
 
+@app.get("/api/live/waveform/{ecg_id}")
+def live_waveform(ecg_id: int):
+    """The 12-lead ECG trace for one held-out recording, for on-screen preview.
+
+    Reads the recording, scores nothing. The clinical app shows this before a
+    clinician commits to running the pipeline.
+    """
+    return live.waveform(ecg_id)
+
+
 # ---------------------------------------------------------------------------
 # The clinical workup app (clinical/, port 3001).
 #
@@ -602,6 +612,64 @@ def clinical_conditions():
 def clinical_escalation():
     """The measured escalation ladder, including the null it volunteers."""
     return clinical.escalation()
+
+
+# ---------------------------------------------------------------------------
+# The cancer and Parkinson's clinical routes (arms A and B).
+#
+# These REPLAY stored predictions -- artifacts/inference/ holds a fitted bundle
+# for arm C only, so A and B cannot score raw new input. Every payload says so.
+# ---------------------------------------------------------------------------
+
+@app.get("/api/replay/overview")
+def replay_overview(arm: str = Query(...)):
+    """What this arm is, in plain words, plus its headline numbers."""
+    return replay.overview(arm)
+
+
+@app.get("/api/replay/subjects")
+def replay_subjects(arm: str = Query(...), limit: int = Query(12),
+                    model: str = Query(replay.HEADLINE_MODEL)):
+    """Held-out subjects a demo can walk, with the fold that held each out."""
+    return replay.subjects(arm, limit=limit, model=model)
+
+
+@app.get("/api/replay/subject")
+def replay_subject(arm: str = Query(...), index: int = Query(...),
+                   model: str = Query(replay.HEADLINE_MODEL)):
+    """One held-out subject: stored probability, tier, decision, comparators."""
+    return replay.replay(arm, index, model=model)
+
+
+@app.get("/api/replay/pipeline")
+def replay_pipeline(arm: str = Query(...)):
+    """The stages this arm's pipeline ran, with measured numbers per stage."""
+    return replay.pipeline(arm)
+
+
+@app.get("/api/replay/input")
+def replay_input(arm: str = Query(...), index: int = Query(...)):
+    """The twelve marker values this subject's model actually read."""
+    return replay.subject_input(arm, index)
+
+
+@app.get("/api/replay/panel")
+def replay_panel(arm: str = Query(...)):
+    """The QUBO panel-selection story for one arm -- link 2 of the pitch."""
+    return replay.panel(arm)
+
+
+@app.get("/api/clinical/vocabulary")
+def clinical_vocabulary():
+    """Layman explanations, the classical/quantum split, and what the result
+    does and does not mean.
+
+    Static copy, served rather than hard-coded into a component, because two
+    apps render it and because ml/tests/test_clinical_app.py scans clinical/
+    for words this dataset cannot support. Copy checked at one source beats
+    copy checked in nine cards.
+    """
+    return plain.vocabulary()
 
 
 @app.post("/api/clinical/workup")

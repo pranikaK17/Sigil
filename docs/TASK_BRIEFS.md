@@ -49,7 +49,7 @@ yours: the Arm B data does not exist on `main` until you put it there.
 ### S1. Merge the two dataset branches
 
 ```
-I am working in the Sigil repository (Egreen Quanta, SIH26139). Read CLAUDE.md
+I am working in the Sigil repository (SIH26139). Read CLAUDE.md
 first, then docs/CONTRACTS.md.
 
 TASK: merge two unmerged dataset branches into main, without bringing a large
@@ -102,7 +102,7 @@ Do NOT use a co-authorship trailer in the commit message (CLAUDE.md rule 9).
 This is ~10 minutes of compute and it decides where the next four days go.
 
 ```
-I am working in the Sigil repository (Egreen Quanta, SIH26139). Read CLAUDE.md
+I am working in the Sigil repository (SIH26139). Read CLAUDE.md
 first, then docs/EVALUATION.md.
 
 WHY THIS TASK EXISTS: Arm A (cancer, my own arm) turned out to be trivially
@@ -167,7 +167,7 @@ If this is not working by end of day, it stops and Arm C stays a
 verification-only slide. Say so rather than running it into Day 4.
 
 ```
-I am working in the Sigil repository (Egreen Quanta, SIH26139). Read CLAUDE.md
+I am working in the Sigil repository (SIH26139). Read CLAUDE.md
 first, then docs/CONTRACTS.md and docs/DATA.md.
 
 CONTEXT: Arm C is PTB-XL, 21799 12-lead ECG records over 18869 patients,
@@ -274,7 +274,7 @@ are blocked by nobody — you can work all day without waiting on anyone. The
 backend does not exist either, so everything today runs on mock data.
 
 ```
-I am working in the Sigil repository (Egreen Quanta, SIH26139). Read CLAUDE.md
+I am working in the Sigil repository (SIH26139). Read CLAUDE.md
 first, then docs/FRONTEND.md and docs/CONTRACTS.md.
 
 CONTEXT: this is a hybrid quantum-classical ML platform for early disease
@@ -321,7 +321,7 @@ give you.
 ### N1. Prove the environment
 
 ```
-I am working in the Sigil repository (Egreen Quanta, SIH26139). Read CLAUDE.md
+I am working in the Sigil repository (SIH26139). Read CLAUDE.md
 and SETUP.md first.
 
 TASK: get Qiskit running and prove it, having never run it here before.

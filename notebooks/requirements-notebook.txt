@@ -1,4 +1,4 @@
-# Extra packages needed ONLY to run notebooks/egreen_quanta.ipynb.
+# Extra packages needed ONLY to run notebooks/sigil.ipynb.
 #
 # Kept separate from the top-level requirements.txt on purpose: the pipeline
 # must install and run on a teammate's laptop with as few dependencies as
@@ -6,9 +6,9 @@
 # notebook is the exhibit, not the engine.
 #
 #     venv/bin/pip install -r notebooks/requirements-notebook.txt
-#     venv/bin/python -m ipykernel install --user --name egreen-quanta \
-#         --display-name "Egreen Quanta (venv)"
-#     venv/bin/python -m jupyterlab notebooks/egreen_quanta.ipynb
+#     venv/bin/python -m ipykernel install --user --name sigil \
+#         --display-name "Sigil (venv)"
+#     venv/bin/python -m jupyterlab notebooks/sigil.ipynb
 
 jupyterlab==4.2.5
 ipykernel==6.29.5

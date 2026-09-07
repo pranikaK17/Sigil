@@ -2,7 +2,7 @@
 Stage 16 -- Live inference on a single ECG recording (arm C).
 
     python ml/src/infer_ptbxl.py            # scores one held-out record, as a smoke test
-    EGREEN_INFER_REQUEST=<dir> python ml/src/infer_ptbxl.py   # serve one request
+    SIGIL_INFER_REQUEST=<dir> python ml/src/infer_ptbxl.py   # serve one request
     python ml/src/infer_ptbxl.py --worker   # stay warm, serve job dirs from stdin
 
 This is the first code in the project that takes ONE patient and returns a
@@ -631,7 +631,7 @@ def _worker():
 
     Protocol, deliberately tiny:
 
-        <- EGREEN_WORKER_READY        once, when the bundle is loaded
+        <- SIGIL_WORKER_READY        once, when the bundle is loaded
         -> /path/to/job               one job directory per line
         <- OK /path/to/job            response.json has been written
         <- ERR <message>              nothing was written
@@ -648,7 +648,7 @@ def _worker():
         print(f"ERR {exc}", file=out, flush=True)
         return
 
-    print("EGREEN_WORKER_READY", file=out, flush=True)
+    print("SIGIL_WORKER_READY", file=out, flush=True)
 
     for line in sys.stdin:
         job = line.strip()
@@ -690,11 +690,54 @@ def _record_path(ecg_id):
     return Path(pf.RAW) / (str(row["filename_lr"]) + ".hea")
 
 
+def waveform_json(ecg_id):
+    """The 12-lead trace for one held-out PTB-XL recording, for on-screen preview.
+
+    This is NOT part of scoring. It reads the same WFDB record the pipeline
+    reads, through the same pf.read_header / pf.read_signal, and returns the
+    millivolt samples so the clinical app can draw the ECG before a clinician
+    commits to scoring it. No bundle is loaded and no model runs.
+
+    The full recording is 1000 samples x 12 leads. That is small enough to send
+    whole (~96 kB of JSON), and a clinician zooming into one lead needs every
+    sample, so it is not downsampled here -- the front end decimates for the
+    overview and shows full resolution on zoom.
+    """
+    sig = read_recording(_record_path(ecg_id))  # (1000, 12), already in mV
+    return {
+        "ready": True,
+        "ecg_id": int(ecg_id),
+        "fs": EXPECTED_FS,
+        "n_samples": EXPECTED_SAMPLES,
+        "leads": EXPECTED_LEADS,
+        "units": "mV",
+        # lead-major: leads[i] is the name of trace i
+        "traces": [
+            [round(float(v), 4) for v in sig[:, i]]
+            for i in range(len(EXPECTED_LEADS))
+        ],
+        "note": (
+            "The complete recording, exactly as the pipeline reads it. "
+            "Displayed for review; it is not edited or subset before scoring "
+            "-- all 120 features come from all 12 leads, and the 12-marker "
+            "panel was fixed before any recording was seen."),
+    }
+
+
 def main() -> None:
     if "--worker" in sys.argv:
         return _worker()
 
-    request_dir = os.environ.get("EGREEN_INFER_REQUEST")
+    if "--waveform" in sys.argv:
+        i = sys.argv.index("--waveform")
+        try:
+            ecg_id = int(sys.argv[i + 1])
+        except (IndexError, ValueError):
+            raise SystemExit("usage: infer_ptbxl.py --waveform <ecg_id>")
+        json.dump(waveform_json(ecg_id), sys.stdout)
+        return
+
+    request_dir = os.environ.get("SIGIL_INFER_REQUEST")
     if request_dir:
         return _serve(request_dir)
 

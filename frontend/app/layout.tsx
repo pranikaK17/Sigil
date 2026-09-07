@@ -3,7 +3,7 @@ import Nav from "@/components/Nav";
 import { ArmProvider } from "@/lib/arm";
 
 export const metadata = {
-  title: "Egreen Quanta",
+  title: "Sigil",
   description: "Hybrid quantum-classical platform for early disease detection",
 };
 

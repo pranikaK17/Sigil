@@ -95,7 +95,7 @@ export default function Nav() {
   return (
     <aside className="w-60 shrink-0 border-r border-slate-200 bg-white p-5">
       <div className="mb-6">
-        <div className="text-lg font-semibold tracking-tight">Egreen Quanta</div>
+        <div className="text-lg font-semibold tracking-tight">Sigil</div>
         <div className="text-xs text-slate-500">SIH26139</div>
       </div>
 

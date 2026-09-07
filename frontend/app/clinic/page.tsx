@@ -300,7 +300,7 @@ function Decision({ result, status }: { result: LivePrediction; status: LiveStat
       {result.markers && (
         <Card
           title="What moved this prediction"
-          subtitle="Leave-one-marker-out on this recording. Not SHAP."
+          subtitle="Occlusion, not SHAP — the deltas are not additive."
         >
           <div className="space-y-2">
             {result.markers.slice(0, 8).map((m) => {
@@ -310,8 +310,16 @@ function Decision({ result, status }: { result: LivePrediction; status: LiveStat
               const w = max > 0 ? (Math.abs(m.occlusion_delta_p_abnormal) / max) * 100 : 0;
               return (
                 <div key={m.marker} className="flex items-center gap-3">
-                  <span className="w-28 shrink-0 font-mono text-[11px] text-slate-600">
-                    {m.marker}
+                  {/* Plain name first, code beneath. Both come from the
+                      backend (backend/app/plain.py) so this screen and the
+                      clinical app on :3001 cannot word a marker differently. */}
+                  <span className="w-52 shrink-0">
+                    <span className="block text-[11px] leading-tight text-slate-700">
+                      {m.plain?.known ? m.plain.plain_name : m.marker}
+                    </span>
+                    <span className="block font-mono text-[10px] text-slate-400">
+                      {m.marker}
+                    </span>
                   </span>
                   <div className="h-2 w-full rounded-full bg-slate-100">
                     <div
@@ -329,14 +337,6 @@ function Decision({ result, status }: { result: LivePrediction; status: LiveStat
               );
             })}
           </div>
-          <p className="mt-3 text-xs text-slate-500">
-            Each bar is how much P(abnormal) moves when that marker is replaced by its
-            training median and the record is re-scored through the quantum kernel. These
-            are <strong>occlusion deltas, not SHAP values</strong> — they are not additive
-            and do not sum to the prediction. The SHAP panel elsewhere in this app explains
-            a different model (<code className="text-[11px]">random_forest</code>) at cohort
-            level.
-          </p>
         </Card>
       )}
 

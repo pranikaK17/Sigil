@@ -19,24 +19,28 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  Activity,
-  CheckCircle2,
-  CircleDashed,
-  FileText,
-  Loader2,
-  Upload,
-} from "lucide-react";
+import { Activity, CheckCircle2, CircleDashed, FileText } from "lucide-react";
 
 import { apiUrl, fetchApi } from "@/lib/api";
 import type {
+  ExplainEntry,
   LiveRecords,
   StageEvent,
+  Vocabulary,
   Workup,
   WorkupResponse,
 } from "@/lib/types";
-import { Card, Chip, Disclaimer, Note, Stat, num, pct } from "@/components/Ui";
+import { Card, Disclaimer, Stat, num, pct } from "@/components/Ui";
 import Gauge from "@/components/Gauge";
+import Headline from "@/components/Headline";
+import Signals from "@/components/Signals";
+import Explain from "@/components/Explain";
+import Pipeline from "@/components/Pipeline";
+import ModelCompare from "@/components/ModelCompare";
+import QuantumViz from "@/components/QuantumViz";
+import EcgViewer from "@/components/EcgViewer";
+import RunProgress from "@/components/RunProgress";
+import ArmNav from "@/components/ArmNav";
 
 const STEPS = ["Intake", "Recording", "Extraction", "Findings", "Next step"];
 
@@ -45,7 +49,6 @@ type Intake = {
   sex: string;
   height_cm: string;
   weight_kg: string;
-  infarction_stadium1: string;
 };
 
 const EMPTY_INTAKE: Intake = {
@@ -53,7 +56,6 @@ const EMPTY_INTAKE: Intake = {
   sex: "",
   height_cm: "",
   weight_kg: "",
-  infarction_stadium1: "",
 };
 
 // ---------------------------------------------------------------------------
@@ -173,11 +175,10 @@ export default function Workspace() {
   const [step, setStep] = useState(1);
   const [intake, setIntake] = useState<Intake>(EMPTY_INTAKE);
   const [ecgId, setEcgId] = useState("");
-  const [files, setFiles] = useState<{ hea: File | null; dat: File | null }>({
-    hea: null,
-    dat: null,
-  });
   const [records, setRecords] = useState<LiveRecords | null>(null);
+  const [vocab, setVocab] = useState<Vocabulary | null>(null);
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const [viewerId, setViewerId] = useState<string | null>(null);
   const [stages, setStages] = useState<StageEvent[]>([]);
   const [result, setResult] = useState<WorkupResponse | null>(null);
   const [running, setRunning] = useState(false);
@@ -187,6 +188,11 @@ export default function Workspace() {
     fetchApi<LiveRecords>("/live/records", { limit: 12 }).then((r) => {
       if (r.state === "ready") setRecords(r.data);
     });
+    // Layman copy, the classical/quantum split and the "what this means"
+    // panel. Served, never written into this directory -- see Meaning.tsx.
+    fetchApi<Vocabulary>("/clinical/vocabulary").then((r) => {
+      if (r.state === "ready") setVocab(r.data);
+    });
     return () => source.current?.close();
   }, []);
 
@@ -195,13 +201,13 @@ export default function Workspace() {
     setStep(1);
     setIntake(EMPTY_INTAKE);
     setEcgId("");
-    setFiles({ hea: null, dat: null });
     setStages([]);
     setResult(null);
     setRunning(false);
+    setViewerOpen(false);
+    setViewerId(null);
   }, []);
 
-  // --- run: a held-out record streams; an upload posts ---------------------
   const runRecord = useCallback(
     (id: string) => {
       setStages([]);
@@ -234,45 +240,6 @@ export default function Workspace() {
     [intake],
   );
 
-  const runUpload = useCallback(async () => {
-    if (!files.hea || !files.dat) return;
-    setStages([]);
-    setResult(null);
-    setRunning(true);
-    setStep(3);
-
-    const form = new FormData();
-    form.append("hea", files.hea);
-    form.append("dat", files.dat);
-    try {
-      const response = await fetch(apiUrl("/clinical/workup/upload"), {
-        method: "POST",
-        body: form,
-      });
-      const payload = (await response.json()) as WorkupResponse;
-      setResult(payload);
-      // The upload path cannot stream -- EventSource cannot POST a file. The
-      // stage timings in the payload are the SAME measurements the stream
-      // emits, so they are rendered the same way rather than hidden.
-      if (payload.ready && payload.timings_ms) {
-        setStages(
-          Object.entries(payload.timings_ms).map(([stage, ms]) => ({
-            event: "stage" as const,
-            stage,
-            title: stage.replace(/_/g, " "),
-            detail: "",
-            ms,
-            measured_after_completion: true,
-          })),
-        );
-      }
-      if (payload.ready) setStep(4);
-    } catch {
-      setResult({ ready: false, refused: "could not reach the API" });
-    }
-    setRunning(false);
-  }, [files]);
-
   const ok = result && result.ready ? (result as Workup) : null;
   const refused = result && !result.ready ? result : null;
 
@@ -283,9 +250,11 @@ export default function Workspace() {
           <div className="flex items-center gap-2">
             <Activity className="h-5 w-5 text-teal" />
             <span className="font-semibold text-ink">
-              Egreen Quanta · Clinical Workup
+              Sigil · Clinical Workup
             </span>
+            <Disclaimer />
           </div>
+          <ArmNav />
           <button
             onClick={reset}
             className="rounded border border-rule px-3 py-1 text-[13px] text-muted hover:border-teal hover:text-teal"
@@ -294,8 +263,17 @@ export default function Workspace() {
           </button>
         </div>
       </header>
-      <Disclaimer />
       <Rail step={step} />
+
+      <EcgViewer
+        ecgId={viewerId}
+        open={viewerOpen}
+        onClose={() => setViewerOpen(false)}
+        onConfirm={(id) => {
+          setViewerOpen(false);
+          runRecord(id);
+        }}
+      />
 
       <main className="mx-auto max-w-[760px] space-y-3 px-5 py-6">
         {/* ---------------------------------------------------- 1 Intake */}
@@ -322,16 +300,10 @@ export default function Workspace() {
                 ["sex", "Sex"],
                 ["height_cm", "Height (cm)"],
                 ["weight_kg", "Weight (kg)"],
-                ["infarction_stadium1", "Infarction stage"],
               ] as [keyof Intake, string][]
             ).map(([key, label]) => (
               <label key={key} className="block">
-                <span className="flex items-center gap-1.5 text-[12px] text-muted">
-                  {label}
-                  <Chip title="This field enters no model.">
-                    recorded · not scored
-                  </Chip>
-                </span>
+                <span className="text-[12px] text-muted">{label}</span>
                 <input
                   value={intake[key]}
                   onChange={(e) =>
@@ -342,13 +314,6 @@ export default function Workspace() {
               </label>
             ))}
           </div>
-          <Note>
-            None of these fields enters the model. All 120 features are computed
-            from the waveform alone — which is why one recording can be scored
-            without a reference population. They are recorded because a
-            clinician reading the report needs the context, not because the
-            model used them.
-          </Note>
           <button
             onClick={() => setStep(2)}
             className="mt-4 rounded bg-teal px-4 py-1.5 text-[14px] font-medium text-white"
@@ -363,42 +328,34 @@ export default function Workspace() {
           title="Recording"
           step={step}
           summary={
-            files.hea
-              ? `${files.hea.name} · uploaded`
-              : ecgId
-                ? `ecg_id ${ecgId} · 12 leads · 100 Hz`
-                : "none"
+            ecgId
+              ? `ecg_id ${ecgId} · 12 leads · 100 Hz`
+              : "none"
           }
           onEdit={() => setStep(2)}
         >
-          <div className="rounded border border-rule bg-page px-3 py-2 text-[12px] text-muted">
-            <strong className="text-ink">What this model accepts.</strong> A
-            WFDB pair (<code>.hea</code> + <code>.dat</code>), 12 leads in the
-            order I, II, III, aVR, aVL, aVF, V1–V6, 1,000 samples at 100 Hz.
-            Anything else is refused rather than resampled: every frequency
-            feature is read off the 100 Hz FFT grid, so resampling would change
-            40 of the 120 features. That is stated here, before you upload,
-            rather than after a rejection.
-          </div>
-
-          <div className="mt-4">
+          <div className="mt-1">
             <div className="text-[13px] font-medium text-ink">
               Pick a held-out recording
+              <Explain entry={vocab?.explain?.held_out} label="held out" />
             </div>
-            <Note>
-              {records?.note ??
-                "Each recording is scored by the one fold that held it out."}
-            </Note>
+            <p className="mt-0.5 text-[12px] text-muted">
+              Opens the 12-lead trace on the right. Look at it, then score it.
+            </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {(records?.records ?? []).map((r) => (
                 <button
                   key={r.ecg_id}
                   onClick={() => {
                     setEcgId(r.ecg_id);
-                    setFiles({ hea: null, dat: null });
-                    runRecord(r.ecg_id);
+                    setViewerId(r.ecg_id);
+                    setViewerOpen(true);
                   }}
-                  className="num rounded border border-rule px-2.5 py-1 text-[13px] hover:border-teal hover:text-teal"
+                  className={`num rounded border px-2.5 py-1 text-[13px] hover:border-teal hover:text-teal ${
+                    viewerId === r.ecg_id
+                      ? "border-teal bg-teal-soft/40 text-teal"
+                      : "border-rule"
+                  }`}
                 >
                   {r.ecg_id}
                   <span className="ml-1 text-[11px] text-faint">
@@ -409,42 +366,6 @@ export default function Workspace() {
             </div>
           </div>
 
-          <div className="mt-5 border-t border-rule pt-4">
-            <div className="flex items-center gap-1.5 text-[13px] font-medium text-ink">
-              <Upload className="h-4 w-4 text-teal" /> Or upload a pair
-            </div>
-            <div className="mt-2 flex flex-wrap items-center gap-3 text-[13px]">
-              <label className="cursor-pointer rounded border border-rule px-2.5 py-1 hover:border-teal">
-                {files.hea ? files.hea.name : "choose .hea"}
-                <input
-                  type="file"
-                  accept=".hea"
-                  className="hidden"
-                  onChange={(e) =>
-                    setFiles({ ...files, hea: e.target.files?.[0] ?? null })
-                  }
-                />
-              </label>
-              <label className="cursor-pointer rounded border border-rule px-2.5 py-1 hover:border-teal">
-                {files.dat ? files.dat.name : "choose .dat"}
-                <input
-                  type="file"
-                  accept=".dat"
-                  className="hidden"
-                  onChange={(e) =>
-                    setFiles({ ...files, dat: e.target.files?.[0] ?? null })
-                  }
-                />
-              </label>
-              <button
-                disabled={!files.hea || !files.dat}
-                onClick={runUpload}
-                className="rounded bg-teal px-3 py-1.5 font-medium text-white disabled:opacity-40"
-              >
-                Score
-              </button>
-            </div>
-          </div>
         </Section>
 
         {/* ------------------------------------------------ 3 Extraction */}
@@ -461,48 +382,7 @@ export default function Workspace() {
           }
           onEdit={() => setStep(3)}
         >
-          <ol className="space-y-2">
-            {stages
-              .filter((s) => s.event === "stage")
-              .map((s) => {
-                const stage = s as Extract<StageEvent, { event: "stage" }>;
-                return (
-                  <li
-                    key={stage.stage}
-                    className="flex items-start gap-3 border-b border-rule pb-2 last:border-0"
-                  >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal" />
-                    <div className="flex-1">
-                      <div className="text-[13px] font-medium text-ink">
-                        {stage.title}
-                      </div>
-                      {stage.detail ? (
-                        <div className="text-[12px] text-muted">
-                          {stage.detail}
-                        </div>
-                      ) : null}
-                    </div>
-                    <div className="num text-[13px] text-muted">
-                      {stage.ms.toFixed(1)} ms
-                    </div>
-                  </li>
-                );
-              })}
-            {running ? (
-              <li className="flex items-center gap-2 text-[13px] text-muted">
-                <Loader2 className="h-4 w-4 animate-spin text-teal" />
-                Scoring in the inference process…
-              </li>
-            ) : null}
-          </ol>
-
-          {stages.some((s) => s.event === "stage") ? (
-            <Note>
-              Every millisecond above was measured by a stopwatch inside the
-              inference process, after the work finished. Nothing here is an
-              animated estimate of progress it could not time.
-            </Note>
-          ) : null}
+          <RunProgress stages={stages} running={running} />
 
           {refused ? (
             <div className="mt-4 rounded border border-amber/30 bg-amber-soft p-4">
@@ -512,15 +392,12 @@ export default function Workspace() {
               <p className="mt-1 text-[13px] text-amber">
                 {refused.refused ?? refused.needs}
               </p>
-              <p className="mt-2 text-[12px] text-muted">
-                Refusing is the designed behaviour. The alternative — coercing a
-                recording into a shape the model was never fitted on — returns a
-                confident number that means nothing.
-              </p>
             </div>
           ) : null}
 
-          {ok?.markers ? <MarkerStrip markers={ok.markers} /> : null}
+          {ok?.markers ? (
+            <MarkerStrip markers={ok.markers} explain={vocab?.explain?.percentile} />
+          ) : null}
           {ok ? (
             <button
               onClick={() => setStep(4)}
@@ -543,7 +420,7 @@ export default function Workspace() {
           }
           onEdit={() => setStep(4)}
         >
-          {ok ? <Findings w={ok} onNext={() => setStep(5)} /> : null}
+          {ok ? <Findings w={ok} vocab={vocab} onNext={() => setStep(5)} /> : null}
         </Section>
 
         {/* ------------------------------------------------- 5 Next step */}
@@ -555,7 +432,13 @@ export default function Workspace() {
             ok?.escalation ? `rung ${ok.escalation.rung_reached}` : "not computed"
           }
         >
-          {ok ? <NextStep w={ok} ecgId={ecgId} /> : null}
+          {ok ? (
+            <NextStep
+              w={ok}
+              ecgId={ecgId}
+              explain={vocab?.explain?.next_step}
+            />
+          ) : null}
         </Section>
       </main>
     </div>
@@ -564,48 +447,98 @@ export default function Workspace() {
 
 // ---------------------------------------------------------------------------
 
-function MarkerStrip({ markers }: { markers: NonNullable<Workup["markers"]> }) {
+function MarkerStrip({
+  markers,
+  explain,
+}: {
+  markers: NonNullable<Workup["markers"]>;
+  explain?: ExplainEntry;
+}) {
   return (
     <div className="mt-5">
-      <div className="text-[13px] font-medium text-ink">
-        The 12 markers, against the training distribution
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-[13px] font-medium text-ink">
+          All 12 markers, against the training recordings
+        </span>
+        {/* Without this the bars read as a verdict per marker, which is the
+            misreading this platform most needs to avoid. The tooltip carries
+            "unusual is not abnormal" in full. */}
+        <span className="text-[11px] text-faint">
+          percentile
+          <Explain entry={explain} label="percentile" />
+        </span>
       </div>
-      <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-3">
+      <div className="mt-3 grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2">
         {markers.map((m) => (
           <div key={m.marker}>
-            <div className="num flex items-baseline justify-between text-[12px]">
-              <span className="text-ink">{m.marker}</span>
-              <span className="text-muted">p{m.train_percentile.toFixed(0)}</span>
+            <div className="flex items-baseline justify-between gap-2 text-[12px]">
+              {/* Plain name leads; the code stays, because it is what the
+                  panel file and the QUBO artifacts actually call it. */}
+              <span className="text-ink">
+                {m.plain?.known ? m.plain.plain_name : m.marker}
+              </span>
+              <span className="num shrink-0 text-muted">
+                p{m.train_percentile.toFixed(0)}
+              </span>
             </div>
-            <div className="relative h-1.5 rounded-full bg-rule">
+            <div className="relative mt-1 h-1.5 rounded-full bg-rule">
               <div
                 className="absolute top-0 h-1.5 w-1 rounded-full bg-teal"
                 style={{ left: `${Math.min(99, m.train_percentile)}%` }}
               />
             </div>
+            <div className="num mt-0.5 text-[11px] text-faint">{m.marker}</div>
           </div>
         ))}
       </div>
-      <Note>
-        Position is this recording&apos;s percentile within the training
-        recordings for that marker. The bar is a reference range, not a
-        judgement: a marker at the 5th percentile is unusual, not abnormal.
-      </Note>
     </div>
   );
 }
 
-function Findings({ w, onNext }: { w: Workup; onNext: () => void }) {
+function Findings({
+  w,
+  vocab,
+  onNext,
+}: {
+  w: Workup;
+  vocab: Vocabulary | null;
+  onNext: () => void;
+}) {
+  const ex = vocab?.explain;
   const norm = w.conditions?.rows.find((r) => r.condition === "NORM");
   const others = w.conditions?.rows.filter((r) => r.condition !== "NORM") ?? [];
 
   return (
     <div>
-      {/* The headline number and the decision */}
+      {/* Layer 1: the sentence, before any number. Wording comes from the
+          backend so the :3000 and :3001 screens cannot say different things. */}
+      <Headline w={w} />
+
+      {/* Layer 2: which markers moved it, in words. */}
+      {w.markers ? (
+        <Signals markers={w.markers} explain={ex?.occlusion} />
+      ) : null}
+
+      {/* The classical / quantum split. */}
+      {vocab ? (
+        <div className="mt-5">
+          <Pipeline data={vocab.pipeline} />
+        </div>
+      ) : null}
+
+      {/* Layer 3: the numbers, for whoever probes. Kept on the page rather
+          than behind a toggle -- a judge who wants them should not have to
+          find a control, and hiding them is how the tier bug survived. */}
+      <div className="mt-6 mb-1 text-[13px] font-medium text-ink">
+        The numbers behind that
+      </div>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <Stat label="P(abnormal)" value={pct(w.p_abnormal)} />
         <Stat
-          label="Clinical reading"
+          label={<>Chance abnormal<Explain entry={ex?.p_abnormal} /></>}
+          value={pct(w.p_abnormal)}
+        />
+        <Stat
+          label={<>Clinical reading<Explain entry={ex?.clinical_tier} /></>}
           value={
             <span
               className={
@@ -619,11 +552,14 @@ function Findings({ w, onNext }: { w: Workup; onNext: () => void }) {
               {w.clinical_tier.replace("_", " ")}
             </span>
           }
-          hint={`sealed tier '${w.sealed_tier}' on P(normal)`}
+          hint={`sealed tier '${w.sealed_tier}'`}
         />
-        <Stat label="Confidence" value={num(w.confidence, 3)} />
         <Stat
-          label="Decision"
+          label={<>Confidence<Explain entry={ex?.confidence} /></>}
+          value={num(w.confidence, 3)}
+        />
+        <Stat
+          label={<>Decision<Explain entry={ex?.decision} /></>}
           value={w.decision}
           hint={
             w.abstain_threshold != null
@@ -639,13 +575,12 @@ function Findings({ w, onNext }: { w: Workup; onNext: () => void }) {
             The system declines to answer this recording.
           </div>
           <p className="mt-1 text-[13px] text-amber">{w.action_note}</p>
-          <p className="mt-2 text-[12px] text-muted">
-            This is a designed outcome, not a failure. At the sealed 90%
-            coverage target the model abstains on roughly one recording in
-            seven, and the recorded coverage gap is reported rather than
-            smoothed away.
-          </p>
         </div>
+      ) : null}
+
+      {/* Same recording, quantum model vs ordinary ML. Prominent on purpose. */}
+      {w.model_comparison ? (
+        <ModelCompare data={w.model_comparison} explain={ex?.model_comparison} />
       ) : null}
 
       {/* NORM, visually separated and first */}
@@ -664,9 +599,14 @@ function Findings({ w, onNext }: { w: Workup; onNext: () => void }) {
       {others.length ? (
         <div className="mt-5">
           <div className="text-[13px] font-medium text-ink">
-            Diagnostic superclasses — independent, do not sum to 1
+            Diagnostic groups
+            <Explain entry={ex?.superclass} />
           </div>
-          <Note>{w.conditions?.reporting_rule}</Note>
+          {ex?.superclass ? (
+            <p className="mt-1 text-[12px] leading-relaxed text-muted">
+              {ex.superclass.layman}
+            </p>
+          ) : null}
           <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {others.map((r) => (
               <Gauge key={r.condition} row={r} />
@@ -675,25 +615,19 @@ function Findings({ w, onNext }: { w: Workup; onNext: () => void }) {
         </div>
       ) : null}
 
-      {/* Quantum, without theatre */}
+      {/* The quantum kernel: one line of what ran, then the diagnostics graph. */}
       {w.conditions ? (
-        <div className="mt-5 rounded border border-rule bg-page p-4 text-[12px] leading-relaxed text-muted">
+        <div className="mt-5">
           <div className="num text-[13px] font-medium text-ink">
             Quantum kernel — {w.conditions.circuit_evaluations} statevector
             simulation
             {w.conditions.circuit_evaluations === 1 ? "" : "s"}, 12 qubits,{" "}
             {w.timings_ms?.quantum_kernel_and_heads?.toFixed(1) ?? "—"} ms
           </div>
-          <p className="mt-1">{w.conditions.cost_note}</p>
-          <p className="mt-1">
-            The pairwise form of this kernel would need 4,000× more circuit
-            evaluations on this arm. Stated as circuit evaluations and runtime,
-            never as energy — <code>energy_kwh</code> is null everywhere in this
-            project.
-          </p>
-          <p className="mt-1 font-medium text-amber">
+          <p className="mt-1 text-[12px] font-medium text-amber">
             {w.conditions.simulator_disclosure}
           </p>
+          <QuantumViz />
         </div>
       ) : null}
 
@@ -705,8 +639,6 @@ function Findings({ w, onNext }: { w: Workup; onNext: () => void }) {
           {w.fold_spread ? (
             <p className="num mt-2">
               Fold spread {pct(w.fold_spread.min)} – {pct(w.fold_spread.max)} (
-              {num(w.fold_spread.disagreement, 3)} apart). Shown because this
-              recording was scored by all five folds.
             </p>
           ) : null}
         </div>
@@ -721,21 +653,8 @@ function Findings({ w, onNext }: { w: Workup; onNext: () => void }) {
               </li>
             ))}
           </ul>
-          <p className="mt-2">
-            <code>pca12_rbf_svm</code> outscores the quantum arm on this arm
-            (0.8314 against 0.8089). It is shown rather than hidden.
-          </p>
         </div>
       </div>
-
-      {w.markers ? (
-        <Note>
-          The per-marker deltas in the previous step are{" "}
-          <strong>occlusion</strong> — each marker replaced by its training
-          median and the recording re-scored. They are not SHAP, they are not
-          additive, and they do not sum to the prediction.
-        </Note>
-      ) : null}
 
       <button
         onClick={onNext}
@@ -747,8 +666,17 @@ function Findings({ w, onNext }: { w: Workup; onNext: () => void }) {
   );
 }
 
-function NextStep({ w, ecgId }: { w: Workup; ecgId: string }) {
+function NextStep({
+  w,
+  ecgId,
+  explain,
+}: {
+  w: Workup;
+  ecgId: string;
+  explain?: ExplainEntry;
+}) {
   const e = w.escalation;
+  const groups = w.condition_next_steps?.groups ?? [];
   if (!e) {
     return (
       <p className="text-[13px] text-muted">
@@ -770,6 +698,10 @@ function NextStep({ w, ecgId }: { w: Workup; ecgId: string }) {
 
   return (
     <div>
+      <div className="mb-1 text-[13px] font-medium text-ink">
+        Where this recording goes
+        <Explain entry={explain} label="next step" />
+      </div>
       <div className="space-y-2">
         {rungs.map((r, i) => {
           const reached = i + 1 === e.rung_reached;
@@ -800,27 +732,40 @@ function NextStep({ w, ecgId }: { w: Workup; ecgId: string }) {
         {e.clipping_note ? (
           <p className="mt-1 text-[12px] text-muted">{e.clipping_note}</p>
         ) : null}
-        {e.cohort_share_at_this_rung != null ? (
-          <p className="num mt-2 text-[12px] text-muted">
-            Across all 21,799 held-out recordings, {pct(e.cohort_share_at_this_rung)}{" "}
-            resolve at this rung, at accuracy{" "}
-            {num(e.cohort_accuracy_at_this_rung)}.
+      </div>
+
+      {/* The diagnostic groups the model scored, ranked for this recording.
+          NOT a diagnosis and NOT a test to order -- the ranking says where a
+          clinician would look first, nothing more. */}
+      {groups.length ? (
+        <div className="mt-4">
+          <div className="text-[13px] font-medium text-ink">
+            What the model would have a clinician look at first
+          </div>
+          <div className="mt-2 space-y-1.5">
+            {groups.map((g) => (
+              <div
+                key={g.group}
+                className="flex items-baseline gap-3 rounded border border-rule bg-white px-3 py-2"
+              >
+                <span className="w-12 shrink-0 text-[13px] font-semibold text-ink">
+                  {g.group}
+                </span>
+                <span className="num w-14 shrink-0 text-[13px] text-ink">
+                  {pct(g.p_present)}
+                </span>
+                <span className="flex-1 text-[12px] text-muted">{g.means}</span>
+                <span className="num shrink-0 text-[11px] text-faint">
+                  AUROC {num(g.auroc)}
+                </span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-[12px] leading-relaxed text-muted">
+            {w.condition_next_steps?.caveat}
           </p>
-        ) : null}
-      </div>
-
-      <div className="mt-4 rounded border border-amber/30 bg-amber-soft p-4">
-        <div className="text-[13px] font-semibold text-amber">
-          The result we volunteer before anyone asks
         </div>
-        <p className="mt-1 text-[13px] text-amber">{e.the_null.statement}</p>
-      </div>
-
-      <Note>{e.heading_note}</Note>
-      <div className="mt-2 text-[12px] text-muted">
-        <span className="font-medium text-ink">We may not claim:</span>{" "}
-        {e.may_not_claim.join("; ")}.
-      </div>
+      ) : null}
 
       {ecgId ? (
         <Link
@@ -831,9 +776,7 @@ function NextStep({ w, ecgId }: { w: Workup; ecgId: string }) {
         </Link>
       ) : (
         <p className="mt-4 text-[12px] text-muted">
-          A printable report is available for recordings identified by{" "}
-          <code>ecg_id</code>. This workup came from an upload, which this app
-          does not store, so it cannot be reproduced from a URL.
+          Reports are available for recordings identified by an ecg_id.
         </p>
       )}
     </div>

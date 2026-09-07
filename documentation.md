@@ -1829,3 +1829,570 @@ single fold is valid for a record no fold has seen.
 
 The bundle is now **9.4 MB** (was 8.4 MB): four extra heads per fold plus four
 calibrators. It was re-exported once, verified, and left alone.
+
+---
+
+## Day 7d · 2026-09-07 — the plain-language layer
+
+| Day | Slot | Person | Task | Status | Output |
+|---|---|---|---|---|---|
+| 7 | d | Pranika | Plain-language layer for both frontends | done | `backend/app/plain.py`, `clinical/components/Headline.tsx`, `clinical/components/Signals.tsx` |
+| 7 | d | Pranika | Pin the marker vocabulary to the extractor | done | `ml/tests/test_plain_marker_vocabulary.py` |
+| 7 | d | Pranika | Ship the seven numberless plain-tier sentences | done | `frontend/components/Plain.tsx` |
+
+### The problem
+
+A judge with no ML background reads `V1_bp_lo` and `0.374` as noise. The
+platform had a rehearsed plain tier in `docs/GLOSSARY.md`, but only **six of
+its thirteen sentences** could be rendered, and the per-marker explanation on
+both live screens was a raw feature code next to a bar.
+
+### What was built
+
+**One vocabulary, in the backend.** `backend/app/plain.py` is welded onto every
+live payload at `live._run`, the single chokepoint both `/api/live/*` and
+`/api/clinical/*` pass through. Two apps render a workup — `frontend/` on :3000
+and `clinical/` on :3001 — and they are separate npm packages, so a vocabulary
+written in a component cannot be shared. Two copies of a sentence drift; this
+repo has already lost four claims that way.
+
+It ships two things: a plain name for each of the 120 markers (12 leads x 10
+statistics, transcribed from `ml/src/ptbxl_features.py`), and a three-line
+headline — verdict, why, what happens next — derived from `decision` and
+`clinical_tier` only.
+
+**Three layers, not one number.** The clinical findings screen now opens with
+the sentence, then the top three markers that moved the result, then the
+numbers. Nothing is hidden behind a toggle.
+
+### What was deliberately NOT built
+
+The proposal that prompted this work asked for several things that would have
+asserted claims this project measured and did not find. Each is now blocked by
+a test, not just by a decision:
+
+| Asked for | Why refused |
+|---|---|
+| "Early signs consistent with X — follow up within N days" | The lead-time experiment is a **null**: model 0.5643, age alone 0.6754, increment CI [−0.055, 0.298] includes zero |
+| "Traditional detection catches this at stage 3, we catch it at stage 1" | That comparison was never run. No artifact behind it |
+| Plain names like "irregular heartbeat rhythm" | A clinical reading of a summary statistic. `III_std` is how much the trace swings; no artifact maps it to a rhythm finding |
+| Drop the probability, show only the tier | Removing the number is exactly how `sealed_tier` and `clinical_tier` stopped being reconcilable with `calibration.json` — the Day 6 bug |
+| Call the occlusion deltas SHAP | They are occlusion, not additive, and do not sum to the prediction |
+| A red alarm state | `Ui.tsx` rejected this deliberately: the model does not diagnose, and a palette that shouts makes a claim the numbers do not support |
+| "Our detection engine" for the quantum part | Hiding the quantum component is the opposite of the honest framing in link 2 |
+
+`test_plain_marker_vocabulary.py` checks the shipped sentences — not the file
+text, which legitimately names the forbidden shapes in order to forbid them —
+against a list of banned phrases, and allows "diagnosis" only in negated form.
+
+### A bug this caught
+
+`test_warm_worker.py::test_warm_and_cold_agree_field_for_field` failed on the
+first full run. Its `_cold` helper calls `live._run_cold` directly, bypassing
+`live._run` — where the plain layer is attached. In production **both** paths
+go through `_run` (cold is the fallback branch inside it), so the helper was
+comparing a raw inference payload against a served one. Fixed in the helper,
+which now re-applies the same step, so the comparison stays field-for-field
+across all the new fields too.
+
+### Numbers actually seen
+
+- `ecg_id 13`: P(abnormal) 0.3205, `answer`, headline "This recording looks
+  like the normal ones." Top mover Lead III trace swing at +3.8 pts.
+- `ecg_id 1`: P(abnormal) 0.3740, `low_concern` on a `high` sealed tier — the
+  inversion the headline now states in words rather than leaving to be read
+  off two tier names.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| `pytest ml/tests -q` | **190 → 210 passed** |
+| `npx tsc --noEmit`, both apps | clean |
+| `npx next build`, both apps | clean |
+| Live payload, `/api/clinical/workup` | headline and plain marker names present |
+
+### Day 7d (cont.) — the notes stripped for the judge-facing demo
+
+All 11 `<Note>` blocks are gone from the clinical app, plus the explanatory
+paragraphs in Findings and Next step. ~2,800 characters of copy removed across
+`clinical/app/page.tsx`, `Signals.tsx`, `Headline.tsx` and
+`frontend/app/clinic/page.tsx`.
+
+Four things survived as short labels rather than paragraphs, because deleting
+them changes what the screen asserts rather than how much it says:
+
+| Kept as | Was |
+|---|---|
+| `Disclaimer` bar, unchanged | It is the only remaining statement that this is not a diagnostic device and not a claim of detection sooner than a clinician. It is pinned, visible without scrolling, and it now carries alone what six cards used to repeat |
+| "occlusion, not SHAP — not additive" (11 words, on the Signals heading) | A six-line paragraph |
+| "percentile — unusual, not abnormal" (on the marker heading) | A three-line Note |
+| The simulator disclosure in the quantum card | unchanged — it is served, not hard-coded |
+
+**Removed on request, and worth knowing before the room:** the amber "result we
+volunteer before anyone asks" card carrying `the_null.statement`, and the
+"We may not claim: …" line. Both were the on-screen form of PITCH.md's answer
+to *"so do you actually detect disease early?"*. The answer is still in
+`docs/PITCH.md` and `docs/DEMO_SCRIPT.md` for the presenter to give verbally,
+and the Disclaimer bar still states the substance; but the screen no longer
+volunteers it unprompted.
+
+**A test caught a regression during the edit.** `test_clinical_app.py`'s banned
+phrase scan (`\bearl(y|ier|iest)\b`) fired on a code *comment* added in
+`Headline.tsx` that quoted the caveat verbatim. Reworded. The scan reads
+comments as copy, which is correct — a comment quoting a banned claim is one
+copy-paste away from being rendered.
+
+| Check | Result |
+|---|---|
+| `pytest ml/tests -q` | **210 passed** |
+| `npx tsc --noEmit`, both apps | clean |
+| `npx next build`, both apps | clean |
+
+### Day 7e · 2026-09-07 — plain language, the ML/QML split, tooltips
+
+| Day | Slot | Person | Task | Status | Output |
+|---|---|---|---|---|---|
+| 7 | e | Pranika | Served vocabulary + `/api/clinical/vocabulary` | done | `backend/app/plain.py`, `backend/app/main.py` |
+| 7 | e | Pranika | (i) tooltips in layman terms | done | `clinical/components/Explain.tsx` |
+| 7 | e | Pranika | "Which part is quantum?" card | done | `clinical/components/Pipeline.tsx` |
+| 7 | e | Pranika | "What this result does and does not mean" | done | `clinical/components/Meaning.tsx` |
+| 7 | e | Pranika | Replace the amber disclaimer bar | done | `clinical/components/Ui.tsx` |
+
+### The three gaps this closed
+
+**1. The screen never said which half was quantum.** `Pipeline.tsx` lists all
+eight steps with a per-step badge: two quantum, six ordinary ML, matching
+CLAUDE.md's "only two stages are quantum". Each quantum step states *why* it is
+quantum. The card ends with the loss volunteered — the quantum steps did not
+produce a more accurate model — and with `hardware.json`'s `completed: false`
+stated as "no quantum hardware was used".
+
+**2. The screen never said what the result meant for detecting disease sooner.**
+`Meaning.tsx`: what it is (a screening result about one recording), what it is
+not (the lead-time null, with 0.5643 against age at 0.6754), and where the
+argument actually lives (upstream, in choosing markers that do not fail on the
+same patients — which matters most when the signal is faint and varies by
+patient). This is PITCH.md's five-link argument, said once, on the screen a
+judge is actually looking at.
+
+**3. No term explained itself.** `Explain.tsx` is an (i) that opens on hover,
+focus and tap and closes on Escape. Thirteen terms, each with a layman sentence
+and — where there is one — the *misreading*, named, because the misreading is
+usually the reader's first guess. `sealed_tier`'s entry states the NORM
+inversion outright rather than leaving two contradictory tier names on screen.
+
+### The amber bar is gone
+
+Replaced by a grey `Research prototype · not a diagnostic device` chip in the
+header, carrying the full sentence in its tooltip. The bar shouted and was the
+first thing anyone saw; the words still have to exist somewhere, because this
+screen puts a probability next to a patient.
+
+### A guard gap this created, and closed
+
+Moving the clinical app's prose into the backend took it **out of the reach of
+`test_clinical_app.py`**, which scans `clinical/*.tsx` for words this dataset
+cannot support. The words still render on the same screen — they arrive over
+HTTP now. `test_plain_marker_vocabulary.py` applies the same scan at the new
+source, and it immediately caught `HEADLINE_CAVEAT` saying "caught **earlier**
+than a clinician". The original disclaimer bar had said "**sooner**" for exactly
+this reason; the new sentence now does too. That copy had been rendering in the
+app since Day 7d, ban and all, purely because it travelled over the network.
+
+Three further guards were added: exactly two stages may be labelled quantum and
+each must say why; the pipeline verdict must state the quantum arm did not win
+on accuracy and that no hardware was used; the meaning card must carry the
+lead-time numbers rather than a bare apology.
+
+| Check | Result |
+|---|---|
+| `pytest ml/tests -q` | **210 → 215 passed** |
+| `npx tsc --noEmit`, both apps | clean |
+| `npx next build`, both apps | clean |
+| `/api/clinical/vocabulary` | 13 terms, 8 stages (2 quantum), 5 meaning fields |
+
+### Day 7f · 2026-09-07 — project renamed to Sigil
+
+The display name "Egreen Quanta" is now **Sigil** everywhere it is shown: both
+app titles and headers, the printable report, `README`, `CLAUDE.md`, the docs,
+`setup.sh`/`demo.sh` banners, and all three notebooks. `notebooks/egreen_quanta.ipynb`
+→ `notebooks/sigil.ipynb` (git mv; stored outputs intact, `test_notebook_outputs.py`
+still green). The worker handshake constants `EGREEN_WORKER_READY` /
+`EGREEN_INFER_REQUEST` → `SIGIL_WORKER_READY` / `SIGIL_INFER_REQUEST`, changed in
+`live.py` and `infer_ptbxl.py` together so the warm worker keeps handshaking.
+
+**`commitment/protocol.yaml` was NOT touched.** It carries an internal slug
+`project: egreen_quanta_sih26139` on line 11. That string is referenced by
+nothing — not `seal.py`, not the backend, not a test — and it sits inside the
+sealed tarball behind hash `8735533a…`. Editing it would break that hash and
+its two-commit git history from 2026-09-02, which is the single artifact
+proving the seal predates every result (PITCH.md, verdict.md, the backend seal
+route all rest on it). CLAUDE.md rule 6 forbids it outright. The old slug
+staying put is positive evidence the seal predates the rename. Same for
+`commitment_addendum/` — it contains no occurrence anyway.
+
+### Same day — three demo-prep trims
+
+- The amber "not a diagnostic device" tail is off the header chip; it now reads
+  just **Research prototype**, full sentence still in its tooltip (and still in
+  `Ui.tsx`, so `test_the_disclaimer_is_in_the_page_chrome` holds).
+- The per-field **"recorded · not scored"** chips are gone from the intake grid
+  and the printable report. One quiet line — "Context for the report — every
+  field optional, none used by the model" — carries it now, with an (i).
+- **Infarction stage** is a dropdown of PTB-XL's own six labels plus a blank
+  default, not a free-text box. New tooltip explains what the staging means
+  (Stadium I acute → III old scar) and that the field is optional and unscored.
+  Backend `EXPLAIN` gained `intake` and `infarction_stage` entries.
+
+### Day 7g · 2026-09-07 — the ECG viewer and the progress stepper
+
+| Day | Slot | Person | Task | Status | Output |
+|---|---|---|---|---|---|
+| 7 | g | Pranika | 12-lead ECG preview, slide-over | done | `ml/src/infer_ptbxl.py --waveform`, `backend/app/live.py:waveform`, `/api/live/waveform/{id}`, `clinical/components/EcgViewer.tsx` |
+| 7 | g | Pranika | AI-style pipeline progress stepper | done | `clinical/components/RunProgress.tsx`, `STAGES` gained a `kind` |
+
+**The viewer.** Picking a held-out recording now opens a right-hand slide-over
+showing all 12 leads drawn as SVG (no library, no network beyond one call),
+standard limb-then-chest grid, fixed 1 mV scale so a flat lead does not look
+dramatic. "Score this recording" in the footer is what actually runs the
+pipeline. `Esc` or the scrim closes it and changes nothing.
+
+`ml/src/infer_ptbxl.py --waveform <ecg_id>` emits the millivolt samples through
+the pipeline's own `pf.read_header` / `pf.read_signal` — no second WFDB parser,
+no bundle loaded, nothing scored. `backend/app/live.py:waveform` shells out to
+it (rule 3), caches per process. `test_the_waveform_preview_scores_nothing_and_says_so`
+fails if `waveform_json` ever loads `Bundle()` or mentions `p_abnormal`.
+
+**"Pick and choose which leads to use" was declined, and the panel says why.**
+All 120 features come from all 12 leads, and the 12-marker panel was fixed by
+the sealed QUBO stage before any recording was seen. A lead-drop control would
+either do nothing to the result (a lie on screen) or feed the model an input it
+was never measured on (rule 5). The lead toggles in the viewer only change what
+the clinician sees; the panel states this in one line with an (i).
+
+**The progress stepper.** The stream already computes everything in one call
+then replays the stages it ran, each with a stopwatch-measured millisecond
+count. `RunProgress.tsx` reveals those one at a time (~260 ms apart) for
+legibility, badges each `classical` / `quantum` to match the pipeline card, and
+still says every number was measured after the step finished. `STAGES` in
+`clinical.py` gained a `kind` field; `test_the_progress_stages_agree_with_the_pipeline_card`
+binds it to `plain.PIPELINE` so the stepper and the card cannot disagree about
+which steps are quantum. Exactly one streamed stage is quantum — marker
+selection is the other quantum step and is not per-recording.
+
+| Check | Result |
+|---|---|
+| `pytest ml/tests -q` | **215 → 217 passed** |
+| `npx tsc --noEmit`, both apps | clean |
+| `npx next build`, both apps | clean |
+| `/api/live/waveform/2` | 200, 12 leads x 1000 samples |
+
+### Same day — infarction field removed
+
+The workup assumes a healthy screening subject, so **infarction stage** is off
+the intake form entirely: dropped from the `Intake` type, `EMPTY_INTAKE`,
+`backend/app/clinical.py:INTAKE_FIELDS`, and the `infarction_stage` /
+`intake` entries in `plain.EXPLAIN`. The intake grid is now age, sex, height,
+weight — four optional context fields, no helper line above them. The report's
+intake echo carries the same four.
+
+### Day 7h · 2026-09-07 — findings rework, quantum graph, report + local save
+
+| Task | Output |
+|---|---|
+| Remove the WFDB-spec block from Recording | `clinical/app/page.tsx` |
+| Per-marker (i) tooltips on "what moved the result" | `clinical/components/Signals.tsx` |
+| ML vs QML, same recording, prominent | `backend/app/clinical.py:model_comparison`, `clinical/components/ModelCompare.tsx` |
+| "What diagnostic groups are" — the five named | `plain.EXPLAIN["superclass"]`, rendered inline |
+| Credible quantum graph | `/api/quantum` kernel diagnostics → `clinical/components/QuantumViz.tsx` |
+| Next step: ranked condition groups + rung | `backend/app/clinical.py:_condition_next_steps` |
+| Report simplified + save to device | `clinical/app/report/[id]/page.tsx` |
+
+**ML vs QML for the same recording.** `model_comparison` in the payload:
+`quantum_svm_trained` alongside `rbf_svm` and `pca12_rbf_svm`, each with what it
+said about *this* recording and its pooled test-set AUROC. `best_auroc_model`
+is `pca12_rbf_svm` (0.8314 vs the quantum arm's 0.8089) and the served note
+says the quantum model "is not the best on the board". `ModelCompare.tsx`
+renders it in the findings, badged QML / ML, not buried at the bottom. Two
+guard tests hold the framing.
+
+**The quantum graph.** `QuantumViz.tsx` pulls `/api/quantum/0` and draws the
+60×60 kernel-similarity slice as a heatmap, plus the off-diagonal spread
+(mean 0.381, SD 0.220 — a collapsed kernel would have ~0 spread), the 24-of-36
+active projection directions, and the 12,722 one-per-patient circuit
+evaluations. Every number is from the sealed scoring artifact; nothing is
+computed in the browser.
+
+**Next step.** `_condition_next_steps` ranks the four non-NORM condition heads
+by this recording's probability, each with its AUROC, under the caveat "where
+the model would have a clinician look first, not what the patient has". It
+names no disease and points to no test — `test_next_step_names_no_disease_and_recommends_no_test`
+enforces that, since CLAUDE.md rule 5 and `test_clinical_app.py` both forbid
+marker→disease inference here. The user asked for "possible diseases to test
+for"; this is the defensible form of that.
+
+**The lead-time-null card was removed from the demo screen** (`Meaning.tsx`
+deleted) at the user's decision. The `SCREENING_MEANING` constant and its guard
+test stay in the backend — invisible to the demo — and the **report still
+carries the null in full** ("model 0.5643, age alone 0.6754, reported as a
+negative result"). The report is the formal artifact; the demo slide is not.
+PITCH.md rule 7 coverage is preserved through the report + the Pipeline card's
+"did not win on accuracy" verdict, both still shipping.
+
+**Report.** Rewritten: Patient / Impression / Diagnostic groups (ranked table) /
+Disposition / a three-line Methods-and-limits footer. "Save to this device"
+writes the full workup to `localStorage` (`sigil.reports.<id>`) with a small
+index and a "Saved on this device" list; try/catch throughout, nothing leaves
+the browser.
+
+| Check | Result |
+|---|---|
+| `pytest ml/tests -q` | **217 → 219 passed** |
+| `npx tsc --noEmit`, both apps | clean |
+| `npx next build`, both apps | clean |
+| `/api/clinical/workup` | `model_comparison`, `condition_next_steps` present |
+
+### Day 7i · 2026-09-07 — cancer and Parkinson's clinical routes
+
+| Task | Output |
+|---|---|
+| Replay backend for arms A and B | `backend/app/replay.py`, 4 routes under `/api/replay/*` |
+| Parkinson's voice screening route | `clinical/app/parkinsons/page.tsx` |
+| Gene expression panel route | `clinical/app/cancer/page.tsx` |
+| Three-arm nav | `clinical/components/ArmNav.tsx` |
+| Guards | `ml/tests/test_replay_arms.py`, 12 tests |
+
+**Neither arm can score live, and both say so.** `artifacts/inference/` holds a
+fitted bundle for arm C only. Arms A and B serve the probabilities the scoring
+run already produced, each from the fold that held that subject out.
+`REPLAY_NOTE` ships on every payload and names the ECG arm as the only live one,
+so a reader cannot assume none of them are.
+
+**The row-to-subject mapping is checked, not assumed.** The pooled
+`*_preds_*.npz` arrays are fold-major, not source order. `_pooled()` rebuilds
+the subject order from the fold manifest and **refuses** if the reconstructed
+fold labels disagree with the stored ones — the guard is lifted from
+`ml/src/export_cohort.py:load_pooled()`, which exists because a silently
+shuffled cohort attaches the right probability to the wrong subject.
+
+**Arm B (Parkinson's) is a genuine screening route.** 756 recordings from 252
+people, healthy controls present, and it does not saturate: `random_forest`
+0.8094 against `dummy` 0.4659, quantum 0.7748. The screen shows the plain
+verdict, the calibrated probability, the sealed tier, answer-or-decline, and
+the quantum-vs-classical comparison for that same subject. Because this replays
+a **scored test set**, the recorded answer exists — so it is shown, and when the
+model is wrong the screen says "the model was wrong here". The first subject
+checked (`row_26`, true label parkinsons, p 0.121) is exactly such a miss.
+
+**Arm A is NOT a cancer screening route, and the code enforces it.** Its task is
+`BRCA_vs_rest` over 801 tumour samples — BRCA 300, KIRC 146, LUAD 141, PRAD 136,
+COAD 78 — with **no healthy controls at all**, and every model reaches AUROC
+1.000. `docs/arm_a_audit.md` reports it as a declared saturation control. So
+`/cancer` has **no probability, no risk tier and no patient card**; it is a
+panel-selection showcase for link 2, where this arm is strongest: 20,531 genes →
+300 candidates → 12 chosen by annealing, shared failure **0.031–0.039 vs
+0.089–0.144 naive** (ratio computed from the artifact, 3.33, never typed in).
+The 1.000 is shown and labelled a solved task rather than omitted — a judge
+finding it in the artifacts after it was left off the screen is the worst
+version of that conversation.
+
+Four guard tests hold that line: `test_the_cancer_route_shows_no_risk_score`
+fails if `p_disease`, `clinical_tier`, `sealed_tier`, `abstain_threshold` or
+`ReplaySubject` ever appear in the cancer page's code.
+
+**Two of my own guards were wrong on first run and were fixed rather than
+loosened blindly:** the ml-import ban flagged `"python ml/src/baselines.py"`,
+which is the *needs* string rule 5 requires, so it now bans imports and fitting
+calls rather than the word; and the existing `early` scan in
+`test_clinical_app.py` correctly caught that word in a new code comment, which
+was reworded.
+
+| Check | Result |
+|---|---|
+| `pytest ml/tests -q` | **219 → 231 passed** |
+| `npx tsc --noEmit`, both apps | clean |
+| `npx next build`, clinical | clean, 5 routes |
+| `/`, `/parkinsons`, `/cancer` | all 200 |
+
+### Day 7j · 2026-09-08 — pipeline explainers and demos for arms A and B
+
+| Task | Output |
+|---|---|
+| Per-arm pipeline, measured per stage | `backend/app/replay.py:pipeline`, `/api/replay/pipeline` |
+| Subject input view (arm B) | `backend/app/replay.py:subject_input`, `/api/replay/input` |
+| Voice marker vocabulary | `plain.VOICE_FAMILIES`, `describe_voice_marker` |
+| Pipeline card + walkthrough demo | `clinical/components/ArmPipeline.tsx` |
+| Marker slide-over (arm B) | `clinical/components/MarkerViewer.tsx` |
+| Guards | `ml/tests/test_replay_arms.py` 12 → 18 tests |
+
+**The pipeline is now explained per arm, with real numbers at every stage.**
+Seven stages, two of them quantum, each carrying a figure read from an artifact
+and naming which one: arm A `20,531 → 20,084 kept → 300 candidates → 12 markers
+→ 801 circuit evaluations`; arm B `753 → 696 → 300 → 12 → 756`. Both quantum
+stages state *why* they are quantum.
+
+**Each arm now has a demo.** On `/parkinsons`: pick a subject → a slide-over
+shows the **twelve measurements the model actually reads**, each with a plain
+description and its percentile against that fold's training rows → "Score this
+subject" walks the seven stages one at a time → the result appears. That is the
+same shape as the ECG route's viewer-then-run flow. On `/cancer` there is no
+subject to score, so the walkthrough itself is the demo: press "Walk the
+pipeline" and the funnel from 20,531 to 12 reveals stage by stage.
+
+**The walkthrough does not pretend to be a live run.** The probability is
+fetched and final before the first stage appears; the animation is presentation
+only. `measured_when` is rendered on every walkthrough and says the figures come
+from the scoring run across all five folds, not from a request happening now —
+guarded by `test_the_pipeline_says_its_numbers_are_from_the_scoring_run`.
+
+**Arm B's markers turned out to have real names**, unlike arm A's anonymised
+gene indices — `DFA`, `ppq5Jitter`, `tqwt_TKEO_std_dec_12` and so on. They are
+described by family in `plain.VOICE_FAMILIES` under the same contract as the
+ECG leads: what the number *measures*, never what it means clinically.
+`test_every_voice_marker_in_every_panel_has_a_plain_description` checks the
+descriptions against the panels **actually selected across all five folds**, so
+a re-run of `qubo_select.py` that picks a new feature family fails here rather
+than on stage. All 34 distinct markers across the five folds are covered.
+`test_the_voice_descriptions_state_no_clinical_reading` bans "tremor",
+"breathy", "hoarse", "symptom" and similar.
+
+**Row alignment was verified before being trusted, again.** `subject_input`
+maps a global subject index to (fold, row) and then checks the stored feature
+matrix's label against the stored prediction's label for that row — refusing if
+they disagree, because the values would otherwise belong to someone else. The
+alignment was confirmed against all five folds on both arms before the code was
+written.
+
+**Arm A refuses the subject view outright.** `subject_input("A", …)` returns a
+refusal: every sample on that arm is an already-diagnosed tumour, and a
+per-subject card there is how a saturation control starts looking like a cancer
+risk workup.
+
+| Check | Result |
+|---|---|
+| `pytest ml/tests -q` | **231 → 237 passed** |
+| `npx tsc --noEmit`, both apps | clean |
+| `npx next build`, clinical | clean |
+| `/`, `/parkinsons`, `/cancer` | all 200 |
+
+### Day 7k · 2026-09-08 — the gene arm reframed: generalisation, not cancer
+
+| Task | Output |
+|---|---|
+| Arm A narrative reframed as method transfer | `backend/app/replay.py:REPLAY_ARMS["A"]` |
+| Per-arm answer wording, served not invented | `wording` on `/api/replay/overview`, `/api/replay/subject` |
+| Arm A subject view opened, with no biology | `replay.subject_input`, `plain.describe_gene_marker` |
+| `/cancer` rebuilt as a walkable demo | `clinical/app/cancer/page.tsx` |
+| Jargon reduced on the voice route | `clinical/app/parkinsons/page.tsx`, `MarkerViewer.tsx` |
+| Guards rewritten from "no number" to "no risk wording" | `ml/tests/test_replay_arms.py` 18 → 21 tests |
+
+**What changed and why.** `/cancer` was a static report: no sample to pick, no
+answer, nothing to walk. That made the arm hard to present beside the ECG route
+even though the pipeline behind it is the same five stages, unmodified — which
+is the whole reason the arm is worth a route. It now runs the same shape as the
+other two: pick a held-out sample → see the twelve gene readings the model
+reads → walk the stages → see the answer, with every model's score on the same
+sample beside it.
+
+**The framing moved from "cancer" to "the method is not built around one
+disease."** The page leads with the same five stages, pointed at a measurement
+that looks nothing like an ECG, and the honesty box — *this is not a cancer
+test* — still sits above every number on the page.
+
+**The answer is a class call, and the wording is served, not written by the
+screen.** `REPLAY_ARMS[arm]["wording"]` carries the question, the label for the
+probability and, on arm A, the sentence "it is not a chance of having cancer —
+every sample here already has one." Arm A declares `kind: "class_call"`; arm B
+declares `risk_score`. `/cancer` renders no risk tier at all, because on this
+arm a high score means *looks like breast tissue*, not *high risk* — the same
+shape as the arm C tier inversion this project already shipped once.
+
+**The arm A subject view is no longer refused.** It used to return a refusal on
+the grounds that a per-subject card reads as a cancer risk workup. What that
+actually cost was the one view showing the pipeline is input-agnostic. The
+values are now served with `is_risk_score: false`, and every marker reports
+`known: false` — the release ships anonymised indices, so `describe_gene_marker`
+says what the number is (*how strongly gene 1750 was being read out*) and
+nothing about what the gene does. The refusal was protecting the framing, which
+is now fixed in `wording` instead.
+
+**A real bug surfaced while opening it.** Arm A's `screened.npz` holds feature
+columns only; its labels live in `data.npz` beside it. The label cross-check —
+the guard that stops one sample's measurements being shown against another's
+answer — would have crashed on `yte`. `_clean_fold` now pulls labels from
+whichever file has them and refuses if the two files disagree about the split
+size.
+
+**The tests were rewritten, not deleted.** Five guards banned `p_disease`,
+`clinical_tier` and `ReplaySubject` from the page outright; that banned the demo
+rather than the overclaim. They are replaced by guards on the wording: arm A
+must declare `class_call`, must ship the not-a-risk sentence, must render it,
+and must carry no tier. Two new guards check the anonymised-marker contract and
+the label cross-check.
+
+**Jargon reduced on `/parkinsons` too**, at the user's request: "held-out
+subject" → "someone the model never trained on", fold badges dropped, `f0…f4`
+and "fold" → "split", `AUROC` column → "score", "sealed tier 'high'" hint
+removed, "decision boundary" → "the line the model draws", and the marker
+percentile now reads `42%` with a legend saying what it means.
+
+| Check | Result |
+|---|---|
+| `pytest ml/tests -q` | **237 → 240 passed** |
+| `npx tsc --noEmit`, clinical | clean |
+| `npx next build`, clinical | clean |
+| `/api/replay/{overview,subjects,subject,input}?arm=A` | all 200, all `ready` |
+
+**Same day, follow-up: the warning block came off and the prose was cut.** The
+amber *"Read this first: this is not a cancer test"* panel sat above the demo
+and was four sentences long. The fact still has to be on the page, so it is now
+one line in the opening card, in the quiet grey: *the question here is which
+organ a sample came from, not whether anyone is ill — there are no healthy
+people in this dataset, so it is not a cancer test.* The guard changed shape
+with it: `test_the_cancer_route_states_it_is_not_screening` now checks the
+backend says the sentence **and** the page renders it, rather than looking for
+the words typed into the page. Every narrative string on both replay arms and
+`REPLAY_NOTE` were shortened; the long footers on `/cancer` and `/parkinsons`
+were cut to a line each.
+
+**The stale server, which is what was actually on screen.** The API on port
+8000 had been running since 00:24 without `--reload`, so the browser was
+showing the *old* narrative and `/api/replay/input?arm=A` was still returning
+the old refusal — which is what surfaced as "this sample has not run" when a
+sample was clicked. Nothing was wrong with the code. Restarted with `--reload`;
+arm A's input route now returns `ready: true` with twelve markers.
+
+| Check | Result |
+|---|---|
+| `pytest ml/tests -q` | **240 passed** |
+| `npx next build`, clinical | clean |
+| `/api/replay/input?arm=A&index=0` on :8000 | `ready: true`, 12 markers |
+
+**Same day, second follow-up: replay banner removed on /parkinsons, upload
+removed from /, "New workup" added everywhere.** The amber "Stored answers,
+not live scoring" banner on `/parkinsons` is gone; the fact still surfaces once,
+quietly, next to the result card via `subject.replay_note` -- same pattern as
+arm A's disclaimer, which also moved from a warning block into ordinary text.
+`test_the_parkinsons_route_renders_the_replay_note` now checks the served
+sentence still says the number isn't being recomputed, rather than pinning the
+banner's exact heading.
+
+**"Or upload a pair" is removed from `/`.** The `.hea`/`.dat` file picker,
+`runUpload`, the `files` state and the `Upload` icon import are gone from
+`clinical/app/page.tsx`; picking a held-out recording is the only path into
+step 2 now. `POST /api/clinical/workup/upload` is untouched on the backend --
+no test or other screen depended on the frontend control, so removing the
+button does not touch rule 3 or 4.
+
+**"New workup" now exists on all three clinical routes.** It was ECG-only.
+`/parkinsons` and `/cancer` each gained the same header button and a `reset`
+that clears the picked subject/sample and its result without re-fetching the
+subject list or pipeline explainer -- those are the same for whoever looks
+next.
+
+| Check | Result |
+|---|---|
+| `pytest ml/tests -q` | **240 passed** |
+| `npx tsc --noEmit`, clinical | clean |
+| `npx next build`, clinical | clean |
