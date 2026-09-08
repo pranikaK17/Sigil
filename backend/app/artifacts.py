@@ -34,6 +34,7 @@ ARMS = {
         "kernel_summary": "kernel_summary.json",
         "gram_dir": "fold_{k}",
         "preds_prefix": "preds_",
+        "hardware": "hardware.json",
     },
     "B": {
         "label": "Parkinson's voice",
@@ -46,6 +47,7 @@ ARMS = {
         "kernel_summary": "parkinsons_kernel_summary.json",
         "gram_dir": "parkinsons_fold_{k}",
         "preds_prefix": "parkinsons_preds_",
+        "hardware": None,
     },
     "C": {
         "label": "PTB-XL ECG",
@@ -58,6 +60,7 @@ ARMS = {
         "kernel_summary": "ptbxl_kernel_summary.json",
         "gram_dir": "ptbxl_fold_{k}",
         "preds_prefix": "ptbxl_preds_",
+        "hardware": "hardware_ptbxl.json",
     },
 }
 

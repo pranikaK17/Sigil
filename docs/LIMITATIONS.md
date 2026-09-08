@@ -19,7 +19,13 @@ Every claim the project makes must survive questioning. This file is the referen
 
 **Dataset is roughly balanced; real screening is not.** See the prevalence analysis for what that does to PPV.
 
-**Quantum ran in simulation, and only in simulation.** Every quantum component ran in exact statevector simulation (`qiskit.quantum_info.Statevector`). A hardware run was **attempted and not completed** — there was no `QISKIT_IBM_TOKEN` in the environment. `artifacts/results/hardware.json` records `attempted: true, completed: false` and the reason. The circuit object is hardware-ready and unmodified: it is the same object that would be submitted. There is no job ID, because there was no job.
+**Every reported number was simulated. The circuit was separately checked on a real QPU.** Two different statements, and they must not be merged.
+
+*The results:* every metric in `metrics.json`, `metrics_ptbxl.json` and `metrics_parkinsons.json` came from exact statevector simulation (`qiskit.quantum_info.Statevector`). No AUROC, no confidence interval and no sealed comparison on any arm has ever touched quantum hardware.
+
+*The circuit:* on 2026-09-08 the arm C encoding ran on **ibm_fez** (156-qubit Heron r2), job `dafoa4d1ierc738nkpfg` — 8 PTB-XL training recordings, 12 qubits, 36 observables, 4096 shots, no error mitigation. Transpilation took the circuit from depth 12 to 15. Hardware and simulator agreed to a **mean absolute difference of 0.0153 against shot noise of 0.0156**, with **93.8% of the 288 expectation values inside 3x shot noise** and a worst case of 0.1387 (8.9x shot noise). `artifacts/results/hardware_ptbxl.json` records the job ID.
+
+That validates one narrow thing: the object we simulate is the object that runs, and it survives transpilation onto real coupling maps. It is 8 training recordings on a queue-shared device, so it is **not** a performance result and is not merged into any metrics file. Arms A and B have no hardware run at all — arm A's `hardware_run.py` still targets the retired `ibm_quantum` channel and would not authenticate today.
 
 **The seal proves the protocol did not change after results were seen. It does not prove no experiment was run before sealing.** Say this before a judge has to ask.
 
@@ -61,6 +67,7 @@ thing entirely: TreeExplainer over `random_forest`, precomputed, cohort-level.
 - Quantum-optimised marker selection produces measurably more diverse panels than naive selection
 - We measured **runtime** and **circuit-evaluation count** (`scaling.json`, `n_circuit_evaluations`)
 - Our projected kernel costs one circuit evaluation per patient rather than one per pair — **480x** fewer evaluations on arm A (801 vs 384,480) and **4,000x** on arm C (12,722 vs 50,888,000), for the identical kernel
+- **That the arm C encoding was executed on a real QPU and matched the simulator to within shot noise on average** — `ibm_fez`, job `dafoa4d1ierc738nkpfg`, 8 recordings, mean difference 0.0153 vs shot noise 0.0156. Say "the circuit was validated on hardware", never "the results were produced on hardware"
 
 ## Claims we may not make
 
@@ -68,7 +75,8 @@ thing entirely: TreeExplainer over `random_forest`, precomputed, cohort-level.
 - Exponential speedup
 - Beats all classical methods
 - Detects disease earlier than current clinical practice
-- **That we validated on real quantum hardware.** We did not. The run was attempted and did not complete. See above.
+- **That our results were produced on, or validated by, real quantum hardware.** A real QPU run exists and it is worth stating — but it validated the *encoding* on 8 recordings, not a single reported metric. Every AUROC on every arm is simulated. "We validated our results on quantum hardware" is false; "we validated the circuit on quantum hardware" is true. See above.
+- **That the hardware run says anything about accuracy.** It has no labels, no test set and 8 patients. It cannot support a claim about performance in either direction.
 - **Anything stated in energy units (kWh, joules, carbon).** `energy_kwh` is `null` for every model on every arm because the accounting never ran. State efficiency as runtime and circuit evaluations, which are measured. A runtime number presented as an energy number is a fabricated number.
 - Selected markers cause disease
 

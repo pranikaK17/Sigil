@@ -370,12 +370,35 @@ def vqc(arm: str = Query("A")):
 
 
 @app.get("/api/hardware")
-def hardware():
-    """Whether a real-QPU run was attempted, and what came back."""
-    payload = results("hardware.json")
+def hardware(arm: str = Query("A")):
+    """Whether a real-QPU run was attempted on THIS arm, and what came back.
+
+    Arm-keyed on purpose. Only arm C has run on a device (ibm_fez); serving
+    that record on arm A's or arm B's screen would claim a hardware run for
+    data that never left the simulator, which is the same class of error as
+    the tier inversion -- a true number rendered against the wrong arm.
+    """
+    cfg = arm_config(arm)
+    if not cfg:
+        return bad_arm(arm)
+
+    name = cfg.get("hardware")
+    if not name:
+        # No script exists for this arm. Say that, rather than falling back to
+        # another arm's file or implying the run is merely pending.
+        return {
+            "ready": True, "arm": arm.upper(),
+            "attempted": False, "completed": False,
+            "reason": "no hardware run has been written for this arm",
+            "note": ("Only the ECG arm has been run on a real device. This "
+                     "arm's quantum components are simulated exactly, and no "
+                     "figure here came from hardware."),
+        }
+
+    payload = results(name)
     if not payload:
-        return not_ready("python ml/src/hardware_run.py")
-    return {"ready": True, **payload}
+        return not_ready("venv-hw/bin/python ml/src/hardware_run_ptbxl.py")
+    return {"ready": True, "arm": arm.upper(), **payload}
 
 
 @app.get("/api/shap/{fold}")

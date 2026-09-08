@@ -652,7 +652,10 @@ def pipeline(arm):
             "pipeline was run across all five folds -- not from a request "
             "happening now. This arm has no live path."),
         "hardware": ("Everything was simulated exactly on an ordinary "
-                     "computer. No quantum hardware was used."),
+                     "computer, and no number here came from quantum "
+                     "hardware. The same circuit was checked once on a real "
+                     "IBM machine -- on the ECG arm, not this one -- and it "
+                     "matched the simulator. That check produced no score."),
     }
 
 

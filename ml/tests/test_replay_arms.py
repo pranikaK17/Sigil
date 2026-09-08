@@ -285,7 +285,18 @@ def test_the_pipeline_says_its_numbers_are_from_the_scoring_run():
         when = m.pipeline(arm)["measured_when"].lower()
         assert "scoring run" in when
         assert "not from a request" in when or "no live path" in when
-        assert "no quantum hardware" in m.pipeline(arm)["hardware"].lower()
+        # A real QPU run now exists (arm C, ibm_fez). That makes this line
+        # MORE load-bearing, not less: the card must still deny that these
+        # numbers came off a device, and must not imply this arm was the one
+        # that ran. Checked as substance, not as a fixed phrase.
+        hw = m.pipeline(arm)["hardware"].lower()
+        assert "no number here came from quantum hardware" in hw, hw
+        assert "simulated" in hw, hw
+        if "ibm" in hw:
+            assert "ecg arm, not this one" in hw, (
+                f"arm {arm} was never run on hardware; the ECG arm was. "
+                f"Saying otherwise on this screen implies this arm's data "
+                f"went to a device: {hw}")
 
 
 def test_every_pipeline_stage_names_the_artifact_it_read():

@@ -2396,3 +2396,245 @@ next.
 | `pytest ml/tests -q` | **240 passed** |
 | `npx tsc --noEmit`, clinical | clean |
 | `npx next build`, clinical | clean |
+
+---
+
+## Day 8 (2026-09-08) — IBM Quantum hardware path for arm C
+
+| Day | Slot | Person | Task | Status | Output |
+|---|---|---|---|---|---|
+| 8 | AM | Pranika | Arm C hardware validation script | built, untested against a real QPU | `ml/src/hardware_run_ptbxl.py` |
+| 8 | AM | Pranika | Side environment for the runtime SDK | done | `scripts/setup_hardware.sh`, `venv-hw/` |
+
+**Why a second venv.** `qiskit-ibm-runtime` 0.49.0 requires Qiskit 2.x; the
+pipeline is pinned to 1.2.4 and every number in `artifacts/` was produced under
+that pin. Installing the runtime into `venv/` would have silently changed the
+simulator underneath the measured results, so `venv-hw/` sits beside it and is
+used only for hardware runs.
+
+**The pin change was checked, not assumed.** The reference projections for the
+8 sampled recordings were computed under both interpreters and compared:
+**max |Qiskit 1.2.4 − Qiskit 2.4.2| = 0.0**, exactly, same discipline as the
+`export_inference.py` guards.
+
+**The old `ibm_quantum` channel is retired.** `hardware_run.py` (arm A) still
+calls `QiskitRuntimeService(channel="ibm_quantum", ...)`, which no longer
+authenticates. The arm C script uses `channel="ibm_quantum_platform"` with the
+API key from quantum.cloud.ibm.com and an optional `QISKIT_IBM_INSTANCE` CRN.
+**Arm A's script has the same defect and has not been fixed yet.**
+
+**Rehearsed against a fake device.** `FakeGuadalupeV2` (16 qubits), 8
+recordings × 36 observables, 4096 shots: circuit depth **12 → 48** after
+transpilation, max |fake − simulator| 0.0586, mean 0.0091, 99.3% within 3×
+shot noise. That fake backend is noiseless, so this validates the *plumbing* —
+transpilation, `apply_layout` on the observables, `evs` parsing — and says
+nothing about what a real noisy device will return. Expect real hardware to
+disagree by considerably more than shot noise; there is no error mitigation.
+
+| Check | Result |
+|---|---|
+| No-token guard, `venv-hw` | exits 0, writes `completed: false`, invents nothing |
+| Qiskit 1.2.4 vs 2.4.2 projections | max abs diff **0.0** |
+| Fake-backend rehearsal, `FakeGuadalupeV2` | 8×36 evs returned, depth 12 → 48 |
+
+### Same day: the run happened, on `ibm_fez`
+
+| Day | Slot | Person | Task | Status | Output |
+|---|---|---|---|---|---|
+| 8 | AM | Pranika | Arm C QPU validation run | **done** | `artifacts/results/hardware_ptbxl.json` |
+| 8 | AM | Pranika | Claims sweep across every hardware surface | done | 8 docs/code files, 2 tests |
+
+**The numbers actually seen.** Backend `ibm_fez` (156-qubit Heron r2), 2 jobs
+queued at submit, job id `dafoa4d1ierc738nkpfg`, 87.7 s wall clock. 8
+recordings × 36 observables = 288 expectation values, 4096 shots, no error
+mitigation. Circuit depth **12 → 15** after transpilation — much better than
+the 12 → 48 the 16-qubit fake device needed, because `ibm_fez` has 156 qubits
+and the transpiler found a near-linear chain that matches our CZ topology.
+
+| | |
+|---|---|
+| max \|hardware − simulator\| | 0.1387 (8.9× shot noise) |
+| mean \|hardware − simulator\| | **0.0153** |
+| shot noise, 1/√4096 | **0.0156** |
+| within 3× shot noise | **93.8%** (270 of 288) |
+
+The mean difference landing *just under* shot noise is better than expected for
+an uncorrected device. The tail is real though: 18 of 288 values sit outside 3×
+shot noise and the worst is 8.9×, which is device noise, not sampling. Reported
+as measured.
+
+**What was claimed, and what was refused.** The permitted sentence is "the
+circuit was validated on hardware". "The results were produced on hardware" is
+false and stays forbidden — the run had 8 unlabelled training recordings and
+produced no score, and no metrics file was touched.
+
+**`test_claims_consistency.py`'s retired-claim rule was rewritten, not
+deleted.** `hardware_run_happened` used to forbid claiming any hardware run,
+because there had never been one. There has now, so the rule became
+`hardware_produced_the_results` and guards the claim that is *still* false —
+that a reported metric came off a device. Deleting it would have removed the
+guard exactly when a real run made over-claiming likely for the first time.
+Eight registry rows now bind the job ID, backend, patient count and agreement
+figures to the artifact, including `hardware_is_not_a_score`, which fails if
+the artifact ever grows an `auroc` or `labels` key.
+
+**Two tests pinned wording that had become incomplete**, and both were fixed by
+checking substance rather than a fixed phrase — `test_replay_arms.py` and
+`test_plain_marker_vocabulary.py` both asserted the literal string "no quantum
+hardware".
+
+**One real imprecision was caught doing it.** `replay.py` serves arms A and B,
+whose data has never touched a device. The first draft of its plain-language
+line said "the circuit was checked once on a real IBM quantum machine" on those
+screens, which implies *that arm* ran. It now says "on the ECG arm, not this
+one", and the test asserts that qualifier is present whenever the string
+mentions IBM.
+
+**Surfaces updated:** `docs/LIMITATIONS.md` (claim moved from *may not* to *may
+make*, in its narrow form, with a second forbidden claim added),
+`docs/PITCH.md` (registry row + say/never-say row), `docs/SCOPE.md`,
+`docs/DEMO_SCRIPT.md` (the close, the volunteer-the-bad-news line, the
+never-say table), `docs/limitations_page.md`, `backend/app/plain.py`,
+`backend/app/replay.py`, `backend/app/main.py`,
+`frontend/app/limitations/page.tsx` (device, job ID, depth and agreement now
+render, with an amber panel stating the limit on the same screen),
+`notebooks/sigil.ipynb`.
+
+| Check | Result |
+|---|---|
+| `pytest ml/tests -q` | **240 → 256 passed** |
+| `npx tsc --noEmit`, frontend | clean |
+| `hardware_ptbxl.json` | `completed: true`, job id present |
+
+### Same day: results audit and the terminal presenter
+
+| Day | Slot | Person | Task | Status | Output |
+|---|---|---|---|---|---|
+| 8 | PM | Pranika | Audit — what is actually wrong with the results | done | this section |
+| 8 | PM | Pranika | Terminal presentation of the live artifacts | done | `scripts/present.py` |
+| 8 | PM | Pranika | Notebook Section 9 printed a bare `quantum_advantage` | **fixed** | `notebooks/sigil.ipynb` cell 36 |
+
+**The third defect in the sealed-verdict cell.** Cell 36 has now had three. It
+printed the artifact token `verdict: quantum_advantage` on arms B and C and
+stopped — no ranking, no comparator context. That token is the sealed rule's
+machine-readable outcome against **one named comparator**; `significance.py`
+never writes it into `docs/verdict.md` without the full-board ranking beside
+it, and `docs/PITCH.md` forbids the bare claim outright. Printed alone, in
+**stored** notebook output, it asserted the one thing every other surface in
+this repo is written to avoid. The cell now computes the ranking itself and
+prints both lines together, ending in `=> NOT a quantum-advantage result`. The
+stored output was regenerated by executing the cell against the real artifacts,
+not typed.
+
+Worth noting why the claims scan did not catch it: `test_claims_consistency.py`
+scans for retired *prose*. `quantum_advantage` is a legitimate artifact key, so
+it is not a retired string — the defect was a true value printed without its
+mandatory context, which no string scan can see.
+
+**`scripts/present.py` — the results, in the terminal, read live.** Eleven
+screens, Enter to advance, `b` back, `q` quit; piped, it prints everything and
+exits. It computes nothing and fabricates nothing — a missing artifact prints
+"not computed" and the command that would produce it. The structural rule it
+enforces: **the sealed test and the full-board ranking are the same screen** and
+cannot be shown apart, which is the failure mode `docs/verdict.md` warns about.
+A tie is reported as a tie — arm A prints "cannot resolve a difference in
+either direction" rather than a meaningless rank inside a 1.0000 tie.
+
+**The audit, in order of how hard each is to answer.**
+
+| # | Finding | Where |
+|---|---|---|
+| 1 | `pca12_rbf_svm` 0.8314 beats quantum 0.8089 by 8x the sealed margin — and it is the *direct classical analogue* of our pitch (squeeze to 12 dimensions, then RBF) | `metrics_ptbxl.json` |
+| 2 | The sealed comparator `rbf_svm` ranks 5 of 9 on arm C. The rule was pre-registered, so this is honest — but it is a mid-table comparator | `commitment/protocol.yaml` |
+| 3 | +0.0030 AUROC is significant only because n is large. On ~4,356 test recordings a clinically meaningless difference clears the interval | `metrics_ptbxl.json` |
+| 4 | Training the circuit bought +0.0001 (0.8089 vs 0.8088). The learned angles do nothing | `metrics_ptbxl.json` |
+| 5 | `vqc` 0.5555 on arm C — a quantum model barely above chance, shipped rather than dropped | `metrics_ptbxl.json` |
+| 6 | The flagship diversity gain is 3.4x on arm A, which saturates; 1.5x and 1.2x on the arms that discriminate | `*_panel_summary.json` |
+| 7 | Abstention misses its sealed 0.90 target by 0.040 on arm C | `abstention.json` |
+| 8 | Only arm A was pre-registered, and arm A returned the null | `commitment/`, `verdict.md` |
+
+Findings 1 and 6 are the two that need a rehearsed answer; the rest are already
+volunteered on a screen.
+
+| Check | Result |
+|---|---|
+| `pytest ml/tests -q` | **256 passed** |
+| `venv/bin/python scripts/present.py` | 11 screens, all render from artifacts |
+| Notebook cell 36 stored output | regenerated by execution, matches artifacts |
+
+### Same day: the hardware run is arm C only
+
+| Day | Slot | Person | Task | Status | Output |
+|---|---|---|---|---|---|
+| 8 | PM | Pranika | Restrict the QPU record to arm C | done | `artifacts.py`, `main.py`, `hardware_run_ptbxl.py` |
+| 8 | PM | Pranika | Guard it | done | `ml/tests/test_hardware_is_arm_c_only.py` |
+
+**The defect, and it was mine.** `hardware_run_ptbxl.py` mirrored arm C's
+completed run into `artifacts/results/hardware.json` so the existing
+`/api/hardware` route would pick it up. That route takes no `arm` parameter, so
+the Limitations screen reported **`completed: yes, ibm_fez`, with arm C's job
+ID, while arm A or arm B was selected** — a QPU run claimed for data that never
+left the simulator.
+
+Same shape as the tier inversion: a true value rendered against data it does
+not describe. Worse here, because "we ran on quantum hardware" is the most
+over-claimable sentence in the project.
+
+**The fix.** `hardware` is now a per-arm key in `backend/app/artifacts.py`
+(A → `hardware.json`, B → `None`, C → `hardware_ptbxl.json`);
+`/api/hardware?arm=` is arm-aware and returns an explicit "no hardware run has
+been written for this arm" for arm B rather than falling back to another arm's
+file; the mirror is deleted from `hardware_run_ptbxl.py`, which now writes one
+file; and `frontend/app/limitations/page.tsx` passes the selected arm.
+
+| route | attempted | completed | backend |
+|---|---|---|---|
+| `/api/hardware?arm=A` | true | **false** | — |
+| `/api/hardware?arm=B` | false | **false** | — |
+| `/api/hardware?arm=C` | true | **true** | `ibm_fez` |
+
+**`test_hardware_is_arm_c_only.py` pins four things:** no arm but C reports
+`completed`; arm C's device name and job ID appear on no other arm's response;
+`hardware.json` never holds an arm C payload; and the *writer* never touches
+`hardware.json` — the mirror was one line, so guarding only the output would
+let it come back.
+
+**Arm A's record carried a stale reason.** It said "no `QISKIT_IBM_TOKEN` in
+the environment", which was true when written and is not true now — a token
+exists. Arm A cannot run because `hardware_run.py` targets the `ibm_quantum`
+channel IBM retired in 2025. The `reason` and `note` strings were corrected to
+say that, and the record was tagged `"arm": "A"`. No number was touched; arm A
+was **not** submitted to a device, because that would have spent QPU time on an
+arm nobody asked to run.
+
+| Check | Result |
+|---|---|
+| `pytest ml/tests -q` | **256 → 260 passed** |
+| `npx tsc --noEmit`, frontend | clean |
+| `/api/hardware` across A/B/C | only C completed |
+
+### Same day: teammate brief for the hardware run
+
+| Day | Slot | Person | Task | Status | Output |
+|---|---|---|---|---|---|
+| 8 | PM | Pranika | Handoff brief for whoever presents the QPU section | done | `docs/brief_hardware_run.md`, shared page |
+
+Ten sections: what happened, the numbers table, what to show, the word-for-word
+script, six anticipated questions with answers, the six sentences that must
+never be said, the arm C warning, how to reproduce, and a live-failure table.
+Written for someone who will read it under time pressure and cannot debug.
+
+Two things it exists to prevent. **The arm switcher** — the QPU card only
+belongs on screen while arm C is selected, and the brief says to check before
+pointing at it. **"We ran our model on a quantum computer"** — the single most
+likely slip, so `circuit ≠ results` is stated three times and the closing
+one-sentence version carries the caveat inside it.
+
+Every figure is quoted from `artifacts/results/hardware_ptbxl.json`;
+`test_claims_consistency.py` scans the new doc and passes, so no retired claim
+entered with it. Indexed in `CLAUDE.md`.
+
+| Check | Result |
+|---|---|
+| `pytest ml/tests/test_claims_consistency.py -q` | 102 passed |
+| `pytest ml/tests -q` | **260 passed** |

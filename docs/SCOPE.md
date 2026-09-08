@@ -33,7 +33,10 @@ The contribution is not the classifier. It is three things:
 - **Not a claim of quantum advantage.** The sealed rule fires on arms B and C
   against one named comparator, and against the full board the quantum arm
   ranks 4 of 8 and 3 of 9 respectively. See `docs/verdict.md`.
-- **Not validated on quantum hardware.** Attempted, not completed.
+- **Not validated on quantum hardware — the *results* are not.** The circuit
+  is: it ran on `ibm_fez` and matched the simulator to within shot noise on
+  average. But that was 8 unlabelled arm C recordings producing no score, so
+  every metric on every arm remains a simulation.
 
 ## Roadmap, in the order that would most improve the project
 
@@ -50,12 +53,19 @@ Roughly a day of data work before any modelling.
 
 ### 2. Hardware validation
 
-`artifacts/results/hardware.json` records `attempted: true, completed: false` —
-no `QISKIT_IBM_TOKEN`. `ml/src/hardware_run.py` exists and submits the same
-circuit object the simulator runs, unmodified.
+**Done for arm C, 2026-09-08.** `ml/src/hardware_run_ptbxl.py` submitted the
+same circuit object the simulator runs, unmodified, to `ibm_fez` (156-qubit
+Heron r2), job `dafoa4d1ierc738nkpfg`: 8 recordings, 36 observables, 4096
+shots, no error mitigation, depth 12 → 15 after transpilation. Mean
+|hardware − simulator| **0.0153** against shot noise **0.0156**, 93.8% of the
+288 values inside 3× shot noise. Recorded in
+`artifacts/results/hardware_ptbxl.json`.
 
-*Why not done:* no IBM Quantum credential. Unblocking it is an account signup
-and one environment variable; the run itself queues for minutes to hours.
+*What is still open:* arms A and B have no hardware run —
+`ml/src/hardware_run.py` still targets the `ibm_quantum` channel IBM retired in
+2025 and would not authenticate today. And no hardware run has ever produced a
+*score*: doing that means running the full test fold on a device, which is
+orders of magnitude more QPU time than the open plan's 10 minutes.
 
 ### 3. Energy accounting
 

@@ -8,7 +8,7 @@ enforced by `ml/tests/test_glossary_plain_tier.py`.
 
 **The single most important rule.** We volunteer the bad news before we are
 asked. The quantum model did not win, the lead-time analysis returned a null,
-and no hardware run completed. A judge who discovers one of those themselves
+and the hardware run validated the circuit rather than the results. A judge who discovers one of those themselves
 will discount everything else we said. A judge who hears it from us in minute
 two will believe the rest.
 
@@ -239,8 +239,11 @@ time.**
 
 ### 6 · Close — 30 seconds, screen `/limitations`
 
-> "What this is not. We have not run on real quantum hardware — we tried, we
-> had no token, and the attempt is recorded as incomplete rather than dropped.
+> "What this is not. Our results did not come off a quantum computer — every
+> number here is simulated. We did put the circuit on a real IBM machine,
+> ibm_fez, and it matched the simulator to within the machine's own noise;
+> that's the job ID on screen. But it was eight recordings with no labels and
+> it produced no score, so it validates the circuit, not the results.
 > We report no energy figures, because we never ran the accounting; the
 > efficiency claim is circuit evaluations and runtime.
 >
@@ -286,7 +289,8 @@ finishing it.
 | Never | Say instead |
 |---|---|
 | "Quantum is more accurate" | "Cheap enough to screen with, diverse enough not to miss the same people twice" |
-| "We ran it on quantum hardware" | "The QUBO formulation runs on annealing hardware unmodified" |
+| "We ran the QUBO on quantum hardware" | "The QUBO formulation runs on annealing hardware unmodified" — the panel was chosen with `neal` simulated annealing |
+| "Our results ran on a quantum computer" | "The circuit was validated on `ibm_fez` and matched the simulator. The results are simulated — that run had 8 recordings and no score" |
 | "4x fewer failures" | "3.4x — on the gene-expression arm" |
 | Anything in kWh, joules or carbon | "Runtime and circuit evaluations" |
 | "We pre-registered our results" | "Arm A was pre-registered, and it returned a null" |

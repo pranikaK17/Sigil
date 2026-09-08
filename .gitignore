@@ -43,3 +43,8 @@ data/uploads/
 # Next.js incremental TypeScript cache, one per app. Regenerated on every
 # build; committing it produces a conflict on every merge and nothing else.
 *.tsbuildinfo
+
+# Side environment for IBM Quantum hardware runs (scripts/setup_hardware.sh).
+# Kept out of venv/ because qiskit-ibm-runtime needs a newer Qiskit than the
+# pipeline is pinned to.
+venv-hw/

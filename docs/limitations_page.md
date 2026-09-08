@@ -15,10 +15,12 @@ diagnostic device and has not been clinically validated.
   disease.
 - The dataset is roughly balanced. Real screening populations are not. See the
   prevalence analysis on this screen for what that does to positive predictive value.
-- Quantum components ran entirely in exact simulation. We attempted a run on real
-  quantum hardware and did not complete it — no access token was available. The
-  circuit we simulate is the same circuit that would be submitted, unmodified, but
-  we have not run it on a device and we do not report any hardware figures.
+- Every result on this platform was produced in exact simulation. We did run the
+  kernel circuit itself on a real IBM quantum computer (ibm_fez, job
+  dafoa4d1ierc738nkpfg) to confirm it behaves the same way on hardware, and it agreed
+  with the simulator to within the machine's own noise — a mean difference of 0.0153
+  against shot noise of 0.0156. That run covered 8 recordings, had no labels and
+  produced no score, so no number reported anywhere here came off a quantum computer.
 - We report efficiency as runtime and as the number of quantum circuit evaluations.
   We do not report energy consumption in kWh, because we did not measure it.
 - We make no claim of quantum advantage. See the scoreboard for the measured

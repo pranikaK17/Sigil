@@ -274,9 +274,16 @@ def test_the_pipeline_card_volunteers_the_loss():
     """
     verdict = _plain_module().PIPELINE["verdict"].lower()
     assert "did not" in verdict and "accurate" in verdict, verdict
+    # hardware_ptbxl.json now records a COMPLETED run (ibm_fez). The card may
+    # say so -- it is true and worth saying -- but the claim it must never
+    # leave behind is that the numbers came from it. The run had 8 unlabelled
+    # recordings and produced no score.
     hardware = _plain_module().PIPELINE["hardware"].lower()
-    assert "no quantum hardware" in hardware, (
-        "hardware.json records completed:false; the card must say so")
+    assert "no number on this screen came from quantum hardware" in hardware, (
+        "the card must deny that these numbers came off a device")
+    assert "produced no score" in hardware, (
+        "a completed hardware run is the single easiest thing on this screen "
+        "to over-read; the card must say it yielded no score")
 
 
 def test_the_progress_stages_agree_with_the_pipeline_card():

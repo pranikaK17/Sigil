@@ -146,6 +146,38 @@ CLAIMS = [
          value=lambda: _saving("ptbxl_fold_0"), expect=4000, tol=1),
 
     # ---- link 4: knowing when to shut up, and what screening actually yields
+    # ---- the hardware validation. Narrow claim, bound to the job record.
+    # If someone re-runs the QPU check and the agreement degrades, the claim
+    # in LIMITATIONS.md and PITCH.md has to move with it -- that is what
+    # these rows enforce.
+    dict(id="hardware_backend", says="ibm_fez",
+         value=lambda: _json(RESULTS / "hardware_ptbxl.json")["backend"],
+         expect="ibm_fez", tol=None),
+    dict(id="hardware_completed", says="Circuit validated on a real QPU",
+         value=lambda: _json(RESULTS / "hardware_ptbxl.json")["completed"],
+         expect=True, tol=None),
+    dict(id="hardware_job_id", says="dafoa4d1ierc738nkpfg",
+         value=lambda: _json(RESULTS / "hardware_ptbxl.json")["job_id"],
+         expect="dafoa4d1ierc738nkpfg", tol=None),
+    dict(id="hardware_n_patients", says="8 recordings",
+         value=lambda: _json(RESULTS / "hardware_ptbxl.json")["n_patients"],
+         expect=8, tol=0),
+    dict(id="hardware_mean_diff", says="0.0153",
+         value=lambda: _json(RESULTS / "hardware_ptbxl.json")["mean_abs_difference"],
+         expect=0.0153, tol=0.0002),
+    dict(id="hardware_shot_noise", says="0.0156",
+         value=lambda: _json(RESULTS / "hardware_ptbxl.json")["shot_noise"],
+         expect=0.015625, tol=1e-9),
+    dict(id="hardware_within_3_sigma", says="93.8% within 3x shot noise",
+         value=lambda: _json(RESULTS / "hardware_ptbxl.json")["fraction_within_3_shot_noise"],
+         expect=0.938, tol=0.001),
+    # The run must never acquire labels or a score. If either appears, the
+    # claim has quietly become a performance claim.
+    dict(id="hardware_is_not_a_score", says="not any metric",
+         value=lambda: any(k in _json(RESULTS / "hardware_ptbxl.json")
+                           for k in ("auroc", "accuracy", "labels", "y_true")),
+         expect=False, tol=None),
+
     dict(id="abstention_target", says="0.90 coverage",
          value=lambda: _json(RESULTS / "abstention.json")["sealed_target"],
          expect=0.90, tol=1e-9),
@@ -249,6 +281,16 @@ def _saving(gram_dir):
 
 @pytest.mark.parametrize("claim", CLAIMS, ids=[c["id"] for c in CLAIMS])
 def test_registry_number_still_matches_its_artifact(claim):
+    # tol=None marks a claim whose value is not a number -- a backend name, a
+    # job ID, a boolean. Those are checked for exact equality; there is no
+    # such thing as a job ID that is close enough.
+    if claim["tol"] is None:
+        actual, expect = claim["value"](), claim["expect"]
+        assert actual == expect, (
+            f"docs/PITCH.md claims {expect!r} for '{claim['id']}' but the "
+            f"artifact now says {actual!r}.")
+        return
+
     actual = float(claim["value"]())
     expect = float(claim["expect"])
     assert abs(actual - expect) <= claim["tol"], (
@@ -417,21 +459,36 @@ NEGATIONS = (
 
 RETIRED = [
     dict(
-        id="hardware_run_happened",
-        # "IBM ... free tier" within one sentence, or a flat claim of a run.
-        # NEG blocks the negated forms, which are the sentences we WANT said:
-        # "we have not run on real quantum hardware" is the correct line in
-        # DEMO_SCRIPT.md and LIMITATIONS.md, and flagging it would teach
-        # people to weaken this rule rather than obey it.
+        id="hardware_produced_the_results",
+        # THIS RULE CHANGED ON 2026-09-08, AND THE REASON MATTERS.
+        #
+        # It used to forbid claiming a hardware run at all, because there had
+        # never been one. There has now: ibm_fez, job dafoa4d1ierc738nkpfg,
+        # 8 arm C recordings. So "we validated the circuit on real hardware"
+        # is TRUE and must not be flagged.
+        #
+        # What is still false is the upgrade of that sentence -- that the
+        # RESULTS came from hardware. They did not. Every AUROC on every arm
+        # is an exact statevector simulation, and the QPU run has no labels
+        # and 8 patients. That is the claim this rule now guards, because it
+        # is the one a tired presenter will drift into at minute seven.
         pattern=re.compile(
-            r"IBM[^.\n]{0,60}free tier|free tier[^.\n]{0,60}IBM"
-            r"|(?<!not )(?<!never )validated on real (quantum )?hardware"
-            r"|(?<!not )(?<!never )(ran|run) (it )?on real quantum hardware",
+            r"(results|metrics|AUROC|numbers|benchmarks?|scores?|"
+            r"pipeline|model)[^.\n]{0,80}"
+            r"(on|using|from) (real |actual )?(quantum |IBM )+hardware"
+            r"|(?<!not )(?<!never )(trained|scored|evaluated|benchmarked)"
+            r"[^.\n]{0,40}on (real |actual )?(quantum|IBM)[^.\n]{0,20}hardware"
+            r"|quantum hardware[^.\n]{0,40}(produced|generated)"
+            r"[^.\n]{0,30}(results|numbers|metrics)",
             re.I),
-        why="hardware.json records attempted: true, completed: false. There "
-            "is no job ID. Say 'the circuit object is what would be submitted'.",
-        # The defence script asks the question before answering it.
-        unless=("did you run", "will you run"),
+        why="The QPU run validated the ENCODING on 8 unlabelled recordings "
+            "(hardware_ptbxl.json). No reported metric on any arm has ever "
+            "touched hardware. Say 'the circuit was validated on hardware', "
+            "never 'the results were produced on hardware'.",
+        # The defence script and LIMITATIONS.md both have to state the
+        # distinction, which means quoting the wrong half to deny it.
+        unless=("did you run", "will you run", "never say", "is false",
+                "not merged", "no reported metric"),
     ),
     dict(
         id="four_hundred_x",

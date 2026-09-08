@@ -436,9 +436,13 @@ EXPLAIN = {
     "simulator": {
         "term": "Simulated, not hardware",
         "layman": (
-            "The quantum circuits here are run by an ordinary computer "
-            "imitating a quantum one, exactly. No quantum hardware was used "
-            "for these results, and we say so rather than implying otherwise."),
+            "Every number on this platform was produced by an ordinary "
+            "computer imitating a quantum one, exactly. We did put the "
+            "circuit itself on a real IBM quantum machine once, to check it "
+            "behaves the same way there -- it did, to within the machine's "
+            "own noise. But that check was 8 recordings and produced no "
+            "score, so none of the results here came off a quantum computer, "
+            "and we say so rather than implying otherwise."),
         "never": None,
     },
 }
@@ -499,8 +503,12 @@ PIPELINE = {
         "step buys is the panel: 12 measurements instead of hundreds, chosen "
         "so they do not all fail on the same patient."),
     "hardware": (
-        "Everything here was simulated exactly on an ordinary computer. No "
-        "quantum hardware was used."),
+        "Everything here was simulated exactly on an ordinary computer, and "
+        "no number on this screen came from quantum hardware. The circuit "
+        "itself was run once on a real IBM machine (ibm_fez) to confirm it "
+        "does the same thing there, and it matched to within the machine's "
+        "own noise -- but that was 8 recordings with no labels, and it "
+        "produced no score."),
 }
 
 

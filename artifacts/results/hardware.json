@@ -1,6 +1,7 @@
 {
   "attempted": true,
   "completed": false,
-  "reason": "no QISKIT_IBM_TOKEN in the environment",
-  "note": "No hardware figures are reported. The circuit that would be submitted is the same object quantum_kernel.py simulates."
+  "reason": "hardware_run.py targets the ibm_quantum channel, which IBM retired in 2025; it has never authenticated",
+  "note": "No hardware figures are reported for arm A. Only the ECG arm (arm C) has been submitted to a device. The circuit object is the same one quantum_kernel.py simulates.",
+  "arm": "A"
 }

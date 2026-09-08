@@ -63,6 +63,7 @@ Remote: `https://github.com/pranikaK17/Sigil` — **private**. Default branch `m
 | `docs/EARLY_DETECTION.md` | Someone asks whether we detect anything early — one positive result and one null, and they ship together |
 | `docs/LIMITATIONS.md` | You're writing anything user-facing or making a claim |
 | `docs/GLOSSARY.md` | A term is unfamiliar — and **the plain tier** when you have to say it out loud. `frontend/components/Plain.tsx` renders those sentences; a test fails if the two drift |
+| `docs/brief_hardware_run.md` | You are presenting the **quantum hardware run** — the numbers, the script, the questions, and the six sentences that must never be said |
 | `docs/DEMO_SCRIPT.md` | You are presenting. Six speakers, 8 minutes, per-screen wording, and the losses volunteered before they are asked for |
 | `SETUP.md` | Someone cannot run a script, or a new member is joining |
 | `documentation.md` | You need to know what has actually been done and by whom |
@@ -139,6 +140,29 @@ train/test leakage (folds patient-grouped, permutation control passes
 features"*. `ml/src/audit_brca_labels.py` measured five candidate labels
 against the arm A audit's own criteria; only ductal-vs-lobular clears all four.
 See `docs/brca_label_audit.md`.
+
+**Arm C's circuit has run on a real QPU, and the claim is narrow (2026-09-08).**
+`ml/src/hardware_run_ptbxl.py` submitted the same `QuantumCircuit` object the
+simulator uses to `ibm_fez`, job `dafoa4d1ierc738nkpfg`. Hardware and simulator
+agreed to a mean absolute difference of **0.0153** against shot noise of
+**0.0156** — 93.8% of 288 expectation values inside 3x shot noise. That
+validates *the circuit*: the object we simulate is the object that runs, and it
+survives transpilation onto a real coupling map.
+
+**It does not validate any result.** The run had 8 unlabelled training
+recordings and produced no score. Every AUROC, interval and sealed comparison on
+every arm is still an exact statevector simulation. The permitted sentence is
+"the circuit was validated on hardware"; "the results were produced on hardware"
+is forbidden, and `test_claims_consistency.py`'s `hardware_produced_the_results`
+rule now scans the repo for it — the rule used to forbid claiming any hardware
+run at all, and was rewritten rather than deleted when the run landed. Eight new
+registry rows bind the job ID, backend and agreement figures to the artifact.
+
+Because `qiskit-ibm-runtime` needs Qiskit 2.x and the pipeline is pinned to
+1.2.4, the SDK lives in a **separate `venv-hw/`** built by
+`scripts/setup_hardware.sh`; `venv/` is untouched, and the projections were
+verified identical under both interpreters at **exactly 0.0**. Suite
+**240 → 256**.
 
 **Nothing about arm D may be claimed.** It has no `commitment_addendum/` entry,
 no data card and no PITCH.md registry row, so no claims test is checking its
@@ -381,12 +405,18 @@ That is a finding, not a bug: the learned angles buy essentially nothing here.
       cached full-pipeline figure beside the live reduced one throughout
 - [x] Scaling measured — `scaling.json`, widths 4–12 qubits, wall clock and
       ms/patient. The simulator's exponential cost is labelled as such
-- [ ] Hardware validation run — `hardware.json` records `attempted: true,
-      completed: false`, reason: no `QISKIT_IBM_TOKEN`. Stated on the
-      Limitations screen rather than omitted. **The docs no longer claim
-      otherwise** — `LIMITATIONS.md` used to list "We validated on real quantum
-      hardware" under claims we may make; that is fixed and the claim is now
-      explicitly forbidden
+- [x] Hardware validation run — **arm C ran on a real QPU 2026-09-08.**
+      `ibm_fez` (156-qubit Heron r2), job `dafoa4d1ierc738nkpfg`, 8 recordings,
+      36 observables, 4096 shots, no error mitigation, depth 12 -> 15 after
+      transpilation. Mean |hardware - simulator| **0.0153** against shot noise
+      **0.0156**; 93.8% of the 288 values inside 3x shot noise, worst 0.1387.
+      `artifacts/results/hardware_ptbxl.json`. **It validated the circuit, not
+      the results** — 8 unlabelled recordings, no score, not merged into any
+      metrics file. **Arm C only** — `/api/hardware` is keyed per arm in
+      `artifacts.py`, arm C writes `hardware_ptbxl.json` and never
+      `hardware.json`, and `test_hardware_is_arm_c_only.py` pins it. Arms A
+      and B have no hardware run; `hardware_run.py` still targets the retired
+      `ibm_quantum` channel
 - [ ] Energy accounting — `energy_kwh` is `null` on every model on every arm.
       State the efficiency claim as runtime and **circuit evaluations**, never
       as energy. `docs/FEASIBILITY.md` carries the defensible version: 480x
