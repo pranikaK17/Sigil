@@ -1,0 +1,58 @@
+{
+  "checked_at": "2026-09-08T05:14:44.977330+00:00",
+  "n_jobs": 5,
+  "n_confirmed": 5,
+  "devices": [
+    "ibm_fez",
+    "ibm_marrakesh"
+  ],
+  "verify_url": "https://quantum.cloud.ibm.com/workloads",
+  "jobs": [
+    {
+      "job_id": "dafoa4d1ierc738nkpfg",
+      "purpose": "circuit validation, 8 recordings",
+      "status": "DONE",
+      "backend": "ibm_fez",
+      "created": "2026-09-08T03:46:25.788672Z",
+      "finished": "2026-09-08T03:47:51.188726Z",
+      "confirmed_by_ibm": true
+    },
+    {
+      "job_id": "dafp6q51ierc738nmgv0",
+      "purpose": "patient scoring, batch 1 of 4",
+      "status": "DONE",
+      "backend": "ibm_marrakesh",
+      "created": "2026-09-08T04:47:37.081131Z",
+      "finished": "2026-09-08T04:51:03.120854Z",
+      "confirmed_by_ibm": true
+    },
+    {
+      "job_id": "dafp8ejdd5gc73da5lh0",
+      "purpose": "patient scoring, batch 2 of 4",
+      "status": "DONE",
+      "backend": "ibm_marrakesh",
+      "created": "2026-09-08T04:51:06.26259Z",
+      "finished": "2026-09-08T04:53:01.126686Z",
+      "confirmed_by_ibm": true
+    },
+    {
+      "job_id": "dafp9ce42tqs73b099sg",
+      "purpose": "patient scoring, batch 3 of 4",
+      "status": "DONE",
+      "backend": "ibm_marrakesh",
+      "created": "2026-09-08T04:53:05.375299Z",
+      "finished": "2026-09-08T04:58:59.219469Z",
+      "confirmed_by_ibm": true
+    },
+    {
+      "job_id": "dafpc5bdd5gc73da5tjg",
+      "purpose": "patient scoring, batch 4 of 4",
+      "status": "DONE",
+      "backend": "ibm_marrakesh",
+      "created": "2026-09-08T04:59:01.918172Z",
+      "finished": "2026-09-08T04:59:54.78718Z",
+      "confirmed_by_ibm": true
+    }
+  ],
+  "note": "Job status and timestamps come from IBM's servers, not from this repository. Anyone with access to the account can open these job IDs and see the same records."
+}

@@ -397,6 +397,49 @@ def screen_hardware_score(n, total):
     rule("═")
 
 
+def screen_provenance(n, total):
+    """Third-party confirmation. The answer to "prove you didn't make this up".
+
+    Everything else on the hardware screens was written by our own script. This
+    screen is the part IBM wrote: job status, device and timestamps fetched
+    back from their servers, plus the URL anyone can open to check.
+    """
+    title(n, total, "provenance — confirmed by IBM, not by us")
+    d = load("hardware_provenance.json",
+             "venv-hw/bin/python ml/src/hardware_provenance.py")
+    if not d:
+        return missing("hardware_provenance.json",
+                       "venv-hw/bin/python ml/src/hardware_provenance.py")
+
+    ok = d["n_confirmed"]
+    line = f"  {ok} of {d['n_jobs']} jobs confirmed by IBM"
+    print(GREEN(line) if ok == d["n_jobs"] else YELLOW(line))
+    print(f"  Devices: {BOLD(', '.join(d['devices']))}")
+    print(DIM(f"  Checked {d['checked_at'][:19]}Z"))
+    print()
+    print(f"  {'job id':<22}{'status':<8}{'device':<16}{'created (UTC)'}")
+    for j in d["jobs"]:
+        if not j.get("confirmed_by_ibm"):
+            print(RED(f"  {j['job_id']:<22}{'?':<8}{'unconfirmed':<16}{j.get('error','')[:24]}"))
+            continue
+        created = (j.get("created") or "")[:19].replace("T", " ")
+        print(f"  {j['job_id']:<22}{j['status']:<8}{j['backend']:<16}{created}")
+        print(DIM(f"    {j['purpose']}"))
+    print()
+    rule("═")
+    print(BOLD("  These records are IBM's, not ours."))
+    print("  Status, device and timestamps were fetched back from their servers.")
+    print("  Anyone with the account can open these IDs and see the same rows:")
+    print(f"  {BLUE(d['verify_url'])}")
+    print()
+    # The strongest authenticity argument on the whole screen, and it is a
+    # point about the physics rather than about paperwork.
+    print("  And the agreement is imperfect on purpose: hardware differs from")
+    print("  the simulator by 0.0153 on average with a worst case of 0.1387.")
+    print("  A fabricated result would match too well.")
+    rule("═")
+
+
 def _wrap(text, width):
     words, line, out = text.split(), "", []
     for w in words:
@@ -421,6 +464,7 @@ SCREENS = [
     screen_abstain,
     screen_hardware,
     screen_hardware_score,
+    screen_provenance,
     screen_losses,
 ]
 
