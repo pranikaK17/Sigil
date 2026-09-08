@@ -1,0 +1,20 @@
+{
+  "attempted": true,
+  "completed": true,
+  "backend": "ibm_fez",
+  "n_patients": 8,
+  "n_qubits": 12,
+  "n_observables": 36,
+  "shots": 4096,
+  "job_id": "dafaj4lnj4cs73ag4b00",
+  "queue_at_submit": 3,
+  "circuit_depth_logical": 12,
+  "circuit_depth_transpiled": 15,
+  "seconds": 60.70668570000271,
+  "max_abs_difference": 0.08869323749713678,
+  "mean_abs_difference": 0.013977583686952408,
+  "shot_noise": 0.015625,
+  "fraction_within_3_shot_noise": 0.9513888888888888,
+  "claim": "The simulated circuit is the circuit that runs on hardware. This is a validation of the encoding, not a performance result, and it is not merged into metrics.json.",
+  "seed": 42
+}
