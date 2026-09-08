@@ -79,6 +79,7 @@ if it were general — the `scope` column says what each one covers.
 | Circuit evaluations | 801 vs 384,480 — **480x** | arm A | `grams/fold_0/pqk.npz` |
 | | 12,722 vs 50,888,000 — **4,000x** | arm C | `grams/ptbxl_fold_0/pqk.npz` |
 | **Circuit validated on a real QPU** | `ibm_fez`, job `dafoa4d1ierc738nkpfg`, **8 recordings**, mean difference **0.0153** vs shot noise **0.0156**, **93.8% within 3x shot noise** | **arm C encoding only — not any metric** | `hardware_ptbxl.json` |
+| **Patients scored on a real QPU** | `ibm_marrakesh`, **83 patients**, hardware **0.8253** [0.7334, 0.9061] vs simulated **0.8286** on the same rows; mean probability difference **0.0175** | **arm C, one fold, simulated training kernel** | `hardware_score_ptbxl.json` |
 | Abstention target | 0.90 coverage, sealed | all | `abstention.json` |
 | Screening yield | PPV 0.069 at 1% prevalence; 14.4 screened per case | arm C | `robustness.json` |
 | Leakage control | permuted AUROC 0.523 / 0.426 / 0.489 | A / B / C | `robustness.json` |
@@ -152,6 +153,7 @@ the effect shrinks as the candidate pool shrinks."*
 | "Cheap enough to screen with, diverse enough not to miss the same people twice" | "Quantum is more accurate" | Measured: 3rd of 9 on arm C |
 | "The QUBO formulation runs on annealing hardware unmodified" | "We ran the QUBO on quantum hardware" | The annealer was never used; `neal` simulated annealing throughout |
 | "The kernel circuit was validated on a real QPU — ibm_fez, 8 recordings, agreeing with the simulator to within shot noise on average" | "Our results were produced on quantum hardware" | `hardware_ptbxl.json`: 8 training recordings, no labels, not in any metrics file |
+| "We scored 83 real patients from features measured on a QPU, and it tracked the simulator to 0.0175 in probability" | "Our benchmark ran on quantum hardware" | The training kernel is simulated, it is one fold of 83 patients, and the interval is ±0.09 |
 | "3.4x fewer patients where the whole panel fails — on the gene arm" | "4x fewer" unqualified | 1.5x on arm C, 1.2x on arm B |
 | "Runtime and circuit evaluations" | Anything in kWh, joules or carbon | `energy_kwh` is `null` everywhere |
 | "Arm A was pre-registered, and it returned a null" | "We pre-registered our results" | Arms B and C are a post-hoc record |

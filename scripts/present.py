@@ -356,6 +356,47 @@ def screen_leakage(n, total):
     print("  All three collapse to chance. There is no leakage to find.")
 
 
+def screen_hardware_score(n, total):
+    """The stronger claim: patients scored from features measured on a QPU."""
+    title(n, total, "scoring real patients on the QPU")
+    h = load("hardware_score_ptbxl.json",
+             "venv-hw/bin/python ml/src/hardware_score_ptbxl.py")
+    if not h:
+        return missing("hardware_score_ptbxl.json",
+                       "venv-hw/bin/python ml/src/hardware_score_ptbxl.py")
+    if h.get("status") != "complete":
+        print(YELLOW(f"  Run in progress: {h.get('n_measured', 0)} of "
+                     f"{h.get('n_requested', '?')} patients measured."))
+        print(DIM("  No score is reported until every patient is in."))
+        return
+
+    print(f"  Device          {BOLD(h['backend'])}     "
+          f"{len(h.get('job_ids', []))} job(s)")
+    print(f"  Patients        {BOLD(h['n_patients'])} test recordings, "
+          f"{h['positive_rate']:.3f} positive")
+    print(f"  Training kernel {DIM('simulated')} · test features {BOLD('measured on the QPU')}")
+    print()
+    print(f"  {'':22}{'AUROC':>8}   95% CI")
+    print(GREEN(f"  {'hardware features':22}{h['auroc_hardware']:>8.4f}   "
+                f"[{h['auroc_hardware_lo']:.4f}, {h['auroc_hardware_hi']:.4f}]"))
+    print(f"  {'simulated features':22}{h['auroc_simulated_same_rows']:>8.4f}   "
+          f"[{h['auroc_simulated_lo']:.4f}, {h['auroc_simulated_hi']:.4f}]")
+    print(f"  {'difference':22}{h['auroc_difference']:>+8.4f}")
+    print()
+    print(f"  mean |probability difference|  {h['mean_abs_probability_difference']:.4f}")
+    print(DIM("  Both rows are the SAME patients. Hardware against the full-fold"))
+    print(DIM("  number would be a different set of people and a false comparison."))
+    print()
+    rule("═")
+    print(BOLD("  What this is:  a model trained in simulation, scoring patients"))
+    print(BOLD("  whose quantum features were measured on a real QPU."))
+    print()
+    print(f"  {RED('Not')} the sealed comparison — that is pre-registered on simulated")
+    print(f"  projections. {RED('Not')} merged into metrics_ptbxl.json. The training")
+    print("  kernel was not measured on hardware; 4,000 circuits do not fit the plan.")
+    rule("═")
+
+
 def _wrap(text, width):
     words, line, out = text.split(), "", []
     for w in words:
@@ -379,6 +420,7 @@ SCREENS = [
     screen_leakage,
     screen_abstain,
     screen_hardware,
+    screen_hardware_score,
     screen_losses,
 ]
 

@@ -146,6 +146,31 @@ CLAIMS = [
          value=lambda: _saving("ptbxl_fold_0"), expect=4000, tol=1),
 
     # ---- link 4: knowing when to shut up, and what screening actually yields
+    # ---- the QPU-scored experiment. A real AUROC from measured features,
+    # bound tightly because it is the most quotable and most over-readable
+    # number in the repository.
+    dict(id="hw_score_backend", says="ibm_marrakesh",
+         value=lambda: _json(RESULTS / "hardware_score_ptbxl.json")["backend"],
+         expect="ibm_marrakesh", tol=None),
+    dict(id="hw_score_n", says="83 patients",
+         value=lambda: _json(RESULTS / "hardware_score_ptbxl.json")["n_patients"],
+         expect=83, tol=0),
+    dict(id="hw_score_auroc", says="0.8253",
+         value=lambda: _json(RESULTS / "hardware_score_ptbxl.json")["auroc_hardware"],
+         expect=0.8253, tol=0.0002),
+    dict(id="hw_score_auroc_sim", says="0.8286",
+         value=lambda: _json(RESULTS / "hardware_score_ptbxl.json")["auroc_simulated_same_rows"],
+         expect=0.8286, tol=0.0002),
+    dict(id="hw_score_prob_diff", says="0.0175",
+         value=lambda: _json(RESULTS / "hardware_score_ptbxl.json")["mean_abs_probability_difference"],
+         expect=0.0175, tol=0.0002),
+    # The training kernel must stay simulated. If it ever isn't, the claim
+    # this row guards has changed into a much bigger one.
+    dict(id="hw_score_training_is_simulated", says="simulated training kernel",
+         value=lambda: "simulated" in _json(
+             RESULTS / "hardware_score_ptbxl.json")["training_projections"].lower(),
+         expect=True, tol=None),
+
     # ---- the hardware validation. Narrow claim, bound to the job record.
     # If someone re-runs the QPU check and the agreement degrades, the claim
     # in LIMITATIONS.md and PITCH.md has to move with it -- that is what

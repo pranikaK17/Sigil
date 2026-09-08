@@ -164,6 +164,22 @@ Because `qiskit-ibm-runtime` needs Qiskit 2.x and the pipeline is pinned to
 verified identical under both interpreters at **exactly 0.0**. Suite
 **240 → 256**.
 
+**83 arm C patients have been scored from features measured on a QPU
+(2026-09-08).** `ml/src/hardware_score_ptbxl.py` reuses the simulated training
+kernel and the fitted SVM unchanged, and replaces only the *test* projections
+with values measured on **`ibm_marrakesh`** (4 jobs, 742 s, 5.011 s/patient
+calibrated from the earlier validation job). Hardware AUROC **0.8253
+[0.7334, 0.9061]** against **0.8286 [0.7369, 0.9124]** for the identical
+patients in simulation; mean per-patient probability difference **0.0175**.
+
+Quote the probability difference, not the AUROC: it is paired, so it is not
+limited by n. **Four qualifiers travel with this number always** — simulated
+training kernel, one fold, 83 of 4,356 test rows, and a ±0.09 interval that
+covers arm C's entire classical board. It is `quantum_svm_hardware_test`, it
+lives in `hardware_score_ptbxl.json`, and it is in **no** metrics file.
+`test_hardware_score_is_separate.py` guards the containment and the sealed
+comparison's registered model names. Suite **260 → 277**.
+
 **Nothing about arm D may be claimed.** It has no `commitment_addendum/` entry,
 no data card and no PITCH.md registry row, so no claims test is checking its
 numbers. It is therefore **de-listed from the served arms** — every screen has

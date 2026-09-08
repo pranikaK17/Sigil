@@ -27,6 +27,8 @@ Every claim the project makes must survive questioning. This file is the referen
 
 That validates one narrow thing: the object we simulate is the object that runs, and it survives transpilation onto real coupling maps. It is 8 training recordings on a queue-shared device, so it is **not** a performance result and is not merged into any metrics file. Arms A and B have no hardware run at all — arm A's `hardware_run.py` still targets the retired `ibm_quantum` channel and would not authenticate today.
 
+*Patients scored on hardware:* on the same day, 83 arm C test patients were scored from features **measured on `ibm_marrakesh`** (4 jobs, 742 s, `hardware_score_ptbxl.json`). Hardware AUROC **0.8253 [0.7334, 0.9061]** against **0.8286 [0.7369, 0.9124]** for the identical patients in simulation — a difference of −0.0033, and a mean per-patient probability difference of **0.0175**. This is a genuine AUROC from a quantum processor, and it is still **not the sealed comparison**: the training kernel is simulated (4,000 circuits do not fit the free plan), it is one fold, it is 83 of 4,356 test recordings, and the interval is ±0.09 — wide enough to swallow arm C's entire classical scoreboard. It is stored under its own model name and merged into no metrics file.
+
 **The seal proves the protocol did not change after results were seen. It does not prove no experiment was run before sealing.** Say this before a judge has to ask.
 
 **Patient-level disjointness cannot be verified on arm A.** Its samples are
@@ -68,6 +70,7 @@ thing entirely: TreeExplainer over `random_forest`, precomputed, cohort-level.
 - We measured **runtime** and **circuit-evaluation count** (`scaling.json`, `n_circuit_evaluations`)
 - Our projected kernel costs one circuit evaluation per patient rather than one per pair — **480x** fewer evaluations on arm A (801 vs 384,480) and **4,000x** on arm C (12,722 vs 50,888,000), for the identical kernel
 - **That the arm C encoding was executed on a real QPU and matched the simulator to within shot noise on average** — `ibm_fez`, job `dafoa4d1ierc738nkpfg`, 8 recordings, mean difference 0.0153 vs shot noise 0.0156. Say "the circuit was validated on hardware", never "the results were produced on hardware"
+- **That 83 arm C patients were scored from features measured on a real QPU, and the result tracked the simulator** — `ibm_marrakesh`, 0.8253 vs 0.8286 on the same patients, mean probability difference 0.0175. Always with the qualifiers: one fold, 83 patients, simulated training kernel, ±0.09 interval
 
 ## Claims we may not make
 
@@ -76,7 +79,8 @@ thing entirely: TreeExplainer over `random_forest`, precomputed, cohort-level.
 - Beats all classical methods
 - Detects disease earlier than current clinical practice
 - **That our results were produced on, or validated by, real quantum hardware.** A real QPU run exists and it is worth stating — but it validated the *encoding* on 8 recordings, not a single reported metric. Every AUROC on every arm is simulated. "We validated our results on quantum hardware" is false; "we validated the circuit on quantum hardware" is true. See above.
-- **That the hardware run says anything about accuracy.** It has no labels, no test set and 8 patients. It cannot support a claim about performance in either direction.
+- **That the QPU-scored run beats, matches or loses to any classical model.** Its interval is ±0.09, which covers arm C's whole board (0.7953–0.8314). It can support "consistent with our simulator" and nothing stronger.
+- **That our benchmark ran on quantum hardware.** The sealed comparison is five folds, the full test set, and a simulated training kernel. The QPU run is one fold and 83 patients, and substituting it for the registered experiment is exactly what the seal exists to prevent.
 - **Anything stated in energy units (kWh, joules, carbon).** `energy_kwh` is `null` for every model on every arm because the accounting never ran. State efficiency as runtime and circuit evaluations, which are measured. A runtime number presented as an energy number is a fabricated number.
 - Selected markers cause disease
 

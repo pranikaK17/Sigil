@@ -2638,3 +2638,65 @@ entered with it. Indexed in `CLAUDE.md`.
 |---|---|
 | `pytest ml/tests/test_claims_consistency.py -q` | 102 passed |
 | `pytest ml/tests -q` | **260 passed** |
+
+### Same day: 83 patients scored on a QPU
+
+| Day | Slot | Person | Task | Status | Output |
+|---|---|---|---|---|---|
+| 8 | PM | Pranika | Score real patients from hardware-measured features | done | `artifacts/results/hardware_score_ptbxl.json` |
+| 8 | PM | Pranika | Containment guard for the new experiment | done | `ml/tests/test_hardware_score_is_separate.py` |
+
+**The design.** The kernel needs projections for training and test rows. 4,000
+training circuits would exhaust the free plan before a single patient was
+scored, so the training kernel and the fitted SVM are reused **unchanged** from
+`grams/ptbxl_fold_0/pqk.npz`, and only the **test** projections are measured.
+That split is legitimate because the projection is per-patient and independent
+— patient *i*'s 36 numbers do not depend on any other patient — so it is
+exactly the deployment story: trained model, new patient, one circuit.
+
+**Rehearsed before spending anything.** The scoring path was run end to end
+with the simulator standing in for the QPU: it reproduced the published
+full-fold **0.8089** exactly. A bug here would have burned quota that cannot
+be recovered.
+
+**The numbers actually seen.** Device **`ibm_marrakesh`** (not `ibm_fez` —
+`least_busy` picked differently), 15 jobs queued at submit. Budget calibrated
+at **5.011 s/patient** from job `dafoa4d1ierc738nkpfg`, giving 420 s of the
+600 s plan and **83 patients**. Four jobs, 742 s wall clock.
+
+| | AUROC | 95% CI |
+|---|---|---|
+| Hardware features | **0.8253** | [0.7334, 0.9061] |
+| Simulated features, same 83 patients | 0.8286 | [0.7369, 0.9124] |
+| Difference | **−0.0033** | |
+
+| | |
+|---|---|
+| mean \|projection difference\| | 0.0100 |
+| max \|projection difference\| | 0.0827 |
+| **mean \|probability difference\|** | **0.0175** |
+
+**Report the probability difference, not the AUROC.** It is paired — the same
+patient scored both ways — so it is not limited by n. The AUROC interval is
+**±0.09**, wide enough to cover arm C's entire classical board
+(0.7953–0.8314), so the AUROC supports "consistent with our simulator" and
+nothing stronger. This was predicted before the run and stated in advance
+rather than discovered afterwards.
+
+**Containment.** `quantum_svm_hardware_test` is in no metrics file.
+`test_hardware_score_is_separate.py` asserts that, asserts the sealed
+comparison still names `quantum_svm_trained` vs `rbf_svm`, asserts the record
+declares which half was measured, and carries a deliberate tripwire: if a
+future run's interval tightens below 0.02 the test fails, so the registry
+wording gets revisited on purpose instead of inherited.
+
+**Six registry rows** bind the backend, patient count, both AUROCs, the
+probability difference and the *simulated-training-kernel* fact to the
+artifact — that last one because if the training kernel ever stops being
+simulated, the claim has silently become a much larger one.
+
+| Check | Result |
+|---|---|
+| Rehearsal, simulator in place of QPU | reproduced published 0.8089 exactly |
+| `pytest ml/tests -q` | **260 → 277 passed** |
+| `quantum_svm_hardware_test` in any metrics file | absent, asserted |

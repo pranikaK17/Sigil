@@ -47,6 +47,47 @@ about as good as an uncorrected device gets.
 
 ---
 
+## 2b. The second run — 83 patients actually scored on a QPU
+
+The run above proved the circuit. A second run, same day, went further: it
+**scored 83 real ECG patients** using quantum features measured on
+**`ibm_marrakesh`** (a different device — `least_busy` picked it), across 4
+jobs and 742 seconds.
+
+| | AUROC | 95% CI |
+|---|---|---|
+| **Hardware features** | **0.8253** | [0.7334, 0.9061] |
+| Simulated features, same 83 patients | 0.8286 | [0.7369, 0.9124] |
+| Difference | −0.0033 | |
+
+**Mean per-patient probability difference: 0.0175.** Lead with this number, not
+the AUROC. It is *paired* — the same patient scored both ways — so it is not
+limited by the small sample the way the AUROC is. Scoring a patient on real
+hardware instead of in simulation moves their predicted probability by under
+two percentage points.
+
+**Say it like this:**
+
+> "We also scored 83 real patients using features measured on a quantum
+> processor. The AUROC came out at 0.825 against 0.829 in simulation on the
+> same patients — and per patient, the predicted probability moved by 0.0175.
+> The model does not care that it was measured on noisy hardware."
+
+**The four qualifiers, which must travel with it:**
+
+1. The **training kernel is simulated** — 4,000 circuits do not fit the free plan.
+   Only the test patients were measured.
+2. **One fold**, not five.
+3. **83 patients** of 4,356 in the test set.
+4. The interval is **±0.09**, wide enough to cover our whole classical
+   scoreboard. It supports *"consistent with our simulator"* and nothing stronger.
+
+**Never say** "our benchmark ran on quantum hardware." The sealed comparison is
+five folds and the full test set. This is a separate experiment, stored under
+its own name, in no metrics file.
+
+---
+
 ## 3. What to show — two things, about 60 seconds
 
 ### (a) The terminal
@@ -56,8 +97,8 @@ cd ~/Sigil
 venv/bin/python scripts/present.py
 ```
 
-Press **Enter** repeatedly to reach **screen 10 of 11**, titled
-*"The circuit on real quantum hardware"*. Press `b` + Enter to go back, `q` +
+Press **Enter** to reach **screen 10 of 12** (*"The circuit on real quantum hardware"*)
+and **screen 11** (*"Scoring real patients on the QPU"*). Press `b` + Enter to go back, `q` +
 Enter to quit.
 
 Every number on that screen is read from the artifact file at the moment you
