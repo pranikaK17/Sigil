@@ -401,6 +401,43 @@ def hardware(arm: str = Query("A")):
     return {"ready": True, "arm": arm.upper(), **payload}
 
 
+@app.get("/api/hardware/score")
+def hardware_score(arm: str = Query("C")):
+    """Patients scored from features MEASURED on a QPU. Arm C only.
+
+    A different and stronger claim than /api/hardware, which reports the
+    8-recording circuit validation. This one carries a real AUROC -- which is
+    exactly why the response ships its own qualifiers: the training kernel is
+    simulated, it is one fold, and the interval is wide enough to cover the
+    whole classical board. A caller that renders the number without them is
+    rendering a claim we do not make.
+    """
+    cfg = arm_config(arm)
+    if not cfg:
+        return bad_arm(arm)
+    if arm.upper() != "C":
+        return {
+            "ready": True, "arm": arm.upper(), "completed": False,
+            "reason": "only the ECG arm has been scored on a quantum processor",
+        }
+
+    payload = results("hardware_score_ptbxl.json")
+    if not payload or payload.get("status") != "complete":
+        return not_ready("venv-hw/bin/python ml/src/hardware_score_ptbxl.py")
+
+    return {
+        "ready": True, "arm": "C", "completed": True, **payload,
+        "qualifiers": [
+            "The training kernel is simulated. Only the test patients were measured.",
+            "One fold, not five.",
+            f"{payload['n_patients']} patients of 4,356 in the test set.",
+            "The interval is about +/-0.09 -- wide enough to cover the whole "
+            "classical scoreboard. It supports 'consistent with our simulator' "
+            "and nothing stronger.",
+        ],
+    }
+
+
 @app.get("/api/shap/{fold}")
 def shap(fold: int, arm: str = Query("A")):
     """Per-marker SHAP for one fold OF THE REQUESTED ARM.

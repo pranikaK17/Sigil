@@ -33,12 +33,29 @@ type Scaling = {
   };
 };
 
+type HwScore = {
+  completed: boolean;
+  reason?: string;
+  backend?: string;
+  job_ids?: string[];
+  n_patients?: number;
+  auroc_hardware?: number;
+  auroc_hardware_lo?: number;
+  auroc_hardware_hi?: number;
+  auroc_simulated_same_rows?: number;
+  auroc_difference?: number;
+  mean_abs_probability_difference?: number;
+  seconds?: number;
+  qualifiers?: string[];
+};
+
 export default function QuantumPage() {
   const { arm, nFolds } = useArm();
   const [fold, setFold] = useState(0);
   const quantum = useApi<Quantum>(`/quantum/${fold}`, { arm });
   const bandwidth = useApi<Bandwidth>("/bandwidth", { arm });
   const scaling = useApi<Scaling>("/scaling", { arm });
+  const hwScore = useApi<HwScore>("/hardware/score", { arm });
 
   return (
     <>
@@ -53,6 +70,66 @@ export default function QuantumPage() {
       <Resolve call={quantum}>
         {(q) => (
           <>
+            <Card
+              title="Scored on a real quantum processor"
+              subtitle="Patients whose quantum features were measured on IBM hardware."
+            >
+              <Resolve call={hwScore}>
+                {(h) =>
+                  !h.completed ? (
+                    <p className="text-sm text-slate-600">{h.reason ?? "Not computed yet."}</p>
+                  ) : (
+                    <>
+                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        <Stat label="Device" value={h.backend ?? "—"} />
+                        <Stat
+                          label="Patients"
+                          value={h.n_patients ?? "—"}
+                          hint={`${h.job_ids?.length ?? 0} jobs`}
+                        />
+                        <Stat
+                          label="AUROC, hardware"
+                          value={h.auroc_hardware?.toFixed(4) ?? "—"}
+                          hint={
+                            h.auroc_hardware_lo != null
+                              ? `[${h.auroc_hardware_lo.toFixed(4)}, ${h.auroc_hardware_hi!.toFixed(4)}]`
+                              : ""
+                          }
+                        />
+                        <Stat
+                          label="AUROC, simulated"
+                          value={h.auroc_simulated_same_rows?.toFixed(4) ?? "—"}
+                          hint="same patients"
+                        />
+                      </div>
+
+                      {/* The paired number. It is the one this sample size can
+                          actually support, so it gets the emphasis. */}
+                      <div className="mt-4 rounded-md border border-slate-200 bg-slate-50 p-3">
+                        <div className="text-xs uppercase tracking-wide text-slate-500">
+                          Mean per-patient probability difference
+                        </div>
+                        <div className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">
+                          {h.mean_abs_probability_difference?.toFixed(4) ?? "—"}
+                        </div>
+                        <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                          Paired — the same patient scored both ways — so unlike the AUROC it is not
+                          limited by the sample size. Measuring a patient on noisy hardware instead of
+                          in simulation moves their predicted probability by this much.
+                        </p>
+                      </div>
+
+                      <ul className="mt-4 space-y-1.5 rounded-md bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+                        {(h.qualifiers ?? []).map((line) => (
+                          <li key={line}>· {line}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )
+                }
+              </Resolve>
+            </Card>
+
             <Card title="Circuit" subtitle={q.config.simulator}>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <Stat label="Qubits" value={q.config.n_qubits} hint="one per marker" />

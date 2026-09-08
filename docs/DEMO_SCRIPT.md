@@ -159,7 +159,7 @@ reported side by side on that screen — we didn't hide the comparison."*
 
 ---
 
-### 4 · Quantum — 60 seconds, `/quantum` then `/clinic`
+### 4 · Quantum — 60 seconds, `/quantum` (hardware card) then `/clinic`
 
 > "Comparing patients with a quantum kernel normally means one circuit per
 > **pair** of patients. We run one per **patient** and compare the results.
