@@ -2700,3 +2700,51 @@ simulated, the claim has silently become a much larger one.
 | Rehearsal, simulator in place of QPU | reproduced published 0.8089 exactly |
 | `pytest ml/tests -q` | **260 → 277 passed** |
 | `quantum_svm_hardware_test` in any metrics file | absent, asserted |
+
+## Day 8b · 2026-09-08 — slide-deck briefs committed, and the scanner gap they found
+
+| Day | Slot | Person | Task | Status | Output |
+|---|---|---|---|---|---|
+| 8 | b | Pranika | Commit the slide-deck briefs and clear the claims scan | done | `ppt.md`, `ppt_one_prompt.md` |
+
+`ppt.md` (1,353 lines, five deck variants) and `ppt_one_prompt.md` (327 lines,
+the whole deck in one paste) had been sitting untracked. Committing them puts
+them under `test_claims_consistency.py`'s repo scan for the first time — which
+is the point of committing them rather than keeping them on one laptop.
+
+**The scan failed immediately, on eight lines, and all eight were false
+positives.** The `hardware_produced_the_results` rule fired on lines that
+*forbid* the claim:
+
+> Never write **"our results were produced on quantum hardware"**.
+> Box 9 must say the circuit was checked and must never say results were
+> produced on quantum hardware.
+> No card says results came from quantum hardware.
+
+The paragraph-level `NEGATIONS` exemption already existed for exactly this, but
+carried only `"never say"` and `"do not say"`. These files address a slide
+generator rather than a speaker, so they say **"never write"**, **"must never"**
+and **"no card says"** — three wordings of the same prohibition that the list
+had never seen. Added.
+
+Two more hits were the *permitted* sentence, not a prohibition:
+
+> Results are exact simulation; the circuit itself was checked on IBM hardware.
+
+The regex spans up to 80 characters but cannot cross a full stop, so the
+semicolon let "Results" and "on IBM hardware" land in one match. Fixed by
+splitting the sentence at a full stop in both files rather than by loosening
+the pattern — the sentence reads the same and the scanner stays strict. An
+exemption keyed on "exact simulation" was considered and rejected: it would
+have blinded the rule inside any paragraph that mentions simulation, which is
+most of them.
+
+| Check | Result |
+|---|---|
+| `pytest ml/tests/test_claims_consistency.py -q` | 1 failed → **114 passed** |
+| `pytest ml/tests -q` | **277 passed** |
+| `seal.py --verify` | intact, `8735533a…`, sealed 2026-09-02 |
+| `seal.py --addendum --verify` | intact, `4341cf0a…` |
+
+No claim was changed to make a test pass. The scanner was wrong about the
+prohibition wordings and the punctuation; the numbers it guards are untouched.

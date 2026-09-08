@@ -476,7 +476,12 @@ SKIP_DIRS = {"node_modules", "venv", ".next", "__pycache__", ".git",
 # line or two away from the quotation of it. Each rule may add its own
 # exemptions in `unless`, for wordings that are legitimate only for that claim.
 NEGATIONS = (
-    "never say", "do not say", "must not", "may not", "not completed",
+    # "never write" / "must never" / "no card says" are how the slide-deck
+    # briefs (ppt.md, ppt_one_prompt.md) phrase a prohibition. Same shape as
+    # "never say"; missed only because those files address a slide generator
+    # rather than a speaker.
+    "never say", "never write", "must never", "no card says",
+    "do not say", "must not", "may not", "not completed",
     "did not", "we did not", "was attempted", "attempted and", "no job",
     "completed: false", "previously", "no longer", "is gone", "used to",
     "kept as history", "false", "corrects", "claims we may not",
